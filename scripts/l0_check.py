@@ -43,6 +43,9 @@ SUFFIX = {"en": ".gkg.csv.zip", "translation": ".translation.gkg.csv.zip"}
 N_COLS = 27
 C_DATE, C_COLLECTION, C_SOURCE, C_TRANSLATION = 1, 2, 3, 25
 UA = {"User-Agent": "TrendPulse-course-project"}
+# Step 5: Korean outlets' English editions, matched exactly on English GKG SourceCommonName.
+KOREAN_EN_DOMAINS = ("koreaherald.com", "koreatimes.co.kr", "en.yna.co.kr",
+                     "koreajoongangdaily.joins.com", "koreabizwire.com")
 
 
 # ---------- pure helpers (unit-tested) ----------
@@ -97,10 +100,12 @@ def source_lang(translation_info: str) -> str:
     return ""
 
 
-def scan_rows(lines, korean_only: bool):
-    """Count rows from GKG text lines. Returns a stats dict (Counters for Korean rows)."""
+def scan_rows(lines, korean_only: bool, domains=()):
+    """Count rows from GKG text lines. Returns a stats dict (Counters for Korean rows).
+    `domains`: SourceCommonName values (exact, lower-case) counted into st["domains"]."""
     st = {"rows": 0, "malformed": 0, "web": 0, "kor": 0, "kor_web": 0,
-          "kor_sources": Counter(), "kor_hours": Counter()}
+          "kor_sources": Counter(), "kor_hours": Counter(), "domains": Counter()}
+    domains = frozenset(domains)
     for line in lines:
         line = line.rstrip("\r\n")
         if not line:
@@ -112,10 +117,13 @@ def scan_rows(lines, korean_only: bool):
             continue
         web = cols[C_COLLECTION].strip() == "1"
         st["web"] += web
+        src = cols[C_SOURCE].strip().lower()
+        if src in domains:
+            st["domains"][src] += 1
         if korean_only and source_lang(cols[C_TRANSLATION]) == "kor":
             st["kor"] += 1
             st["kor_web"] += web
-            st["kor_sources"][cols[C_SOURCE].strip().lower()] += 1
+            st["kor_sources"][src] += 1
             st["kor_hours"][cols[C_DATE][8:10]] += 1
     return st
 
@@ -255,17 +263,19 @@ def main() -> int:
               f"missing total {r['missing_files']}")
 
     # 3. count
-    en = Counter()
+    en, en_dom = Counter(), Counter()
     for p in paths["en"]:
-        st = scan_rows(zip_lines(p), korean_only=False)
+        st = scan_rows(zip_lines(p), korean_only=False, domains=KOREAN_EN_DOMAINS)
         for k in ("rows", "malformed", "web"):
             en[k] += st[k]
+        en_dom.update(st["domains"])
+    ko_en = {d: en_dom.get(d, 0) for d in KOREAN_EN_DOMAINS}
     tr = {"rows": 0, "malformed": 0, "web": 0, "kor": 0, "kor_web": 0,
           "kor_sources": Counter(), "kor_hours": Counter()}
     for p in paths["translation"]:
         st = scan_rows(zip_lines(p), korean_only=True)
-        for k, v in st.items():
-            tr[k] += v
+        for k in tr:
+            tr[k] += st[k]
     hours = {f"{h:02d}": tr["kor_hours"].get(f"{h:02d}", 0) for h in range(24)}
     top30 = tr["kor_sources"].most_common(30)
 
@@ -276,6 +286,8 @@ def main() -> int:
         "korean_rows": tr["kor"], "korean_web_articles": tr["kor_web"],
         "korean_distinct_sources": len(tr["kor_sources"]),
         "korean_top30_sources": top30, "korean_by_utc_hour": hours,
+        "en_korean_outlets": ko_en, "en_korean_outlets_total": sum(ko_en.values()),
+        "en_korean_outlets_match": "exact SourceCommonName (lower-case)",
         "note": "article = GKG row; *_web_articles = rows with V2SOURCECOLLECTIONIDENTIFIER == 1",
     }
     os.makedirs(args.results, exist_ok=True)
@@ -297,6 +309,10 @@ def main() -> int:
     print("\nKorean articles by UTC hour")
     for h, c in hours.items():
         print(f"  {h}h {c:>6,}")
+    print("\nKorean outlets' English editions in English GKG")
+    for d, c in ko_en.items():
+        print(f"  {d:<30} {c:>6,}")
+    print(f"  {'total':<30} {R['en_korean_outlets_total']:>6,}")
     print(f"\nsaved {out}")
     return 0
 

@@ -1,7 +1,7 @@
 {
   "day_utc": "2026-11-29",
   "command": "python.exe scripts/l0_check.py --day 2026-11-29",
-  "run_at_utc": "2026-11-30T10:43:50Z",
+  "run_at_utc": "2026-11-30T10:50:09Z",
   "max_files": 0,
   "streams": {
     "en": {
@@ -16,13 +16,12 @@
       "not_listed": [],
       "attempted": 96,
       "download_status": {
-        "cached": 2,
-        "ok": 94
+        "cached": 96
       },
       "failed": [],
       "downloaded_files": 96,
       "missing_files": 0,
-      "download_seconds": 6.0
+      "download_seconds": 0.1
     },
     "translation": {
       "master_list": "http://data.gdeltproject.org/gdeltv2/masterfilelist-translation.txt",
@@ -36,13 +35,12 @@
       "not_listed": [],
       "attempted": 96,
       "download_status": {
-        "cached": 2,
-        "ok": 94
+        "cached": 96
       },
       "failed": [],
       "downloaded_files": 96,
       "missing_files": 0,
-      "download_seconds": 12.4
+      "download_seconds": 0.3
     }
   },
   "result": {
@@ -204,6 +202,15 @@
       "22": 159,
       "23": 186
     },
+    "en_korean_outlets": {
+      "koreaherald.com": 52,
+      "koreatimes.co.kr": 29,
+      "en.yna.co.kr": 0,
+      "koreajoongangdaily.joins.com": 0,
+      "koreabizwire.com": 0
+    },
+    "en_korean_outlets_total": 81,
+    "en_korean_outlets_match": "exact SourceCommonName (lower-case)",
     "note": "article = GKG row; *_web_articles = rows with V2SOURCECOLLECTIONIDENTIFIER == 1"
   }
 }

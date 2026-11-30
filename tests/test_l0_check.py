@@ -62,6 +62,12 @@ class L0CheckTest(unittest.TestCase):
         self.assertEqual(st["kor_sources"]["yna.co.kr"], 1)
         self.assertEqual(dict(st["kor_hours"]), {"01": 2, "23": 1})
 
+    def test_scan_rows_counts_listed_domains_exactly(self):
+        lines = [row(source="KoreaHerald.com"), row(source="koreaherald.com"),
+                 row(source="northkoreatimes.com"), row(source="koreatimes.co.kr")]
+        st = l0.scan_rows(lines, korean_only=False, domains=l0.KOREAN_EN_DOMAINS)
+        self.assertEqual(dict(st["domains"]), {"koreaherald.com": 2, "koreatimes.co.kr": 1})
+
     def test_scan_rows_english_skips_korean_counting(self):
         st = l0.scan_rows([row(trans="srclc:kor;eng:x")], korean_only=False)
         self.assertEqual((st["rows"], st["kor"]), (1, 0))
