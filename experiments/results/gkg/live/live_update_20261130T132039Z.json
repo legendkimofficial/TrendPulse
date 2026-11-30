@@ -1,0 +1,45 @@
+{
+  "command": "python.exe scripts\\gkg_live_update.py --init-start 2026-10-31 --no-cards",
+  "run_at_utc": "2026-11-30T13:20:39Z",
+  "streams": {
+    "en": {
+      "stream": "en",
+      "from": "20261128000000",
+      "to": "20261130131500",
+      "latest_on_server": "20261130131500",
+      "slots_in_range": 246,
+      "downloaded": 54,
+      "slots_fed": 246,
+      "slots_missing_404": 0,
+      "articles_fed": 149578,
+      "last_slot": "20261130131500",
+      "stopped": null,
+      "backlog_slots_left": 0,
+      "engine_articles_total": 2766219,
+      "engine_snapshots_total": 734,
+      "state_path": "data/gdelt_live/state/en.pkl",
+      "state_bytes": 209470100,
+      "seconds": 38.5
+    },
+    "ko": {
+      "stream": "ko",
+      "from": "20261128000000",
+      "to": "20261130131500",
+      "latest_on_server": "20261130131500",
+      "slots_in_range": 246,
+      "downloaded": 54,
+      "slots_fed": 242,
+      "slots_missing_404": 4,
+      "articles_fed": 7042,
+      "last_slot": "20261130131500",
+      "stopped": null,
+      "backlog_slots_left": 0,
+      "engine_articles_total": 105746,
+      "engine_snapshots_total": 721,
+      "state_path": "data/gdelt_live/state/ko.pkl",
+      "state_bytes": 5142346,
+      "seconds": 11.5
+    }
+  },
+  "seconds_total": 51.1
+}
