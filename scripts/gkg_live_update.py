@@ -1,0 +1,215 @@
+"""One live update of the en / ko GKG engines, then exit (run it every 15 minutes from outside).
+
+For each stream (en = overseas English GKG, ko = srclc:kor rows of the translation GKG):
+  1. load data/gdelt_live/state/<stream>.pkl (trendpulse/gkg_live.py; first run: --init-start)
+  2. read the newest slot from lastupdate.txt / lastupdate-translation.txt
+  3. every slot after the state's last processed slot up to the newest (at most --max-days,
+     default 7, per run) is fetched with scripts/gkg_streams.py (do_slot: same filters, 404 ->
+     .missing, translation zips hashed into raw_manifest.jsonl and deleted) unless its slim
+     file or .missing mark already exists, then fed to the engine in time order
+  4. the state is saved atomically.
+
+A slot is fed at most once: only slots strictly after ``last_slot`` are read, and
+``last_slot`` advances only after a slot was fed (or found .missing). A slot whose download
+failed (not 404) stops that stream at that slot; the next run retries it. A lock file
+(data/gdelt_live/live_update.lock, created with O_EXCL) keeps two runs from overlapping; a
+lock older than --stale-hours (default 6) is treated as left over from a crash and replaced.
+
+  python scripts/gkg_live_update.py --init-start 2026-11-27      # first run (no state yet)
+  python scripts/gkg_live_update.py                              # every later run
+
+Writes experiments/results/gkg/live/live_update_<UTC time>.json.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))
+import gkg_streams as gs  # noqa: E402
+from trendpulse.gkg_engine import GkgEngine, GkgEngineConfig  # noqa: E402
+from trendpulse.gkg_live import SlotReader, load_state, save_state  # noqa: E402
+
+SLOT = timedelta(minutes=15)
+LASTUPDATE = {"en": "lastupdate.txt", "ko": "lastupdate-translation.txt"}
+
+
+class LockBusy(RuntimeError):
+    pass
+
+
+class Lock:
+    """Exclusive lock file. Stale (older than stale_hours) locks are replaced."""
+
+    def __init__(self, path: str, stale_hours: float = 6.0) -> None:
+        self.path, self.stale = path, stale_hours * 3600
+        self.held = False
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(os.path.abspath(self.path)), exist_ok=True)
+        for attempt in (1, 2):
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            except FileExistsError:
+                age = time.time() - os.path.getmtime(self.path)
+                if attempt == 1 and age > self.stale:
+                    print(f"[lock] removing stale lock ({age / 3600:.1f} h old)")
+                    os.remove(self.path)
+                    continue
+                raise LockBusy(f"another update is running (lock {self.path}, {age:.0f} s old)")
+            with os.fdopen(fd, "w") as f:
+                f.write(f"pid {os.getpid()} at {datetime.now(timezone.utc).isoformat()}\n")
+            self.held = True
+            return self
+
+    def __exit__(self, *exc):
+        if self.held:
+            os.remove(self.path)
+            self.held = False
+
+
+def stamp_of(t: datetime) -> str:
+    return t.strftime("%Y%m%d%H%M%S")
+
+
+def parse_stamp(s: str) -> datetime:
+    return datetime.strptime(s, "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+
+
+def latest_slot(stream: str, base: str) -> datetime:
+    body = gs.gd.fetch(base + LASTUPDATE[stream])
+    if body is None:
+        raise RuntimeError(f"{LASTUPDATE[stream]}: 404")
+    for line in body.decode("utf-8", "replace").splitlines():
+        url = line.split()[-1] if line.split() else ""
+        if url.endswith(gs.SUFFIX[stream]) and (stream != "en" or ".translation." not in url):
+            return parse_stamp(url.rsplit("/", 1)[-1].split(".", 1)[0])
+    raise RuntimeError(f"{LASTUPDATE[stream]}: no {gs.SUFFIX[stream]} line")
+
+
+def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime | None = None,
+                  max_days: float = 7, downloader=None, workers: int = 4,
+                  engine_config: GkgEngineConfig | None = None) -> dict:
+    """Catch one stream up to ``latest`` (inclusive). ``downloader(stream, t) -> log row``."""
+    t0 = time.time()
+    stream = gs.Stream(name, out)
+    state_path = os.path.join(out, "state", f"{name}.pkl")
+    try:
+        if os.path.exists(state_path):
+            eng, reader, meta = load_state(state_path)
+            next_t = parse_stamp(meta["last_slot"]) + SLOT
+        else:
+            if init_start is None:
+                raise RuntimeError(f"no state at {state_path}; pass --init-start for the first run")
+            eng, reader = GkgEngine(engine_config or GkgEngineConfig()), SlotReader()
+            meta = {"stream": name, "last_slot": None, "created_utc": _now(), "slots_fed": 0,
+                    "slots_missing": 0}
+            next_t = init_start
+        cap_end = next_t + SLOT * (int(max_days * 96) - 1)
+        end = min(latest, cap_end)
+        slots = []
+        t = next_t
+        while t <= end:
+            slots.append(t)
+            t += SLOT
+        backlog = max(0, int((latest - end) / SLOT)) if latest > end else 0
+
+        # download what is not on disk yet (parallel), then feed strictly in time order
+        need = [t for t in slots if not any(os.path.exists(p) for p in stream.paths(t))]
+        if need:
+            dl = downloader or (lambda s, t: gs.do_slot(s, t, gs.gd.BASE_URL, os.path.join(out, "_raw")))
+            with ThreadPoolExecutor(max_workers=workers) as ex:
+                for row in ex.map(lambda t: dl(stream, t), need):
+                    row.pop("_extra", None)
+                    if row.get("status") != "skipped":
+                        stream.write_log(row)
+        fed = missing = articles = 0
+        stop = None
+        prev = meta["last_slot"]
+        for t in slots:
+            stamp = stamp_of(t)
+            if prev is not None and stamp <= prev:        # never feed a slot twice
+                raise AssertionError(f"slot {stamp} <= last processed {prev}")
+            out_path, miss_path = stream.paths(t)
+            if os.path.exists(out_path):
+                for a in reader.read(out_path):
+                    eng.process(a)
+                    articles += 1
+                fed += 1
+            elif os.path.exists(miss_path):
+                missing += 1
+            else:
+                stop = f"{stamp}: not downloaded (error); retried next run"
+                break
+            meta["last_slot"] = prev = stamp
+        meta["slots_fed"] += fed
+        meta["slots_missing"] += missing
+        meta["updated_utc"] = _now()
+        size = save_state(state_path, eng, reader, meta) if meta["last_slot"] else 0
+        return {"stream": name, "from": stamp_of(next_t), "to": stamp_of(end) if slots else None,
+                "latest_on_server": stamp_of(latest), "slots_in_range": len(slots),
+                "downloaded": len(need), "slots_fed": fed, "slots_missing_404": missing,
+                "articles_fed": articles, "last_slot": meta["last_slot"], "stopped": stop,
+                "backlog_slots_left": backlog + (len(slots) - fed - missing if stop else 0),
+                "engine_articles_total": eng.articles, "engine_snapshots_total": eng.snapshots,
+                "state_path": state_path.replace(os.sep, "/"), "state_bytes": size,
+                "seconds": round(time.time() - t0, 1)}
+    finally:
+        stream.close()
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", default=os.path.join("data", "gdelt_live"))
+    ap.add_argument("--init-start", help="YYYY-MM-DD: first slot for a stream that has no state yet")
+    ap.add_argument("--max-days", type=float, default=7.0)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--stale-hours", type=float, default=6.0)
+    ap.add_argument("--streams", default="en,ko")
+    ap.add_argument("--results", default=os.path.join("experiments", "results", "gkg", "live"))
+    args = ap.parse_args()
+
+    init = None
+    if args.init_start:
+        init = datetime.fromisoformat(args.init_start).replace(tzinfo=timezone.utc)
+    t0 = time.time()
+    report = {"command": " ".join([os.path.basename(sys.executable)] + sys.argv), "run_at_utc": _now(),
+              "streams": {}}
+    try:
+        with Lock(os.path.join(args.out, "live_update.lock"), args.stale_hours):
+            for name in args.streams.split(","):
+                latest = latest_slot(name, gs.gd.BASE_URL)
+                r = update_stream(name, args.out, latest, init_start=init, max_days=args.max_days,
+                                  workers=args.workers)
+                report["streams"][name] = r
+                print(f"[{name}] {r['from']} .. {r['to']} (server latest {r['latest_on_server']}): "
+                      f"fed {r['slots_fed']} slots, 404 {r['slots_missing_404']}, downloaded {r['downloaded']}, "
+                      f"articles {r['articles_fed']:,}, state {r['state_bytes'] / 1e6:.1f} MB, "
+                      f"{r['seconds']} s" + (f"  STOPPED {r['stopped']}" if r["stopped"] else "")
+                      + (f"  backlog left {r['backlog_slots_left']}" if r["backlog_slots_left"] else ""))
+    except LockBusy as e:
+        print(f"[lock] {e}")
+        return 3
+    report["seconds_total"] = round(time.time() - t0, 1)
+    print(f"total {report['seconds_total']} s")
+    os.makedirs(args.results, exist_ok=True)
+    path = os.path.join(args.results, f"live_update_{report['run_at_utc'].replace(':', '').replace('-', '')}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+    print(f"saved {path}")
+    return 1 if any(r["stopped"] for r in report["streams"].values()) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

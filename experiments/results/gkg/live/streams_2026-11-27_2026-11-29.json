@@ -1,0 +1,102 @@
+{
+  "command": "python.exe scripts/gkg_streams.py --start 2026-11-27 --end 2026-11-29 --compare-day 2026-11-27 --compare-en 52862",
+  "run_at_utc": "2026-11-30T11:00:16Z",
+  "range": [
+    "2026-11-27",
+    "2026-11-29"
+  ],
+  "out": "data/gdelt_live",
+  "korean_rule": {
+    "suffix": ".kr",
+    "domains": [
+      "koreaherald.com",
+      "koreatimes.co.kr",
+      "koreabizwire.com",
+      "koreajoongangdaily.joins.com"
+    ]
+  },
+  "status_this_run": {
+    "en": {
+      "ok": 288
+    },
+    "ko": {
+      "ok": 288
+    }
+  },
+  "seconds": 114.8,
+  "per_day": {
+    "2026-11-27": {
+      "en": {
+        "articles": 80613,
+        "files": 96,
+        "missing_404": 0,
+        "slim_bytes": 24237134,
+        "not_done": 0,
+        "missing_slots": 0
+      },
+      "ko": {
+        "articles": 3702,
+        "files": 96,
+        "missing_404": 0,
+        "slim_bytes": 868830,
+        "not_done": 0,
+        "missing_slots": 0
+      },
+      "en_korean_excluded": 153
+    },
+    "2026-11-28": {
+      "en": {
+        "articles": 57472,
+        "files": 96,
+        "missing_404": 0,
+        "slim_bytes": 17077703,
+        "not_done": 0,
+        "missing_slots": 0
+      },
+      "ko": {
+        "articles": 1411,
+        "files": 96,
+        "missing_404": 0,
+        "slim_bytes": 410984,
+        "not_done": 0,
+        "missing_slots": 0
+      },
+      "en_korean_excluded": 50
+    },
+    "2026-11-29": {
+      "en": {
+        "articles": 52758,
+        "files": 96,
+        "missing_404": 0,
+        "slim_bytes": 15385470,
+        "not_done": 0,
+        "missing_slots": 0
+      },
+      "ko": {
+        "articles": 2350,
+        "files": 96,
+        "missing_404": 0,
+        "slim_bytes": 628847,
+        "not_done": 0,
+        "missing_slots": 0
+      },
+      "en_korean_excluded": 104
+    }
+  },
+  "stream_bytes": {
+    "en": 56700307,
+    "ko": 1908661
+  },
+  "raw_left_undeleted": [],
+  "raw_manifest_sha256": {
+    "en": "93f51b80ab5096a499ab6bcd14b8a56a51418b16fa620158223cd9b1c1d8f265",
+    "ko": "c9398478ef87483a450b75c71f4f8cc1318b37e9d29c05a0c3fcb6cc59f95335"
+  },
+  "compare": {
+    "day": "2026-11-27",
+    "en_all_rows_incl_korean": 80766,
+    "reference": 52862,
+    "reference_label": "L0 2026-11-29 (Sun), all English GKG rows",
+    "ratio": 1.528
+  }
+}
