@@ -8,9 +8,8 @@ created_utc: "2026-11-30"
 code_commit: "7bda860"
 
 eval_range:
-  # backfill start = first slot of the live engines (scripts/gkg_live_update.py --init-start 2026-11-27)
-  backfill_start_utc: "2026-11-27"
-  start_utc: "2026-12-04"            # backfill start + 7 days (= new-issue warm-up end)
+  backfill_start_utc: "단계 11의 30일 백필 시작일 (실행 시 결과 파일에 기록)"
+  start_utc: "backfill_start + 7d"   # = new-issue warm-up end
   end_utc: experiment_run_date       # UTC date the experiment is run; written into the result file
 
 engine:                              # code values, trendpulse/gkg_engine.py GkgEngineConfig defaults
@@ -48,22 +47,24 @@ korean_domains:                      # code value confirmed: scripts/gkg_streams
 korean_coverage:
   stream: ko                         # translation GKG rows with srclc:kor
   window: {from: "surge_time - 24h", to: "surge_time + 7d"}
-  baseline_b: "mean Korean articles per day for the key in [surge_time - 8d, surge_time - 1d)"
+  day: "24-hour bins starting at surge_time - 24h (8 bins in the window)"
+  baseline_b:
+    interval: "[surge_time - 8d, surge_time - 1d)"
+    value: "mean Korean articles per day for the key, over only the days in the interval where the ko stream has data"
+    has_data: "a day bin has data if at least one of its 96 ko slots has a slim file (not .missing, not before backfill)"
+    no_data_days: "b = 0"
   covered_day:
     if_b_below: 0.5
     then: "articles that day >= 1"
     else: "articles that day >= max(2, 2 * b)"
 
-  # [미확인] "day" = UTC calendar day or 24h bins from surge_time - 24h: not fixed by the request
-  # [미확인] baseline interval taken as half-open [-8d, -1d); days with no ko data (before backfill) not excluded yet
-
 gap_classes:
-  # [미확인] gap = time of the first Korean article on the first covered day - surge_time (interpretation)
-  # [미확인] boundaries: 0 and 6h belong to "0-6h", 7d to "6h-7d" (interpretation)
-  - {name: korea_first, rule: "gap < 0"}
-  - {name: "0-6h", rule: "0 <= gap <= 6h"}
-  - {name: "6h-7d", rule: "6h < gap <= 7d"}
-  - {name: none_within_7d, rule: "no covered day within the window"}
+  gap: "time of the first Korean article in the first covered day bin - surge_time"
+  classes:
+    - {name: korea_first, rule: "gap < 0"}
+    - {name: "0-6h", rule: "0 <= gap <= 6h"}
+    - {name: "6h-7d", rule: "6h < gap <= 7d"}
+    - {name: none_within_7d, rule: "no covered day within the window"}
 
 event_grouping:
   pairs: "new-issue keys with |surge_time difference| <= 6h AND Jaccard(article URL sets in surge_time .. +24h) >= 0.3"
@@ -72,8 +73,9 @@ event_grouping:
   jaccard_min: 0.3
   url_window_hours: 24
 
-name_matching:                       # en key name <-> ko key name
-  normalize: "trendpulse.gkg.norm_name (whitespace collapsed, lower-case), kind prefix kept"
+name_matching:                       # ko engine key -> en engine key, same kind (P/O/L) only
+  normalize: "NFKD, accents dropped, lower-case, keep only letters and digits (spaces, hyphens, punctuation removed)"
+  order: "exact match of normalized names first; otherwise MinHash + LSH candidates, best similarity >= similarity_min"
   shingle_chars: 3
   minhash_permutations: 128
   similarity_min: 0.8
@@ -90,7 +92,7 @@ ground_truth:
 matching:                            # event <-> ground truth, all three required
   location: "median (lat, lon) of the key's articles within 300 km (earthquake) or 500 km (typhoon, flood, other)"
   disaster_theme_share_min: 0.30
-  surge_after_occurrence_max_hours: 48     # [미확인] read as 0 <= surge_time - occurrence <= 48h
+  surge_after_occurrence_max_hours: 48     # 0 <= surge_time - occurrence <= 48h
 
 seeds:
   L1_sampling: 20261130
