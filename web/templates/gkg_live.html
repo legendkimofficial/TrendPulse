@@ -81,6 +81,7 @@
     footer { color: var(--muted); font-size: 12px; padding: 0 0 24px; }
     .panel { padding: 16px 0 24px; }
     .majorbar { padding-top: 14px; margin-bottom: 0; font-size: 14px; }
+    .accuracy-note { margin: 4px 0 0; font-size: 13px; }
     .majorbar input { vertical-align: middle; }
     .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
     .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -143,6 +144,7 @@
 <main class="wrap">
   <section class="status" id="status" aria-label="수집 상태" aria-live="polite"></section>
   <div class="err" id="statusErr"></div>
+  <p class="hint accuracy-note" id="accuracyNote">자동 판정은 사람 확인 표본에서 재현율 69%, 특이도 56%입니다(docs/LIVE_RESULTS.md).</p>
   <nav class="tabs" role="tablist" aria-label="카드 목록">
     <button class="tab" role="tab" id="tabUncovered" data-filter="uncovered" aria-selected="true">한국 미보도<span class="n" id="nUncovered"></span></button>
     <button class="tab" role="tab" id="tabAll" data-filter="all" aria-selected="false">전체 사건<span class="n" id="nAll"></span></button>

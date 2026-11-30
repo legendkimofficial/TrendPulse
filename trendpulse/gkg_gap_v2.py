@@ -48,7 +48,11 @@ def load_rules(path: str = RULES_PATH) -> dict:
     counts = [int(x) for x in re.findall(r"^\s{4}count:\s*(\d+)", text, re.M)]
     if len(counts) != 2:
         raise ValueError(f"{path}: signature place / theme counts not found")
+    corpus = re.search(r"^\s*idf_corpus:.*?(\d{4}-\d{2}-\d{2})\s*\.\.\s*(\d{4}-\d{2}-\d{2})", text, re.M)
+    if not corpus:
+        raise ValueError(f"{path}: idf_corpus range not found")
     return {"n_places": counts[0], "n_themes": counts[1], "city_km": num("place_city_km", float),
+            "idf_range": (corpus.group(1), corpus.group(2)),
             "themes_min": num("themes_min"), "themes_min_country_only": num("themes_min_country_only")}
 
 
@@ -136,7 +140,7 @@ def korean_times(sig: dict, surge: float, ko_articles, v1_ko_keys, rules: dict,
     if ko_ts is not None:
         ko_articles = ko_articles[bisect.bisect_left(ko_ts, lo):bisect.bisect_left(ko_ts, hi)]
     v1 = set(v1_ko_keys or ())
-    seen, times, n_v2, n_v1 = set(), [], 0, 0
+    seen, times, n_v2, n_v1, w_v2, w_v1 = set(), [], 0, 0, 0, 0
     for a in ko_articles:
         if not (lo <= a[0] < hi):
             continue
@@ -151,7 +155,11 @@ def korean_times(sig: dict, surge: float, ko_articles, v1_ko_keys, rules: dict,
         times.append(a[0])
         n_v1 += by_v1
         n_v2 += by_v2
-    return times, {"matched": len(times), "by_v2_rule": n_v2, "by_v1_names": n_v1}
+        if a[0] >= surge - D:                               # inside the coverage window [S - 24h, S + 7d)
+            w_v1 += by_v1
+            w_v2 += by_v2
+    return times, {"matched": len(times), "by_v2_rule": n_v2, "by_v1_names": n_v1,
+                   "window_by_v2_rule": w_v2, "window_by_v1_names": w_v1}
 
 
 # --------------------------------------------------------------------------- reading slim files
@@ -184,4 +192,46 @@ def read_ko_articles(root: str, start: str, end: str) -> list[tuple]:
                     out.append((ts_to_epoch(rec["ts"]), (rec.get("url") or "").strip(), tuple(rec.get("themes") or ()),
                                 rec.get("places") or [], tuple(make_keys(rec, cfg)[0])))
     out.sort(key=lambda a: a[0])
+    return out
+
+
+# --------------------------------------------------------------------------- live use (cards)
+def load_or_build_df(en_root: str, start: str, end: str, cache_path: str) -> tuple[int, Counter]:
+    """Theme document frequencies of the fixed idf corpus, computed once and kept in ``cache_path``
+    (the corpus range is fixed by the rules, so the numbers never change)."""
+    if os.path.exists(cache_path):
+        with open(cache_path, encoding="utf-8") as f:
+            c = json.load(f)
+        if c.get("range") == [start, end]:
+            return c["articles"], Counter(c["df"])
+    n, df = theme_df(en_root, start, end)
+    if n == 0:
+        raise ValueError(f"idf corpus {start} .. {end} has no en articles under {en_root}")
+    os.makedirs(os.path.dirname(os.path.abspath(cache_path)), exist_ok=True)
+    tmp = cache_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"range": [start, end], "articles": n, "df": dict(df)}, f)
+    os.replace(tmp, cache_path)
+    return n, df
+
+
+def event_coverage(rows, surge: dict, en_idx: dict, ko_articles, ko_slots, df: Counter, n_docs: int,
+                   rules: dict, gap_rules: dict) -> dict:
+    """{event_id: v2 result} for gkg_gap.compute_gaps rows (v1 ko_keys are taken from each row)."""
+    from trendpulse import gkg_gap
+    ko_ts = [a[0] for a in ko_articles]
+    out = {}
+    for r in rows:
+        arts = gkg_gap.event_articles(r["keys"], surge, en_idx, gap_rules["url_window_hours"])
+        s = r["surge_time"]
+        sig = signature(arts, df, n_docs, rules)
+        times, info = korean_times(sig, s, ko_articles, r.get("ko_keys"), rules, ko_ts)
+        cov = gkg_gap.coverage(s, times, ko_slots, gap_rules)
+        gap = cov["gap_seconds"]
+        out[r["event_id"]] = {"class": cov["class"], "gap_hours": None if gap is None else gap / H,
+                              "first_covered_time": cov["first_covered_time"], "baseline_b": cov["baseline_b"],
+                              "threshold": cov["threshold"], "bin_counts": cov["bin_counts"], "match": info,
+                              "signature": {"places": [f"{p['kind']}:{p['id']}" for p in sig["places"]],
+                                            "themes": [t["theme"] for t in sig["themes"]],
+                                            "country_only": sig["country_only"]}}
     return out

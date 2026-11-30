@@ -64,11 +64,22 @@
   }
 
   function recheckText(rc, cls) {
-    if (!rc) return cls === "none_within_7d" ? "확인 안 함" : "해당 없음 (한국 보도 인정됨)";
+    if (!rc) return cls === "none_within_7d" ? "확인 안 함" : "해당 없음 (보도 추정)";
     if (rc.status === "ok") return "Google 뉴스 " + (rc.count_label || rc.count) + "건 · 검색어 “" + rc.term + "”";
     if (rc.status === "check_failed") return "확인 실패" + (rc.term ? " · 검색어 “" + rc.term + "”" : "");
     if (rc.status === "not_checked_limit") return "확인 대기 (한 번에 50건 제한)";
+    if (rc.status === "not_checked_time") return "다음 실행에서 확인 (이번 실행의 3분 한도 초과)";
     return rc.status;
+  }
+
+  function basisText(b) {
+    if (!b) return "—";
+    const parts = ["이름 일치(v1) " + (b.v1_name_match ? "예" : "아니오")];
+    if (b.v2_place_theme_articles !== null && b.v2_place_theme_articles !== undefined) {
+      parts.push("장소·테마 일치 한국 기사 " + num(b.v2_place_theme_articles) + "건");
+    }
+    parts.push(b.recheck_count !== null && b.recheck_count !== undefined ? "Google 뉴스 " + num(b.recheck_count) + "건" : "Google 뉴스 재확인 없음");
+    return parts.join(" · ");
   }
 
   function renderCard(c) {
@@ -81,8 +92,8 @@
     if (c.disaster) names.append(el("span", { class: "badge b-disaster", text: "재난 " + pct(c.disaster_share) }));
     const meta = el("dl", { class: "meta" },
       el("dt", { text: "해외 급부상" }), el("dd", { text: kst(c.surge_utc) + " · 해외 매체 " + num(c.outlets) + "곳 · 기사 " + num(c.articles) + "건" }),
-      el("dt", { text: "한국 보도" }), el("dd", {}, el("span", { class: "badge b-" + k["class"], text: k.status_ko }),
-        k.name_unmatched ? el("span", { class: "kind", text: " 이름 못 맞춤" }) : null),
+      el("dt", { text: k.estimated ? "한국 보도 (추정)" : "한국 보도" }), el("dd", {}, el("span", { class: "badge b-" + k["class"], text: k.status_ko })),
+      el("dt", { text: "판정 근거" }), el("dd", { text: basisText(c.basis) + (k.threshold ? " · 보도 인정 기준 하루 " + num(Math.ceil(k.threshold)) + "건 이상" : "") }),
       el("dt", { text: "재확인" }), el("dd", { text: recheckText(c.recheck, k["class"]) }));
     const ev = el("ol", { class: "evidence" });
     for (const a of c.evidence || []) {

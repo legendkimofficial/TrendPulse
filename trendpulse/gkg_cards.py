@@ -72,7 +72,10 @@ def offline_summary(card: dict) -> str:
     names = ", ".join(n["name"] for n in card["names"][:3])
     title = card["evidence"][0]["title"] if card["evidence"] else ""
     k = card["korean"]
-    ko = (f"한국 보도 {k['class_ko']}" if k["class"] != "none_within_7d" else k["status_ko"])
+    if k.get("estimated"):
+        ko = f"한국 {k['status_ko']}"
+    else:
+        ko = (f"한국 보도 {k['class_ko']}" if k["class"] != "none_within_7d" else k["status_ko"])
     parts = [f"{names}: 해외 {card['outlets']}개 매체 {card['articles']}건"]
     if title:
         parts.append(f"대표 기사 “{title}”")
@@ -99,6 +102,36 @@ def korean_status(row: dict, now: float) -> dict:
             "first_covered_utc": row["first_covered_utc"], "ko_keys": row["ko_keys"],
             "name_unmatched": not row["ko_keys"], "hours_since_surge": hours_since, "window_open": window_open,
             "baseline_b": row["baseline_b"], "threshold": row["threshold"], "bin_counts": row["bin_counts"]}
+
+
+def korean_status_v2(v2: dict, row: dict, now: float) -> dict:
+    """Card status from the post-hoc v2 (place + theme) judgment, labelled as an estimate (추정)."""
+    cls = v2["class"]
+    hours_since = (now - row["surge_time"]) / H
+    window_open = now < row["surge_time"] + 7 * D
+    if cls == "none_within_7d":
+        status_ko = f"미보도 추정 {int(hours_since)}시간째" if window_open else "7일 안에 없음 (추정)"
+    else:
+        status_ko = f"보도 추정 · {CLASS_KO[cls]} ({v2['gap_hours']:+.1f}시간)"
+    return {"class": cls, "class_ko": CLASS_KO[cls], "status_ko": status_ko, "estimated": True, "rule": "posthoc_v2",
+            "gap_hours": v2["gap_hours"], "first_covered_utc": iso(v2["first_covered_time"]),
+            "ko_keys": row["ko_keys"], "name_unmatched": not row["ko_keys"], "hours_since_surge": hours_since,
+            "window_open": window_open, "baseline_b": v2["baseline_b"], "threshold": v2["threshold"],
+            "bin_counts": v2["bin_counts"]}
+
+
+def v2_judgments(prep: dict, live_root: str, now: float) -> dict:
+    """{event_id: v2 result} for the prepared events (rules/live_rules_posthoc_v2.yaml). The theme
+    document frequencies of the fixed idf corpus are computed once and cached in
+    <live_root>/theme_df_<start>_<end>.json."""
+    from trendpulse import gkg_gap_v2
+    rules = gkg_gap_v2.load_rules()
+    a, b = rules["idf_range"]
+    n_docs, df = gkg_gap_v2.load_or_build_df(os.path.join(live_root, "en"), a, b,
+                                             os.path.join(live_root, f"theme_df_{a}_{b}.json"))
+    ko_arts = gkg_gap_v2.read_ko_articles(os.path.join(live_root, "ko"), day_str(prep["first"] - 8 * D), day_str(now))
+    return gkg_gap_v2.event_coverage(prep["rows"], prep["surge"], prep["en_idx"], ko_arts, prep["ko_slots"], df,
+                                     n_docs, rules, prep["gap_rules"])
 
 
 def prepare_events(en_engine, ko_engine, live_root: str, events: list[dict], now: float) -> dict:
@@ -131,12 +164,12 @@ def prepare_events(en_engine, ko_engine, live_root: str, events: list[dict], now
         out["event_arts"][r["event_id"]] = arts
         r.update(articles=len(arts), outlets=len({a[4] for a in arts if a[4]}), disaster_share=share,
                  disaster=share >= truth_rules["share_min"])
-    out.update(rows=rows, en_idx=en_idx, ko_idx=ko_idx, matches=matched)
+    out.update(rows=rows, en_idx=en_idx, ko_idx=ko_idx, matches=matched, ko_slots=slots, first=first)
     return out
 
 
 def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, *, recheck=None,
-                card_days: float = CARD_DAYS) -> dict:
+                card_days: float = CARD_DAYS, use_v2: bool = True) -> dict:
     """Cards for recent new-issue events. ``recheck``: a gkg_recheck.Rechecker or None (skip)."""
     now = time.time() if now is None else now
     t0 = time.time()
@@ -146,7 +179,15 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
                 "note": "no new-issue events in the last %g days" % card_days}
     prep = prepare_events(en_engine, ko_engine, live_root, recent, now)
     rows = prep["rows"]
-    checks = recheck.run(rows) if recheck is not None else {}
+    v2, v2_error = {}, None
+    if use_v2:
+        try:
+            v2 = v2_judgments(prep, live_root, now)
+        except Exception as e:  # noqa: BLE001 - fall back to the v1 (name) status, recorded on the payload
+            v2_error = f"{type(e).__name__}: {e}"[:300]
+    # Google News recheck: events judged uncovered by the status shown (v2 when available)
+    shown = [{**r, "class": v2[r["event_id"]]["class"]} if r["event_id"] in v2 else r for r in rows]
+    checks = recheck.run(shown) if recheck is not None else {}
     cards = []
     for r in rows:
         arts = prep["event_arts"][r["event_id"]]
@@ -158,11 +199,23 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
                 "disaster": share >= truth_rules["share_min"], "disaster_share": share,
                 "articles": len(arts), "outlets": len({a[4] for a in arts if a[4]}),
                 "korean": korean_status(r, now), "recheck": checks.get(r["event_id"]), "evidence": evidence}
+        x = v2.get(r["event_id"])
+        if x is not None:
+            card["korean_v1"] = card["korean"]
+            card["korean"] = korean_status_v2(x, r, now)
+        rc = card["recheck"] or {}
+        card["basis"] = {"v1_name_match": bool(r["ko_keys"]), "v1_class": r["class"], "v1_ko_keys": r["ko_keys"],
+                         "v2_place_theme_articles": x["match"]["window_by_v2_rule"] if x else None,
+                         "v2_name_articles": x["match"]["window_by_v1_names"] if x else None,
+                         "v2_signature": x["signature"] if x else None,
+                         "recheck_count": rc.get("count") if rc.get("status") == "ok" else None,
+                         "recheck_status": rc.get("status")}
         card["summary_llm"] = llm_summary(card)
         card["summary"] = card["summary_llm"] or offline_summary(card)
         cards.append(card)
     cards.sort(key=lambda c: (c["korean"]["class"] != "none_within_7d", -c["surge_time"], c["event_id"]))
     return {"built_utc": iso(now), "cards": cards, "events": len(cards),
+            "korean_rule": "posthoc_v2 (estimate)" if v2 else "v1 names", "v2_error": v2_error,
             "summary": gkg_gap.summarize(rows), "seconds": round(time.time() - t0, 1)}
 
 
@@ -224,6 +277,13 @@ def demo_payload(now: float | None = None) -> tuple[dict, dict]:
              "surge_utc": iso(r["surge_time"]), "disaster": disaster, "disaster_share": 0.62 if disaster else 0.04,
              "articles": articles, "outlets": outlets, "korean": korean_status(r, now), "recheck": recheck,
              "evidence": ex, "summary_llm": None}
+        v2 = {"class": cls, "gap_hours": gap, "baseline_b": 0.0, "threshold": 1, "bin_counts": [0] * 8,
+              "first_covered_time": None if gap is None else now - hours_ago * H + gap * H}
+        c["korean_v1"], c["korean"] = c["korean"], korean_status_v2(v2, r, now)
+        c["basis"] = {"v1_name_match": bool(r["ko_keys"]), "v1_class": "none_within_7d", "v1_ko_keys": r["ko_keys"],
+                      "v2_place_theme_articles": 0 if cls == "none_within_7d" else 4, "v2_name_articles": 0,
+                      "v2_signature": {"places": ["city:4|demo city|XX"], "themes": ["DEMO_THEME"], "country_only": False},
+                      "recheck_count": (recheck or {}).get("count"), "recheck_status": (recheck or {}).get("status")}
         c["summary"] = offline_summary(c)
         return c
 

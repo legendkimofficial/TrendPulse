@@ -36,7 +36,7 @@ N = 1000
 class RulesTest(unittest.TestCase):
     def test_values_from_file(self):
         self.assertEqual(RULES, {"n_places": 3, "n_themes": 5, "city_km": 50.0, "themes_min": 2,
-                                 "themes_min_country_only": 3})
+                                 "themes_min_country_only": 3, "idf_range": ("2026-10-31", "2026-11-29")})
 
 
 class SignatureTest(unittest.TestCase):
@@ -107,7 +107,8 @@ class MatchTest(unittest.TestCase):
                 ko(S + 8 * D, ["MISSILE", "AIR_DEFENSE"], [KYIV])]                        # after the window
         times, info = V.korean_times(sig, S, arts, ["P:named"], RULES, [a[0] for a in arts])
         self.assertEqual(sorted(times), [S + 2 * H, S + 3 * H])
-        self.assertEqual(info, {"matched": 2, "by_v2_rule": 1, "by_v1_names": 1})
+        self.assertEqual(info, {"matched": 2, "by_v2_rule": 1, "by_v1_names": 1,
+                                "window_by_v2_rule": 1, "window_by_v1_names": 1})
         rules = gkg_gap.load_rules()
         slots = [int(S - 9 * D + i * 900) for i in range(17 * 96)]
         cov = gkg_gap.coverage(S, times, slots, rules)
