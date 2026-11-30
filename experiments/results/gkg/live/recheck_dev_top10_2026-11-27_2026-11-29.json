@@ -1,0 +1,509 @@
+{
+  "command": "python.exe -m trendpulse.gkg_recheck --start 2026-11-27 --end 2026-11-29 --surge 2026-11-28T00:00:00",
+  "run_at_utc": "2026-11-30T11:56:22Z",
+  "note": "demo only: dev-data top keys are not events; surge time fixed by --surge; L2 classes untouched",
+  "range": [
+    "2026-11-27",
+    "2026-11-29"
+  ],
+  "input": {
+    "articles": 190838,
+    "files": 288,
+    "input_sha256": "0016e43e4b896ac9568a272c88429c71411bc57685740115bc969f2ff9769c3d"
+  },
+  "demo_surge_utc": "2026-11-28T00:00:00",
+  "mix": "P:4,O:3,L:3",
+  "user_agent": "TrendPulse-course-project/1.0 (research prototype; python urllib)",
+  "http_calls": 30,
+  "seconds": 44.9,
+  "rows": [
+    {
+      "key": "P:donald trump",
+      "en_articles": 6227,
+      "english": "donald trump",
+      "term": "도널드 트럼프",
+      "term_source": "wikidata_ko",
+      "qid": "Q22686",
+      "status": "ok",
+      "feed_items": 99,
+      "feed_capped": false,
+      "count": 82,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22%EB%8F%84%EB%84%90%EB%93%9C+%ED%8A%B8%EB%9F%BC%ED%94%84%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": [
+        {
+          "title": "트럼프 “중간선거 전 조작 수치 발표” 통계 의혹 제기 - 경향신문",
+          "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBKOTRxazRhZ29MLUxWQm9QbXpSa3M2RmdDUU56TDhYMXJmajlZSE5vT2dQZFV1TzlKZmg5V1hqclo4RVQxbk1fMV9iTVFnOHJjamN6QVhSRi1ZUdIBX0FVX3lxTFBUSkh1c2ZwSWNBSWJsUF95T0djWE9LeDhVdnkwN3NkbVJoQkVDcW1rbjBVTEROaWQ5MDBkUWhpTmY2bGY5TFhCV1lXbElJNkFSdmlIYWsyQmxFSWFrZEZj?oc=5",
+          "pub_ts": 1795739400.0,
+          "source": "경향신문",
+          "source_url": "https://www.khan.co.kr",
+          "pub_utc": "2026-11-27T00:30:00Z"
+        },
+        {
+          "title": "트럼프의 젠슨황 복귀개입에 강성 마가 반발…또 균열 - 연합뉴스",
+          "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9CUUNiRmJkcEZ1QklkNzJKakk2U2FObTNxODUxRGFGWWV6eW9FLUhUeHdaQXlFWGZmT2VfNWlmbE4zdElVVGliVFYxZE8yQ3FmZl9YblktbVZwRUI4OE41MtIBYEFVX3lxTE9CUUNiRmJkcEZ1QklkNzJKakk2U2FObTNxODUxRGFGWWV6eW9FLUhUeHdaQXlFWGZmT2VfNWlmbE4zdElVVGliVFYxZE8yQ3FmZl9YblktbVZwRUI4OE41Mg?oc=5",
+          "pub_ts": 1795741765.0,
+          "source": "연합뉴스",
+          "source_url": "https://www.yna.co.kr",
+          "pub_utc": "2026-11-27T01:09:25Z"
+        },
+        {
+          "title": "트럼프와 싸우는 하버드…'MAGA' 강의실로 끌어들이다 - 마켓인",
+          "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE83OVVzTTFuck5PVlh4U28wYXp3b3VSTFVWQVNuM2YwU2dha3JPUG9ZdFlYdGRnTHMxMjJkNlZvY0lpREpiLVN6eEtKa3NleDBJbmlYVFBCa3VZcDlFbDN1Y3pqSmtlVkhUM3NRNWZYa1ZQVmM?oc=5",
+          "pub_ts": 1795756567.0,
+          "source": "마켓인",
+          "source_url": "https://marketin.edaily.co.kr",
+          "pub_utc": "2026-11-27T05:16:07Z"
+        },
+        {
+          "title": "트럼프 \"내 정보로는 젠슨황 전혀 문제없어\" - 연합뉴스",
+          "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5fOVMxN0ZfQ3E2d0R6THdrZXRZelVLc3dYMWRnYzV5S2tjLU1zWU93YnVrZzRPU2lrdDhyRUpraVdNZERFVWI0cjkwVVg3bnhWQnlKRy10TFl1SkIxQ0ZfQ9IBYEFVX3lxTE5fOVMxN0ZfQ3E2d0R6THdrZXRZelVLc3dYMWRnYzV5S2tjLU1zWU93YnVrZzRPU2lrdDhyRUpraVdNZERFVWI0cjkwVVg3bnhWQnlKRy10TFl1SkIxQ0ZfQw?oc=5",
+          "pub_ts": 1795757747.0,
+          "source": "연합뉴스",
+          "source_url": "https://www.yna.co.kr",
+          "pub_utc": "2026-11-27T05:35:47Z"
+        },
+        {
+          "title": "젠슨 황 거듭 감싸는 트럼프 “내 정보와 판단으로는 전혀 문제 없다” - 경향신문",
+          "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5BRVRpMW9wWTFtUXRkSVNKNmFyLWE1RUY4dlJtOWZhbU9aUjJMdUd1cTVqYW10Sk0wVnZJZFJBREdjNlJCa2plNjl2T0hFdm5jcjdKU285RzVFd9IBX0FVX3lxTFBWVGVNcVNNX1RjVUJua0ppd0otQkY4eUFsazZadFpCS2stVVJuaEFBM2cwdVY0SnNTQ1RVSHhremxUb0FmcDB1SF9iSkd2TVVHTWg2Ti1EVnF6enJxRzNz?oc=5",
+          "pub_ts": 1795761540.0,
+          "source": "경향신문",
+          "source_url": "https://www.khan.co.kr",
+          "pub_utc": "2026-11-27T06:39:00Z"
+        }
+      ]
+    },
+    {
+      "key": "P:los angeles",
+      "en_articles": 4195,
+      "english": "los angeles",
+      "term": "로스앤젤레스",
+      "term_source": "wikidata_ko",
+      "qid": "Q65",
+      "status": "ok",
+      "feed_items": 100,
+      "feed_capped": true,
+      "count": 95,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22%EB%A1%9C%EC%8A%A4%EC%95%A4%EC%A0%A4%EB%A0%88%EC%8A%A4%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": [
+        {
+          "title": "프랑스 제작을 추진 중인 로스앤젤레스 기반 마이크로시리즈 앱 Pocket Cinema+ 출시 - Mezha.net",
+          "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNaFA5Ymd2Z05NZzRVX2Z3MlJ2RTR3dURJMnhLdmNucUNyMi1JUzltSDdGb2pMaDV0eVctYTF5UjVqSzFUd2ZsWHNUdVBFbmliS2tISDJKWHhWUktMX1R0ZWwtRmRvUzNveURYeDRKb1BxUlkzN2FHUy12RHFaVXBiTWRJZFljVzRkVXlYNi1PWDJjZm0yTTV5RkhJbGw0Sk9DWWc?oc=5",
+          "pub_ts": 1795752540.0,
+          "source": "Mezha.net",
+          "source_url": "https://mezha.net",
+          "pub_utc": "2026-11-27T04:09:00Z"
+        },
+        {
+          "title": "우주왕복선부터 세계 최초 AI 미술관까지…2028 올림픽 앞둔 LA, 주목할 5가지 변화 - 투어코리아",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5POHE0ckExakxPb3BOaGM5dUJjN3dGcG5RVG9SaGxhUGtwRWZMWS1UNGhtNzV4b3czd29uZ1RPeU5nODhkMU8zRnZ4Wm1lYURScnA2aGo0QTRFVXdkVGFWeFB5RUVVZVZJcFlKc25R?oc=5",
+          "pub_ts": 1795766412.0,
+          "source": "투어코리아",
+          "source_url": "https://www.tournews21.com",
+          "pub_utc": "2026-11-27T08:00:12Z"
+        },
+        {
+          "title": "“손흥민은 찾아볼 수 없었다” MLS 사무국 ‘공식 지적’···“LAFC, 부앙가·SON 활약 없으면 PO 2연... - 스포츠경향",
+          "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBFdGRIdjdNU1R2RmlvdXJfcFVaU010Zkt0aWZxRG5iQUkyWVlPRWMyc3g0QjVkZjRQV0pkdy1udnRQbnVwNGpFaWZHeFl5TW01bkZZMi1zTnN0S1B4UUHSAWNBVV95cUxNbmFrOUlUX1dJN2M3NXJ0QThQUEp1WEpLbWVpaFlZTHQwYWtFbjJJMUZoR01XTzlzY1ZDVkNKR0ZTY2lqS0pieldPOFBfQlRDMVBCOWFpQnR1c1pqX2hrMzUxQTA?oc=5",
+          "pub_ts": 1795777680.0,
+          "source": "스포츠경향",
+          "source_url": "https://sports.khan.co.kr",
+          "pub_utc": "2026-11-27T11:08:00Z"
+        },
+        {
+          "title": "미 우정청, 연말 ‘우편함 꾸미기’ 캠페인…LA카운티 주민 참여 독려 - 라디오코리아",
+          "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBVY2hzaHNWT3pUTk5sQ0hQUmxuYllpUzY1X0VsS0taLXltY2l4VFl2YTRXaHN4X3picnprN0gydDZScjRZSWQzN2Zaa2plTGI1R0twbUR3bnNJTk1mMFZN?oc=5",
+          "pub_ts": 1795822446.0,
+          "source": "라디오코리아",
+          "source_url": "https://radiokorea.com",
+          "pub_utc": "2026-11-27T23:34:06Z"
+        },
+        {
+          "title": "미국: 캘리포니아에서 규모 5의 지진 발생 후 40회 이상의 여진이 발생했습니다. - Vietnam.vn",
+          "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPTTA5cGFOZTdqU2lyZjFSVWt0VXptcTFJVWE1TE8wZ0NSS1RTU3c1N0d0dWxFMW1aRnY4Nm9Ydi1UT3dVdEpER00xWXR1UGhXVWE5ekg0ZGUwek1fQ1JLbFRoUV9SSTVDb010TXdNV3haeHV2bFloNXNod2ZpMHB6Uno4WGxqNXpyTkRMZ2N6Mi0zY0xQUjRKNWx3?oc=5",
+          "pub_ts": 1795831200.0,
+          "source": "Vietnam.vn",
+          "source_url": "https://www.vietnam.vn",
+          "pub_utc": "2026-11-28T02:00:00Z"
+        }
+      ]
+    },
+    {
+      "key": "P:lok sabha",
+      "en_articles": 2151,
+      "english": "lok sabha",
+      "term": "lok sabha",
+      "term_source": "no_ko_label",
+      "qid": "Q16556694",
+      "status": "ok",
+      "feed_items": 0,
+      "feed_capped": false,
+      "count": 0,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22lok+sabha%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": []
+    },
+    {
+      "key": "P:vladimir putin",
+      "en_articles": 1762,
+      "english": "vladimir putin",
+      "term": "블라디미르 푸틴",
+      "term_source": "wikidata_ko",
+      "qid": "Q7747",
+      "status": "ok",
+      "feed_items": 100,
+      "feed_capped": true,
+      "count": 80,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22%EB%B8%94%EB%9D%BC%EB%94%94%EB%AF%B8%EB%A5%B4+%ED%91%B8%ED%8B%B4%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": [
+        {
+          "title": "트럼프 사위 쿠슈너 \"푸틴, 자제 보여줘‥미국과 관계 개선 원해\" - MBC 뉴스",
+          "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5GVmFaSlZkaGN0WFFtR2wwTmhya0RDZ0Z2STdHYzRfODhaTWYzM1ctbFNlVjRsNUFQb3RHOTY5eWh2MFV5UEhodkRMUERmaTgxMlJnZjBkSnFfelZ1ellrclRldGVoVklKdXN0cGtpeVRTTjZE0gF0QVVfeXFMTjhUb0k2ejVib29NaGtYZS1aVTVjaU1yMm1UaF9sQkFLeHVRUVZoUUstcFNJSFhFNGlBSV9DQVZHaXRhSTJNR3NqY1hzd2lRbTlUdFpvM2JxMFFYOFZacU84ei1yRUNVUEdlUUNKWTFfUEY1YnI?oc=5",
+          "pub_ts": 1795740567.0,
+          "source": "MBC 뉴스",
+          "source_url": "https://imnews.imbc.com",
+          "pub_utc": "2026-11-27T00:49:27Z"
+        },
+        {
+          "title": "미·중·러가 그리는 다극 질서… 한반도는 ‘거래 대상’인가 - 조선일보",
+          "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPUmlCYlE5RFRycWk0TE5feENweUdKUzEtYjRkS3RrRGRwLTQ1QkJ1dVAwZjR5d2NDOGJPX2loSWJvWC12Yk1Cd2ZndXVLbGE3MlQ2cVh0SjJrcFNma0VLQlVSVnFtcGVEbGJjUl9wcGhXeXppQWQyb1p5WXNvd0hFR1VGbVJzYklYbmc?oc=5",
+          "pub_ts": 1795740840.0,
+          "source": "조선일보",
+          "source_url": "https://www.chosun.com",
+          "pub_utc": "2026-11-27T00:54:00Z"
+        },
+        {
+          "title": "트럼프, 푸틴에 거듭 종전 촉구 우크라 종전 합의 원해…살상 멈춰야 - 아주경제",
+          "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE0tR2loWldMQ2hyWHdUZTFMaV9peDBqcDZWT2lkNG1rNXEzSi1MTW1yeFRvZDlIOVdkQ3hmUWc5NEQyNUk5R1dpVFN3cktid1dKdFZIN1pkSXR5QdIBWEFVX3lxTFBhQy1COTk0U0RUbHp0MWFWTTBKWlpEZ0ZzRlhFbUNCYVlla21zb3ZjNmxhQl82cVRUOGVGb3VpX0xMUkN2aDEzeFlMMF9wSGxGcU0xaU95Z3I?oc=5",
+          "pub_ts": 1795743732.0,
+          "source": "아주경제",
+          "source_url": "https://www.ajunews.com",
+          "pub_utc": "2026-11-27T01:42:12Z"
+        },
+        {
+          "title": "쿠슈너 \"푸틴, 핵무기 안 쓰며 자제…평화 원한다고 판단\" - https://www.sisaworld.kr/",
+          "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5ZWXo0TzlGOE5TVFQ4Z1AybC1FRVpaUU9mcXhELV9fc1VDV1g3OWlZR3VxZG5UMUlKcU1haW1BQVRqZFZBV3FJMmIwa0RzdHdDR0ZyYVdyYUZhQUl6ejdoRUJIT0JyWG9RaUE?oc=5",
+          "pub_ts": 1795743780.0,
+          "source": "https://www.sisaworld.kr/",
+          "source_url": "https://www.sisaworld.kr",
+          "pub_utc": "2026-11-27T01:43:00Z"
+        },
+        {
+          "title": "트럼프 \"푸틴, 원한다면 내달 G20 참석 가능\"...국제무대 복귀 지원 - 뉴스핌",
+          "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE85VmI4NmhYU2wxcmptZXRxeWp6ZnNDN09RWmp4UHBKYTFWaHhGZ0tJel9OdG1menlPMHZWMEQ5amhZUFVEVVRYZVFWSGlZUkd1eHJmUWRoYTVRbHgx?oc=5",
+          "pub_ts": 1795743960.0,
+          "source": "뉴스핌",
+          "source_url": "https://www.newspim.com",
+          "pub_utc": "2026-11-27T01:46:00Z"
+        }
+      ]
+    },
+    {
+      "key": "O:australian associated",
+      "en_articles": 5240,
+      "english": "australian associated",
+      "term": "오스트레일리아 연합통신",
+      "term_source": "wikidata_ko",
+      "qid": "Q83728",
+      "status": "ok",
+      "feed_items": 0,
+      "feed_capped": false,
+      "count": 0,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22%EC%98%A4%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%9D%BC%EB%A6%AC%EC%95%84+%EC%97%B0%ED%95%A9%ED%86%B5%EC%8B%A0%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": []
+    },
+    {
+      "key": "O:instagram",
+      "en_articles": 5075,
+      "english": "instagram",
+      "term": "인스타그램",
+      "term_source": "wikidata_ko",
+      "qid": "Q209330",
+      "status": "ok",
+      "feed_items": 100,
+      "feed_capped": true,
+      "count": 36,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22%EC%9D%B8%EC%8A%A4%ED%83%80%EA%B7%B8%EB%9E%A8%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": [
+        {
+          "title": "은평구, 올해의 SNS 인스타그램 자치구 최우수상…올해 두 번째 수상 - 국제뉴스",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9yLWpyTk9zQ0VRa2ZHNkp2SWFyMzBXODNwcTlCQkstcDMtdm12QTYxU1hjc2FUUkFSMWJwanptc0QzWTZhVjhkN2phcjFadnNrdkd6WlV0U1NUWlkxTjBjZkNta3RiM2UtcmhiNTNB?oc=5",
+          "pub_ts": 1795738362.0,
+          "source": "국제뉴스",
+          "source_url": "https://www.gukjenews.com",
+          "pub_utc": "2026-11-27T00:12:42Z"
+        },
+        {
+          "title": "[건강포커스] \"SNS 2시간 제한, 인스타·페북만 하면 청소년 8%에만 영향\" - 연합뉴스",
+          "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE02eHBVS19DcDlhb2VYS0d6SnhCSndRVFoyYlF4Y1VMMW0yWXNJQnU4c0g1RzJqRkxJaU11WURpYkZuVEZLdlRvSlpVaERPemFGci1uNDJiVXE0VTJmZFRiWNIBYEFVX3lxTE02eHBVS19DcDlhb2VYS0d6SnhCSndRVFoyYlF4Y1VMMW0yWXNJQnU4c0g1RzJqRkxJaU11WURpYkZuVEZLdlRvSlpVaERPemFGci1uNDJiVXE0VTJmZFRiWA?oc=5",
+          "pub_ts": 1795739749.0,
+          "source": "연합뉴스",
+          "source_url": "https://www.yna.co.kr",
+          "pub_utc": "2026-11-27T00:35:49Z"
+        },
+        {
+          "title": "[동영상] 우리 아이 인스타그램, 부모가 할 수 있는 것과 없는 것 - 콕스뉴스",
+          "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9BZDktTlNucTNrQUUwM2N4ckNwT3FOclNLczFiczFvYTk1VENoRTNuVldTTVBwLS1weU5scUlWcTh6Q2ZTbm1HR2E4VjJYUmVLTDNtc2p5empGSXczZnY4aGRFTjRJcEJGRFE?oc=5",
+          "pub_ts": 1795747489.0,
+          "source": "콕스뉴스",
+          "source_url": "https://www.coxnews.co.kr",
+          "pub_utc": "2026-11-27T02:44:49Z"
+        },
+        {
+          "title": "'돌싱' 왕빛나, 그물로 된 니트 입고 과감한 비주얼 \"심심할 시간이 필요해요\" - Chosunbiz",
+          "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNNnprdWtNRkw1TktiVkpGejVMeWw0VUVXT21VUFFYNXl0bFpUN1MxTHotbk1XRmY3Sk1pTGNGZnc2aGZ5Xzd0T25OY0FQUjV4SmpRM3JRMG9EbTBjQ25QTFpzNTJEbXViM2NfN1N3MVNiQ2QxbF9WX05INmphZUVDNkkwdHHSAZgBQVVfeXFMTkw2OS0zT0JYNXV5S3JpOUJTWjQ1RFJyWUlwMkRpZTNyUFI5Ui1TeGZEcHRoMGJ4NEl1YXBlTEtuV1JBOTlGcXJ1NEEzd0NRRFpFMW5MVHlWaXBseWEwd2o3bEJOTVB2RDQ5RXlHOHd3dnJQWHhKbkl1bFgwTXlpTXR6Q3ZKb2tsYVh6dVVKWnJESnpPQzAxZWY?oc=5",
+          "pub_ts": 1795749600.0,
+          "source": "Chosunbiz",
+          "source_url": "https://biz.chosun.com",
+          "pub_utc": "2026-11-27T03:20:00Z"
+        },
+        {
+          "title": "함양 관광 인스타그램 팔로워 1만 명… 게시물 공유 행사 - 주간함양",
+          "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBZVmV6eEUxOW1xelJzb1Z6MGJobS1DLWdPV1hWTmFfYXc4cEpDOWNjUlp6S3cwdXRJeWZxYkdOeEFKZWFaeVNkaERrTGhGSVB1Z0RBN3RWZmg?oc=5",
+          "pub_ts": 1795762139.0,
+          "source": "주간함양",
+          "source_url": "https://www.hynews.kr",
+          "pub_utc": "2026-11-27T06:48:59Z"
+        }
+      ]
+    },
+    {
+      "key": "O:google",
+      "en_articles": 5074,
+      "english": "google",
+      "term": "구글",
+      "term_source": "wikidata_ko",
+      "qid": "Q95",
+      "status": "ok",
+      "feed_items": 100,
+      "feed_capped": true,
+      "count": 71,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22%EA%B5%AC%EA%B8%80%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": [
+        {
+          "title": "구글, 외부 AI의 지메일·캘린더 대량 접근에 이용료 부과 - Chosunbiz",
+          "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQLVh2MGYyWGF1UDVXWnZsTDZha3BxbEdYYlJPV1g0T29IZFg5VEdpQmNhNTJneWlXWFFNUHoxTmNOYU9FTzQ2M1dtUUlBR2Q5ZllHbEpORUJjc3Y1NnZZSUhiV2pBSkhaVFJ3UmJGaDM5SDEtX3Q4WHg3SmpLMU1tWktB0gGWAUFVX3lxTE9Da1pZaDFUazhkNUgtRW5SMzVqUHgzZm1OZ0ZVSE4wcVNzNDJLR0I3SVdhOWM1UU9vR0h5UHZkekRibGkxRXFyNzZoN1JTbTIzTWJoeDJ3dUJmcDQ1N0lJajhOWi1JWUY3bHVtTk1tWnRhU0l4STl3c0s3d0xDdTlrNTJNRDUtTU1JU1ppUUloVGJVZEVaQQ?oc=5",
+          "pub_ts": 1795740720.0,
+          "source": "Chosunbiz",
+          "source_url": "https://biz.chosun.com",
+          "pub_utc": "2026-11-27T00:52:00Z"
+        },
+        {
+          "title": "구글 검색 AI, 카드 내역 읽는다…결제는 못 한다 - 코인리더스",
+          "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE1GQ004dVFBUTl3dnI3UFVfRWdnZWowcEZTWV9DeXlxRnh5UzVNNGxxMjNGX19wT2QzMTBYek0wcjk3cXJBNjdOWFZn?oc=5",
+          "pub_ts": 1795745775.0,
+          "source": "코인리더스",
+          "source_url": "https://www.coinreaders.com",
+          "pub_utc": "2026-11-27T02:16:15Z"
+        },
+        {
+          "title": "삼성·구글 손잡은 젠틀몬스터 AI 글라스, 1차 완판에 2차 사전예약 - 머니투데이 - 머니투데이",
+          "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1VdERmblpVSGdMNWt4a2ZvandrRnQ5NGgwbWRwQ2xDM0E5WDdwaW9xRTZqRUtLSW9Jbng2WEVFOW9PZG5MVnBtZjJaakZqVlQzZ2VXSFpDUkZ3UzlQNjN0MEM4RkllemvSAWxBVV95cUxOaTBzeWptSWwya0lDUF9QeVh6aE1URnpQbkZPalVQZG96T1dzRXJuSHhWYVZBRjJ2Q1JEVjY2WFF1SDlxYThtVEl2WlZsXzdhNVRuWTlwZ1NMT1c3ajlwUlQwMUlUc0J5cy15aVA?oc=5",
+          "pub_ts": 1795759899.0,
+          "source": "머니투데이",
+          "source_url": "https://www.mt.co.kr",
+          "pub_utc": "2026-11-27T06:11:39Z"
+        },
+        {
+          "title": "구글도 AI 수학 연구 경쟁 가세…소인수분해 34년 기록 경신 주장 - AI타임스",
+          "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBRZzJIdnR3S3NBTTViVE4ydXZ3VWd1ZnJiMmNHZXZmNU5XYWVHVlExOE5Mdks2bUxnRHpGazd2dnhKdmsySkVMQnVDSnBBekJuUl9TNkhLb3ZRZnNEb2VlN3BKSlFBWGJFWXc?oc=5",
+          "pub_ts": 1795760400.0,
+          "source": "AI타임스",
+          "source_url": "https://www.aitimes.com",
+          "pub_utc": "2026-11-27T06:20:00Z"
+        },
+        {
+          "title": "앱 개발하려면 개인정보 공개해야…구글 플레이 새 정책 시끌 - 디지털투데이",
+          "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE00aUtCRmliYVBHRFoydHpNbm5NWEVHUHkySmlpNW5aSWc0M01kVkxvc2FvQXJ3WFpNZE96WFJxV2tQd0dwM0hIMTBSWGdFOHM2LUxsYTBTS1FaU01kZmdWY0NyU1c0SGJvWWZnSzVHTnB5MDA?oc=5",
+          "pub_ts": 1795763100.0,
+          "source": "디지털투데이",
+          "source_url": "https://www.digitaltoday.co.kr",
+          "pub_utc": "2026-11-27T07:05:00Z"
+        }
+      ]
+    },
+    {
+      "key": "L:new york, united states",
+      "en_articles": 10789,
+      "english": "new york",
+      "term": "뉴욕주",
+      "term_source": "wikidata_ko",
+      "qid": "Q1384",
+      "status": "ok",
+      "feed_items": 36,
+      "feed_capped": false,
+      "count": 8,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22%EB%89%B4%EC%9A%95%EC%A3%BC%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": [
+        {
+          "title": "추수감사절에 96만 가구 정전…100년 전통 퍼레이드도 취소됐다 - 매일신문",
+          "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE4zaktHbnZmOHFrTWhRV25QNW1KR3ZDWE1NaDhlZ3FpMXJxSEF6QmlzLUQ4R2Zlcm1YQ1FFOU90b3plZVdaMU9qb2cxVmtEQmFqQldVMmo1SXQtQTlUYzJwenFB?oc=5",
+          "pub_ts": 1795767950.0,
+          "source": "매일신문",
+          "source_url": "https://www.imaeil.com",
+          "pub_utc": "2026-11-27T08:25:50Z"
+        },
+        {
+          "title": "진보 반란 11표로 막았지만…제프리스, 1월 3일 진짜 시험대 - 매일신문",
+          "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1aZGU3Um9nTkd6TzhYNUZOemhNOUNERGNxWVVvRUZaSDZlRHJFTThRVTRlOVJJVHJ0WVZvdm5tcm42bkU2UDBES0xpSEpVVkRBQnZhYlpyUUFoYVB2TG8xN2N3?oc=5",
+          "pub_ts": 1795767991.0,
+          "source": "매일신문",
+          "source_url": "https://www.imaeil.com",
+          "pub_utc": "2026-11-27T08:26:31Z"
+        },
+        {
+          "title": "미국 최대 쇼핑 행사 ‘블랙프라이데이’…올해 소비 전망은? - VOA 한국어 홈페이지",
+          "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNUk00SEtZVFFsWm42SnZYWHVwdXA5YUlFUW1hVl9Xb0pnSWMwc1ZrTS04cHUyVTdnRWtGRmhjSUx4WURHRkFjeTZBRzRRUzBiUmdLaEx0S1ZuemFLVlpQVDdmNlByRGJkT0dNOXBGcGpkdURwTFV6emNHVUEtbGE1VVZqbFhaVF9EME9KeGVfUdIBjwFBVV95cUxNUk00SEtZVFFsWm42SnZYWHVwdXA5YUlFUW1hVl9Xb0pnSWMwc1ZrTS04cHUyVTdnRWtGRmhjSUx4WURHRkFjeTZBRzRRUzBiUmdLaEx0S1ZuemFLVlpQVDdmNlByRGJkT0dNOXBGcGpkdURwTFV6emNHVUEtbGE1VVZqbFhaVF9EME9KeGVfUQ?oc=5",
+          "pub_ts": 1795792992.0,
+          "source": "VOA 한국어 홈페이지",
+          "source_url": "https://www.voakorea.com",
+          "pub_utc": "2026-11-27T15:23:12Z"
+        },
+        {
+          "title": "美 고물가에도 블랙프라이데이 소비 견조…온라인 쇼핑 역대 최대 전망 - 머니투데이 - 머니투데이",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1Fa3d1NG9yOWFwNzltNUFkM3BpZTBQMmxkTm81OXlOZk1XeGg2VHFGWEE5R0ZfREhhUUlORzJxdnRTRmRUV0NVclBlakM4MzZwVnp6LWdLMGNRYTJWejBNQUZUR2hVZXU5YldXMU5B0gFuQVVfeXFMTUVrd3U0b3I5YXA3OW01QWQzcGllMFAybGRObzU5eU5mTVd4aDZUcUZYQTlHRl9ESGFRSU5HMnF2dFNGZFRXQ1VyUGVqQzgzNnBWenotZ0swY1FhMlZ6ME1BRlRHaFVldTliV1cxTkE?oc=5",
+          "pub_ts": 1795830538.0,
+          "source": "머니투데이",
+          "source_url": "https://www.mt.co.kr",
+          "pub_utc": "2026-11-28T01:48:58Z"
+        },
+        {
+          "title": "뉴욕주, 항만·조선소 5개 사업에 2억2800만달러 - 토큰포스트",
+          "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFB3WTNDMlFXNl9wWU1nckJfeGdjMmRDdzN0ZE02bGtuTmNVVDB3VmdxdDhvRkp0eTJRMVM2ODBMTkVkX0I4NDZtVXF0TzBxcmdLVzZTNDRKVm9GbWfSAVtBVV95cUxQd1kzQzJRVzZfcFlNZ3JCX3hnYzJkQ3czdGRNNmxrbk5jVVQwd1ZncXQ4b0ZKdHkyUTFTNjgwTE5FZF9CODQ2bVVxdE8wcXJnS1c2UzQ0SlZvRm1n?oc=5",
+          "pub_ts": 1795882863.0,
+          "source": "토큰포스트",
+          "source_url": "https://www.tokenpost.kr",
+          "pub_utc": "2026-11-28T16:21:03Z"
+        }
+      ]
+    },
+    {
+      "key": "L:washington, washington, united states",
+      "en_articles": 9057,
+      "english": "washington",
+      "term": "워싱턴주",
+      "term_source": "wikidata_ko",
+      "qid": "Q1223",
+      "status": "ok",
+      "feed_items": 52,
+      "feed_capped": false,
+      "count": 34,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22%EC%9B%8C%EC%8B%B1%ED%84%B4%EC%A3%BC%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": [
+        {
+          "title": "추수감사절에 승무원 부족으로 워싱턴주 페리 6편 무더기 취소 > 시애틀 뉴스/핫이슈 - SeattleN",
+          "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE16MndjQUFqUGcyV2tFV0lqSmx3N0ItM29qc1d1QkY0aFhuSThLaFpjNEQxUHdOUjFRTzRZY3ZhYllQaHMzVjBNME9B?oc=5",
+          "pub_ts": 1795758809.0,
+          "source": "SeattleN",
+          "source_url": "https://www.seattlen.com",
+          "pub_utc": "2026-11-27T05:53:29Z"
+        },
+        {
+          "title": "킹카운티에 40년 만에 토네이도 경보…추수감사절 한때 비상 > 시애틀 뉴스/핫이슈 - SeattleN",
+          "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE45V0RFTVh6d3A5aHAyS1lVOE1tTUM4a0dST0tGTXkwUzRzdWw2U0RBTG5ZSkZPcXlRQV9FYjk0OHVZaEg5NG9XMWJn?oc=5",
+          "pub_ts": 1795758809.0,
+          "source": "SeattleN",
+          "source_url": "https://www.seattlen.com",
+          "pub_utc": "2026-11-27T05:53:29Z"
+        },
+        {
+          "title": "워싱턴주 최초 한인 여성 주상원의원 탄생…신디 류 당선 최종 확정 > 시애틀 뉴스/핫이슈 - SeattleN",
+          "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFB0bHhIV0h6TFRidzRkbm1sV21OQkNQZTRWbnV0X0t5RlE4eU9MNlNUeURvdFF6UWF4Yy13dklnWEJkVWJEZU9JeVZR?oc=5",
+          "pub_ts": 1795793692.0,
+          "source": "SeattleN",
+          "source_url": "https://www.seattlen.com",
+          "pub_utc": "2026-11-27T15:34:52Z"
+        },
+        {
+          "title": "[하이킹 정보] 워싱턴주 시애틀산악회 28일 토요산행 > 시애틀 뉴스/핫이슈 - SeattleN",
+          "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9KZ3dDaDVmLUt1ODVhNzdwdF82djhsNHVRcldHY1JEYlNRLTBjVGg4U3Q3NG9jNzZOTDBTQ2xDUjI3RXpPNWtxbFJ3?oc=5",
+          "pub_ts": 1795794412.0,
+          "source": "SeattleN",
+          "source_url": "https://www.seattlen.com",
+          "pub_utc": "2026-11-27T15:46:52Z"
+        },
+        {
+          "title": "집값 비싸도 몰려드는 사람들…벨링햄이 인기 끄는 이유는? > 시애틀 뉴스/핫이슈 - SeattleN",
+          "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBiaVRmVWE4V1hmZWF0OF85UGVSMUcwcHNUNjJaMng3UTFZb2wyWVRTc3F5TU9iMTlwdWp2YUZJOWFaQlNRVXhCaDRR?oc=5",
+          "pub_ts": 1795800032.0,
+          "source": "SeattleN",
+          "source_url": "https://www.seattlen.com",
+          "pub_utc": "2026-11-27T17:20:32Z"
+        }
+      ]
+    },
+    {
+      "key": "L:london, london, city of, united kingdom",
+      "en_articles": 7272,
+      "english": "london",
+      "term": "london",
+      "term_source": "lookup_failed",
+      "qid": null,
+      "status": "ok",
+      "feed_items": 34,
+      "feed_capped": false,
+      "count": 17,
+      "window_before_feed": false,
+      "query_url": "https://news.google.com/rss/search?q=%22london%22+when%3A7d&hl=ko&gl=KR&ceid=KR%3Ako",
+      "cached": false,
+      "articles": [
+        {
+          "title": "오늘(11월 27일) 커피 가격: 수확 압력이 런던 커피 시장의 반등을 가릴까요? - Vietnam.vn",
+          "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNV09DRDh2WUhOYUtCSnBKdUJNNXgwYi1YMFM0X2hVbGRDS1kyZURSdGljTFVQVE5KZktrMDhCdFoxNHkwelpqY2tMYlhqS2xHQjF2bnVzYWVSTVhnUzdmdE1qOEhsdHRrX1dYRWJTdmsybWp4S0d2emk1SC1NVmJUZ0RPSGZMbmJCV0VBa0tGS1BZQWtlb0JSdUwxQTA?oc=5",
+          "pub_ts": 1795739454.0,
+          "source": "Vietnam.vn",
+          "source_url": "https://www.vietnam.vn",
+          "pub_utc": "2026-11-27T00:30:54Z"
+        },
+        {
+          "title": "런던박물관 28일 개관, 숫자 5개로 본 4억 3,700만 파운드 프로젝트 - www.famtimes.co.kr",
+          "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1HRnhIY2dhbTNkM2lSZmNvSWNTdzRKLXllT1VoZFJockp3X0xjTDhRZ25WeUNMUlY5bzNzR0FwYU9LZWRveWg2NHVDS1kzYlhlVmp4Q1hTdGU5elpWQVNTU2xxcnJHSG9wUF9ybmF3?oc=5",
+          "pub_ts": 1795740667.0,
+          "source": "www.famtimes.co.kr",
+          "source_url": "https://www.famtimes.co.kr",
+          "pub_utc": "2026-11-27T00:51:07Z"
+        },
+        {
+          "title": "한국거래소, 희귀질환 아동에 치료비 1억2000만원 지원 - TradingView",
+          "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE93M2lON0dyb3lYYzFXZWJESzlKV0FSUEVVMGg1bDFkclg3RkhReDFIMmwwbTNCQWl6aGIyaWFoMmZGaGJxcUpROENoN1JSaUtvQk5tV0RhU0YtVEp1a2Nfd3NiRU0yRlhVN3c?oc=5",
+          "pub_ts": 1795761000.0,
+          "source": "TradingView",
+          "source_url": "https://www.tradingview.com",
+          "pub_utc": "2026-11-27T06:30:00Z"
+        },
+        {
+          "title": "공연 정보 | ‘The London Way’ ‘Ivresse Vague(이브레스 바그)’ (도쿄 다카라즈카 극장) | 다카라즈카 가극 공식 홈페이지 - 宝塚歌劇公式ホームページ",
+          "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBNa0ZJcHJkSUVKYkxQMk1rdVFTTzk5R2RneFhJbTEyN0Q0Y283ZGdhU2JtajhOR0lIeHhJS2VfSXc0MWFUY0lBcVQ4dFRKTXZhZl9CcnBBVnFrOUFSM2kwUlY2Q3QyUnpDR09vNTFnQUZya1hnd0FRcGZvQQ?oc=5",
+          "pub_ts": 1795771214.0,
+          "source": "宝塚歌劇公式ホームページ",
+          "source_url": "https://kageki.hankyu.co.jp",
+          "pub_utc": "2026-11-27T09:20:14Z"
+        },
+        {
+          "title": "오스트리아 감독 암호화폐 기업들, 상반기 거래량 204억 유로 보고 - TradingView",
+          "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBiMk1WLXRiLXJwUHhPOV9JbG5IUm1sUENWVWR4dkZmSVJMNjdpdmtwRWRZNFRQMnNoNjN3U1UtNFV6QXlqYVIwcWNaWUI2d2JBWTVEdzlrRTUtSXlWZlFicVVCMkQxWGdxUVJCZ3RWaFU?oc=5",
+          "pub_ts": 1795782000.0,
+          "source": "TradingView",
+          "source_url": "https://www.tradingview.com",
+          "pub_utc": "2026-11-27T12:20:00Z"
+        }
+      ]
+    }
+  ]
+}
