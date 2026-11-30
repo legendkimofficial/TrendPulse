@@ -1,0 +1,392 @@
+{
+  "command": "python.exe -m trendpulse.gkg_match --start 2026-11-27 --end 2026-11-29",
+  "run_at_utc": "2026-11-30T11:23:49Z",
+  "range": [
+    "2026-11-27",
+    "2026-11-29"
+  ],
+  "rules": {
+    "path": "rules/live_rules_v1.yaml",
+    "sha256": "6efa3abfb7f23f4eb9703a8d9e562691ab8c7ad3d744eb5874a05021206e3d12",
+    "name_matching": {
+      "normalize": "NFKD, accents dropped, lower-case, keep only letters and digits (spaces, hyphens, punctuation removed)",
+      "order": "exact match of normalized names first; otherwise MinHash + LSH candidates, best similarity >= similarity_min",
+      "shingle_chars": 3,
+      "minhash_permutations": 128,
+      "similarity_min": 0.8
+    }
+  },
+  "minhash_seed": 20261130,
+  "lsh": {
+    "bands": 32,
+    "rows": 4
+  },
+  "example_sample_seed": 20261130,
+  "input": {
+    "ko": {
+      "articles": 7463,
+      "files": 288,
+      "input_sha256": "3990a723c1ca320820c04f2aec701be200dc2555617528c132bb8d0c3c80dbd3"
+    },
+    "en": {
+      "articles": 190838,
+      "files": 288,
+      "input_sha256": "14cc976c1e69253aed398dbffa8201f792f389f53ec7d7874cb096316af3a03e"
+    },
+    "en_keys": 322985
+  },
+  "counts": {
+    "ko_keys": 5664,
+    "exact": 1111,
+    "minhash": 313,
+    "none": 4240
+  },
+  "by_kind": {
+    "P": {
+      "ko_keys": 1235,
+      "exact": 224,
+      "minhash": 14,
+      "none": 997
+    },
+    "O": {
+      "ko_keys": 3937,
+      "exact": 590,
+      "minhash": 278,
+      "none": 3069
+    },
+    "L": {
+      "ko_keys": 492,
+      "exact": 297,
+      "minhash": 21,
+      "none": 174
+    }
+  },
+  "minhash_examples": [
+    {
+      "ko": "O:ministry of education undersecretary",
+      "en": "O:undersecretary of the ministry of education",
+      "minhash_similarity": 0.8125,
+      "true_jaccard": 0.806,
+      "ko_articles": 98,
+      "en_articles": 2
+    },
+    {
+      "ko": "L:gangdong, jiangxi, china",
+      "en": "L:xiangdong, jiangxi, china",
+      "minhash_similarity": 0.9140625,
+      "true_jaccard": 0.889,
+      "ko_articles": 4,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:korea testing laboratory",
+      "en": "O:testing laboratory",
+      "minhash_similarity": 0.8203125,
+      "true_jaccard": 0.75,
+      "ko_articles": 4,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:development studio",
+      "en": "O:development study",
+      "minhash_similarity": 0.828125,
+      "true_jaccard": 0.812,
+      "ko_articles": 3,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:international sport",
+      "en": "O:international sports",
+      "minhash_similarity": 0.9140625,
+      "true_jaccard": 0.941,
+      "ko_articles": 3,
+      "en_articles": 14
+    },
+    {
+      "ko": "O:apr innovation center",
+      "en": "O:innovation center",
+      "minhash_similarity": 0.875,
+      "true_jaccard": 0.824,
+      "ko_articles": 2,
+      "en_articles": 4
+    },
+    {
+      "ko": "O:id national assembly",
+      "en": "O:national assembly",
+      "minhash_similarity": 0.875,
+      "true_jaccard": 0.875,
+      "ko_articles": 2,
+      "en_articles": 460
+    },
+    {
+      "ko": "O:seoul national university the university",
+      "en": "O:seoul national university",
+      "minhash_similarity": 0.8671875,
+      "true_jaccard": 0.808,
+      "ko_articles": 2,
+      "en_articles": 2
+    },
+    {
+      "ko": "L:geumosan, kyongsang-namdo, south korea",
+      "en": "L:hyosan, kyongsang-namdo, south korea",
+      "minhash_similarity": 0.8359375,
+      "true_jaccard": 0.806,
+      "ko_articles": 1,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:ap ad national intelligence service",
+      "en": "O:national intelligence service",
+      "minhash_similarity": 0.90625,
+      "true_jaccard": 0.862,
+      "ko_articles": 1,
+      "en_articles": 13
+    },
+    {
+      "ko": "O:china information communication technology",
+      "en": "O:information communication technology",
+      "minhash_similarity": 0.8203125,
+      "true_jaccard": 0.853,
+      "ko_articles": 1,
+      "en_articles": 3
+    },
+    {
+      "ko": "O:constitutional court han",
+      "en": "O:constitutional court",
+      "minhash_similarity": 0.859375,
+      "true_jaccard": 0.85,
+      "ko_articles": 1,
+      "en_articles": 117
+    },
+    {
+      "ko": "O:dylan seoul national university",
+      "en": "O:seoul national university",
+      "minhash_similarity": 0.828125,
+      "true_jaccard": 0.808,
+      "ko_articles": 1,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:financial supervisory service the bank",
+      "en": "O:financial supervisory service",
+      "minhash_similarity": 0.8125,
+      "true_jaccard": 0.767,
+      "ko_articles": 1,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:france european central bank",
+      "en": "O:european central bank",
+      "minhash_similarity": 0.8046875,
+      "true_jaccard": 0.81,
+      "ko_articles": 1,
+      "en_articles": 234
+    },
+    {
+      "ko": "O:i church",
+      "en": "O:di church",
+      "minhash_similarity": 0.8125,
+      "true_jaccard": 0.833,
+      "ko_articles": 1,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:samsung c t samsung electronics",
+      "en": "O:samsung electronics",
+      "minhash_similarity": 0.859375,
+      "true_jaccard": 0.8,
+      "ko_articles": 1,
+      "en_articles": 170
+    },
+    {
+      "ko": "O:us department of commerce china",
+      "en": "O:us department of commerce",
+      "minhash_similarity": 0.8046875,
+      "true_jaccard": 0.8,
+      "ko_articles": 1,
+      "en_articles": 19
+    },
+    {
+      "ko": "O:us house of representatives commission",
+      "en": "O:house of representatives commission",
+      "minhash_similarity": 0.9765625,
+      "true_jaccard": 0.938,
+      "ko_articles": 1,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:venue department",
+      "en": "O:revenue department",
+      "minhash_similarity": 0.8828125,
+      "true_jaccard": 0.867,
+      "ko_articles": 1,
+      "en_articles": 23
+    }
+  ],
+  "minhash_top_by_ko_articles": [
+    {
+      "ko": "O:ministry of education undersecretary",
+      "en": "O:undersecretary of the ministry of education",
+      "minhash_similarity": 0.8125,
+      "true_jaccard": 0.806,
+      "ko_articles": 98,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:committee on budget",
+      "en": "O:budget committee on",
+      "minhash_similarity": 0.8046875,
+      "true_jaccard": 0.765,
+      "ko_articles": 48,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:i ministry of justice",
+      "en": "O:ministry of justice",
+      "minhash_similarity": 0.953125,
+      "true_jaccard": 0.938,
+      "ko_articles": 31,
+      "en_articles": 75
+    },
+    {
+      "ko": "O:supreme court han",
+      "en": "O:supreme court",
+      "minhash_similarity": 0.828125,
+      "true_jaccard": 0.769,
+      "ko_articles": 21,
+      "en_articles": 3094
+    },
+    {
+      "ko": "L:cheju, cheju-do, south korea",
+      "en": "L:jeju, cheju-do, south korea",
+      "minhash_similarity": 0.984375,
+      "true_jaccard": 0.944,
+      "ko_articles": 20,
+      "en_articles": 6
+    },
+    {
+      "ko": "O:korea employers federation",
+      "en": "O:employers federation",
+      "minhash_similarity": 0.828125,
+      "true_jaccard": 0.773,
+      "ko_articles": 20,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:kb national bank",
+      "en": "O:national bank",
+      "minhash_similarity": 0.8515625,
+      "true_jaccard": 0.833,
+      "ko_articles": 18,
+      "en_articles": 63
+    },
+    {
+      "ko": "O:ministry of finance",
+      "en": "O:ministry of finance on",
+      "minhash_similarity": 0.9296875,
+      "true_jaccard": 0.882,
+      "ko_articles": 18,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:fair trade commission",
+      "en": "O:korea fair trade commission",
+      "minhash_similarity": 0.8046875,
+      "true_jaccard": 0.773,
+      "ko_articles": 16,
+      "en_articles": 3
+    },
+    {
+      "ko": "O:kb financial group",
+      "en": "O:financial group",
+      "minhash_similarity": 0.8671875,
+      "true_jaccard": 0.857,
+      "ko_articles": 16,
+      "en_articles": 6
+    },
+    {
+      "ko": "O:lee i ministry of public administration",
+      "en": "O:ministry of public administration",
+      "minhash_similarity": 0.84375,
+      "true_jaccard": 0.852,
+      "ko_articles": 16,
+      "en_articles": 24
+    },
+    {
+      "ko": "O:china department of commerce",
+      "en": "O:department of commerce",
+      "minhash_similarity": 0.8046875,
+      "true_jaccard": 0.783,
+      "ko_articles": 11,
+      "en_articles": 61
+    },
+    {
+      "ko": "O:ministry of unification",
+      "en": "O:korea ministry of unification",
+      "minhash_similarity": 0.8671875,
+      "true_jaccard": 0.792,
+      "ko_articles": 11,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:seoul administrative court",
+      "en": "O:administrative court",
+      "minhash_similarity": 0.84375,
+      "true_jaccard": 0.773,
+      "ko_articles": 9,
+      "en_articles": 10
+    },
+    {
+      "ko": "O:e division",
+      "en": "O:a division",
+      "minhash_similarity": 0.8125,
+      "true_jaccard": 0.75,
+      "ko_articles": 7,
+      "en_articles": 22
+    },
+    {
+      "ko": "O:kim i ministry of defense",
+      "en": "O:ministry of defense",
+      "minhash_similarity": 0.828125,
+      "true_jaccard": 0.833,
+      "ko_articles": 7,
+      "en_articles": 35
+    },
+    {
+      "ko": "O:national assembly constitution",
+      "en": "O:national constitutional assembly",
+      "minhash_similarity": 0.828125,
+      "true_jaccard": 0.846,
+      "ko_articles": 7,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:pharmaceuticals division",
+      "en": "O:bayer pharmaceuticals division",
+      "minhash_similarity": 0.8125,
+      "true_jaccard": 0.808,
+      "ko_articles": 7,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:i national assembly",
+      "en": "O:national assembly",
+      "minhash_similarity": 0.9296875,
+      "true_jaccard": 0.933,
+      "ko_articles": 6,
+      "en_articles": 460
+    },
+    {
+      "ko": "O:us ministry of commerce",
+      "en": "O:ministry of commerce",
+      "minhash_similarity": 0.921875,
+      "true_jaccard": 0.889,
+      "ko_articles": 6,
+      "en_articles": 97
+    }
+  ],
+  "seconds": {
+    "read_streams": 7.6,
+    "match": 43.6
+  }
+}
