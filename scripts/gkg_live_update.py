@@ -10,8 +10,18 @@ For each stream (en = overseas English GKG, ko = srclc:kor rows of the translati
   4. the state is saved atomically.
 
 A slot is fed at most once: only slots strictly after ``last_slot`` are read, and
-``last_slot`` advances only after a slot was fed (or found .missing). A slot whose download
-failed (not 404) stops that stream at that slot; the next run retries it. A lock file
+``last_slot`` advances only after a slot was fed (or found .missing).
+
+Late slots (step 12 follow-up): GDELT sometimes publishes a 15-minute file after a later one, so a
+slot can be 404 (.missing) when first asked and appear later. Every run first asks again for each
+.missing slot of the last 24 hours before the server's newest slot (retry_missing). A slot that is
+there now is fed only if no later slot has been fed yet (every processed slot after it is .missing
+too), so the engine still receives articles in time order; its .missing mark becomes a slim file.
+Otherwise it is downloaded to <stream>/late/ (not slim/, which holds exactly what the engine was fed),
+the engine is not changed, and <stream>/late_slots.jsonl records it as "늦게 도착, 미반영"
+(status late_not_applied). Both cases are also in the run report (missing_retry).
+
+A slot whose download failed (not 404) stops that stream at that slot; the next run retries it. A lock file
 (data/gdelt_live/live_update.lock, created with O_EXCL) keeps two runs from overlapping; a
 lock older than --stale-hours (default 6) is treated as left over from a crash and replaced.
 
@@ -44,6 +54,7 @@ from trendpulse.gkg_live import SlotReader, load_state, save_state  # noqa: E402
 
 SLOT = timedelta(minutes=15)
 LASTUPDATE = {"en": "lastupdate.txt", "ko": "lastupdate-translation.txt"}
+RETRY_HOURS = 24          # .missing slots this recent are asked for again on every run
 
 
 class LockBusy(RuntimeError):
@@ -99,6 +110,102 @@ def latest_slot(stream: str, base: str) -> datetime:
     raise RuntimeError(f"{LASTUPDATE[stream]}: no {gs.SUFFIX[stream]} line")
 
 
+class LateStream:
+    """Where a late slot that is not fed is kept: <stream>/late/YYYY-MM-DD/HHMM.jsonl.gz
+    (same layout as slim/, so do_slot can write it; slim/ keeps only what the engine was fed)."""
+
+    def __init__(self, stream) -> None:
+        self.name, self.manifest = stream.name, stream.manifest
+        self.root = os.path.join(stream.root, "late")
+
+    def paths(self, t: datetime) -> tuple[str, str]:
+        d = os.path.join(self.root, t.strftime("%Y-%m-%d"))
+        os.makedirs(d, exist_ok=True)
+        hm = t.strftime("%H%M")
+        return os.path.join(d, hm + ".jsonl.gz"), os.path.join(d, hm + ".missing")
+
+
+def _record_late(stream, entry: dict) -> None:
+    with open(os.path.join(stream.root, "late_slots.jsonl"), "a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def retry_missing(stream, eng, reader, meta: dict, latest: datetime, dl, hours: float = RETRY_HOURS) -> dict:
+    """Ask the server again for every slot marked .missing in [latest - hours, last_slot].
+
+    A slot that is there now is downloaded. It is fed to the engine only if no slot after it was fed
+    (every processed slot after it is .missing too), so the engine still sees articles in time order;
+    the .missing mark is then replaced by the slim file. Otherwise it is kept in <stream>/late/,
+    the engine is not touched, and late_slots.jsonl records it as "늦게 도착, 미반영"."""
+    res = {"retried": 0, "fed": [], "late_not_applied": [], "still_missing": 0, "errors": 0, "articles_fed": 0}
+    if not meta.get("last_slot"):
+        return res
+    last_t = parse_stamp(meta["last_slot"])
+    lo = latest - timedelta(hours=hours)
+
+    def slot_paths(t):                                      # like stream.paths() but creates no folder
+        base = os.path.join(stream.slim, t.strftime("%Y-%m-%d"), t.strftime("%H%M"))
+        return base + ".jsonl.gz", base + ".missing"
+
+    # walk back from last_slot: .missing slots inside the window are candidates; the newest slot
+    # with a slim file is the last fed one (stop once it is found and the window is passed)
+    cands, last_fed, t = [], None, last_t
+    for _ in range(int(8 * 96)):
+        gz, miss = slot_paths(t)
+        if os.path.exists(gz):
+            last_fed = last_fed or t
+        elif os.path.exists(miss):
+            if t >= lo:
+                cands.append(t)
+        else:
+            break                                           # never processed (before the stream start)
+        if t < lo and last_fed is not None:
+            break
+        t -= SLOT
+    late = LateStream(stream)
+    for t in sorted(cands):
+        stamp = stamp_of(t)
+        gz, miss = stream.paths(t)
+        res["retried"] += 1
+        if last_fed is None or t > last_fed:
+            os.remove(miss)
+            row = dl(stream, t)
+            row.pop("_extra", None)
+            if row.get("status") != "skipped":
+                stream.write_log(row)
+            if row.get("status") == "ok" and os.path.exists(gz):
+                n = 0
+                for a in reader.read(gz):
+                    eng.process(a)
+                    n += 1
+                last_fed = t
+                meta["slots_fed"] = meta.get("slots_fed", 0) + 1
+                meta["slots_missing"] = max(0, meta.get("slots_missing", 0) - 1)
+                res["fed"].append(stamp)
+                res["articles_fed"] += n
+                _record_late(stream, {"slot": stamp, "found_utc": _now(), "status": "fed", "articles": n})
+            else:
+                if not os.path.exists(miss):
+                    open(miss, "w").close()                 # error: keep the mark, retried next run
+                res["errors" if row.get("status") == "error" else "still_missing"] += 1
+        else:
+            lgz, lmiss = late.paths(t)
+            if os.path.exists(lgz):
+                continue                                    # already kept on an earlier run
+            row = dl(late, t)
+            row.pop("_extra", None)
+            if os.path.exists(lmiss):
+                os.remove(lmiss)                            # still 404: ask again next run
+            if row.get("status") == "ok" and os.path.exists(lgz):
+                res["late_not_applied"].append(stamp)
+                _record_late(stream, {"slot": stamp, "found_utc": _now(), "status": "late_not_applied",
+                                      "status_ko": "늦게 도착, 미반영", "after_fed_slot": stamp_of(last_fed),
+                                      "file": os.path.relpath(lgz, stream.root).replace(os.sep, "/")})
+            else:
+                res["errors" if row.get("status") == "error" else "still_missing"] += 1
+    return res
+
+
 def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime | None = None,
                   max_days: float = 7, downloader=None, workers: int = 4,
                   engine_config: GkgEngineConfig | None = None) -> dict:
@@ -117,6 +224,8 @@ def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime
             meta = {"stream": name, "last_slot": None, "created_utc": _now(), "slots_fed": 0,
                     "slots_missing": 0}
             next_t = init_start
+        dl = downloader or (lambda s, t: gs.do_slot(s, t, gs.gd.BASE_URL, os.path.join(out, "_raw")))
+        retry = retry_missing(stream, eng, reader, meta, latest, dl)
         cap_end = next_t + SLOT * (int(max_days * 96) - 1)
         end = min(latest, cap_end)
         slots = []
@@ -129,7 +238,6 @@ def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime
         # download what is not on disk yet (parallel), then feed strictly in time order
         need = [t for t in slots if not any(os.path.exists(p) for p in stream.paths(t))]
         if need:
-            dl = downloader or (lambda s, t: gs.do_slot(s, t, gs.gd.BASE_URL, os.path.join(out, "_raw")))
             with ThreadPoolExecutor(max_workers=workers) as ex:
                 for row in ex.map(lambda t: dl(stream, t), need):
                     row.pop("_extra", None)
@@ -162,6 +270,7 @@ def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime
                 "latest_on_server": stamp_of(latest), "slots_in_range": len(slots),
                 "downloaded": len(need), "slots_fed": fed, "slots_missing_404": missing,
                 "articles_fed": articles, "last_slot": meta["last_slot"], "stopped": stop,
+                "missing_retry": retry,
                 "backlog_slots_left": backlog + (len(slots) - fed - missing if stop else 0),
                 "engine_articles_total": eng.articles, "engine_snapshots_total": eng.snapshots,
                 "state_path": state_path.replace(os.sep, "/"), "state_bytes": size,
