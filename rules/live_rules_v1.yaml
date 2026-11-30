@@ -1,0 +1,97 @@
+# Trend Pulse live rules v1 — pre-registration (written before any gap computation or experiment)
+# Branch: live. Created 2026-11-30 (UTC). Do not edit after results are seen; changes go to v2.
+# "code value" = read from the code at commit 7bda860 (trendpulse/gkg_engine.py GkgEngineConfig,
+# scripts/gkg_streams.py), not chosen for this file.
+
+version: 1
+created_utc: "2026-11-30"
+code_commit: "7bda860"
+
+eval_range:
+  # backfill start = first slot of the live engines (scripts/gkg_live_update.py --init-start 2026-11-27)
+  backfill_start_utc: "2026-11-27"
+  start_utc: "2026-12-04"            # backfill start + 7 days (= new-issue warm-up end)
+  end_utc: experiment_run_date       # UTC date the experiment is run; written into the result file
+
+engine:                              # code values, trendpulse/gkg_engine.py GkgEngineConfig defaults
+  half_lives_hours: {72h: 72.0, 168h: 168.0, 720h: 720.0}
+  variant: exact                     # thresholds (None,) ; detect_variant "exact"
+  snapshot_every_minutes: 60.0
+  top_m: 2000
+  alpha: 1.0                         # lift = (rate_72h + α) / (rate_168h + α), bias-corrected rates
+  new_issue:
+    lift_threshold: none             # code has NO lift cut-off: new issues = Top new_k by lift
+    new_k: 10
+    candidates: 2000                 # from the 72h window Top M
+    min_articles_72h: 20
+    min_outlets_72h: 5
+    activate_score: 3.0              # ActivityTracker starts counting at 72h score >= 3
+    max_outlets: 8
+    warmup_days: 7.0
+  trend:                             # 반짝·꾸준
+    ratio: "(rate_168h + α) / (rate_720h + α)"
+    factor_F: 1.5                    # code value confirmed: rising >= 1.5, steady >= 1/1.5, else cooling
+    trend_k: 10
+    warmup_days: 21.0
+  gap_limit: 0.05                    # code value confirmed: judgement held if a used window misses > 5% of slots
+
+surge_time:
+  definition: "slot time at which a key first entered the new-issue Top K of the overseas (en) engine"
+  source: "GkgEngine.new_events, kind == 'first', field t (en engine state)"
+  resolution: "snapshot time; snapshots are taken every 60 min of stream time"
+
+korean_domains:                      # code value confirmed: scripts/gkg_streams.py is_korean_domain / KOREAN_DOMAINS
+  suffix: ".kr"
+  domains: [koreaherald.com, koreatimes.co.kr, koreabizwire.com, koreajoongangdaily.joins.com]
+  subdomains_included: true          # code also matches "<sub>.<domain>" for the four domains
+
+korean_coverage:
+  stream: ko                         # translation GKG rows with srclc:kor
+  window: {from: "surge_time - 24h", to: "surge_time + 7d"}
+  baseline_b: "mean Korean articles per day for the key in [surge_time - 8d, surge_time - 1d)"
+  covered_day:
+    if_b_below: 0.5
+    then: "articles that day >= 1"
+    else: "articles that day >= max(2, 2 * b)"
+
+  # [미확인] "day" = UTC calendar day or 24h bins from surge_time - 24h: not fixed by the request
+  # [미확인] baseline interval taken as half-open [-8d, -1d); days with no ko data (before backfill) not excluded yet
+
+gap_classes:
+  # [미확인] gap = time of the first Korean article on the first covered day - surge_time (interpretation)
+  # [미확인] boundaries: 0 and 6h belong to "0-6h", 7d to "6h-7d" (interpretation)
+  - {name: korea_first, rule: "gap < 0"}
+  - {name: "0-6h", rule: "0 <= gap <= 6h"}
+  - {name: "6h-7d", rule: "6h < gap <= 7d"}
+  - {name: none_within_7d, rule: "no covered day within the window"}
+
+event_grouping:
+  pairs: "new-issue keys with |surge_time difference| <= 6h AND Jaccard(article URL sets in surge_time .. +24h) >= 0.3"
+  merge: union-find                  # connected keys form one event
+  time_window_hours: 6
+  jaccard_min: 0.3
+  url_window_hours: 24
+
+name_matching:                       # en key name <-> ko key name
+  normalize: "trendpulse.gkg.norm_name (whitespace collapsed, lower-case), kind prefix kept"
+  shingle_chars: 3
+  minhash_permutations: 128
+  similarity_min: 0.8
+
+disaster_themes:
+  prefixes: [NATURAL_DISASTER, MANMADE_DISASTER]
+  event_is_disaster_if: "share of the event's articles with at least one such theme >= 0.30"
+
+ground_truth:
+  usgs: {magnitude_min: 6.0}
+  gdacs: {alert_levels: [orange, red]}
+  dedup: "a GDACS earthquake within 1h and 100 km of a USGS event counts as one"
+
+matching:                            # event <-> ground truth, all three required
+  location: "median (lat, lon) of the key's articles within 300 km (earthquake) or 500 km (typhoon, flood, other)"
+  disaster_theme_share_min: 0.30
+  surge_after_occurrence_max_hours: 48     # [미확인] read as 0 <= surge_time - occurrence <= 48h
+
+seeds:
+  L1_sampling: 20261130
+  L3_sampling: 20261130
