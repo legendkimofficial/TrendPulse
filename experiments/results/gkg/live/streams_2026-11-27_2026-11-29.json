@@ -1,6 +1,6 @@
 {
   "command": "python.exe scripts/gkg_streams.py --start 2026-11-27 --end 2026-11-29 --compare-day 2026-11-27 --compare-en 52862",
-  "run_at_utc": "2026-11-30T11:00:16Z",
+  "run_at_utc": "2026-11-30T11:47:46Z",
   "range": [
     "2026-11-27",
     "2026-11-29"
@@ -23,14 +23,14 @@
       "ok": 288
     }
   },
-  "seconds": 114.8,
+  "seconds": 108.2,
   "per_day": {
     "2026-11-27": {
       "en": {
         "articles": 80613,
         "files": 96,
         "missing_404": 0,
-        "slim_bytes": 24237134,
+        "slim_bytes": 26032907,
         "not_done": 0,
         "missing_slots": 0
       },
@@ -38,7 +38,7 @@
         "articles": 3702,
         "files": 96,
         "missing_404": 0,
-        "slim_bytes": 868830,
+        "slim_bytes": 903260,
         "not_done": 0,
         "missing_slots": 0
       },
@@ -49,7 +49,7 @@
         "articles": 57472,
         "files": 96,
         "missing_404": 0,
-        "slim_bytes": 17077703,
+        "slim_bytes": 18351156,
         "not_done": 0,
         "missing_slots": 0
       },
@@ -57,7 +57,7 @@
         "articles": 1411,
         "files": 96,
         "missing_404": 0,
-        "slim_bytes": 410984,
+        "slim_bytes": 428343,
         "not_done": 0,
         "missing_slots": 0
       },
@@ -68,7 +68,7 @@
         "articles": 52758,
         "files": 96,
         "missing_404": 0,
-        "slim_bytes": 15385470,
+        "slim_bytes": 16512801,
         "not_done": 0,
         "missing_slots": 0
       },
@@ -76,7 +76,7 @@
         "articles": 2350,
         "files": 96,
         "missing_404": 0,
-        "slim_bytes": 628847,
+        "slim_bytes": 654919,
         "not_done": 0,
         "missing_slots": 0
       },
@@ -84,13 +84,13 @@
     }
   },
   "stream_bytes": {
-    "en": 56700307,
-    "ko": 1908661
+    "en": 69985581,
+    "ko": 2617753
   },
   "raw_left_undeleted": [],
   "raw_manifest_sha256": {
-    "en": "93f51b80ab5096a499ab6bcd14b8a56a51418b16fa620158223cd9b1c1d8f265",
-    "ko": "c9398478ef87483a450b75c71f4f8cc1318b37e9d29c05a0c3fcb6cc59f95335"
+    "en": "14fb110c0edd5e59417c29f8c7c8c586a6a95de7d9375bfcd2da80b7003788b2",
+    "ko": "17a5086f356a2502fecfc80c5668a09d315f600322c6c93c0ae60b960d8976a6"
   },
   "compare": {
     "day": "2026-11-27",

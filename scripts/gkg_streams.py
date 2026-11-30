@@ -5,8 +5,11 @@
   ko  Translation GKG (*.translation.gkg.csv.zip) rows whose V2.1TRANSLATIONINFO has srclc:kor.
 
 Both keep only web articles (V2SOURCECOLLECTIONIDENTIFIER == 1), as scripts/gdelt_download.py does,
-and reuse its parse_row / process_zip, so the output is the same slim format trendpulse/gkg.py
-(iter_articles, build_manifest) reads:
+and reuse its parse_row, so the output is the slim format trendpulse/gkg.py (iter_articles,
+build_manifest) reads, with one addition (2026-11-30): each place carries its coordinates,
+  places  [[name, type, country, lat, lon], ...]   lat / lon float, or null when GKG has none
+(V1LOCATIONS type#name#country#adm1#lat#long#featureid). Files written before that have
+[name, type, country]; trendpulse.gkg_truth.place_coords() returns None for them.
 
   data/gdelt_live/<stream>/slim/YYYY-MM-DD/HHMM.jsonl.gz   one article per line
   data/gdelt_live/<stream>/slim/YYYY-MM-DD/HHMM.missing    server had no file (HTTP 404)
@@ -39,7 +42,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gdelt_download as gd  # noqa: E402  (reused: parse_row, process_zip, fetch, write_atomic_gz, slots)
+import gdelt_download as gd  # noqa: E402  (reused: parse_row, fetch, write_atomic_gz, slots, LOG_FIELDS)
 
 KOREAN_DOMAINS = ("koreaherald.com", "koreatimes.co.kr", "koreabizwire.com",
                   "koreajoongangdaily.joins.com")
@@ -69,14 +72,75 @@ def source_lang(translation_info: str) -> str:
     return ""
 
 
+def _coord(x: str) -> float | None:
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if v == v else None                        # NaN -> None
+
+
+def split_places_geo(field: str) -> list[list]:
+    """V1LOCATIONS -> [[name, type, country, lat, lon], ...]. Same rules as
+    gdelt_download.split_places (empty names skipped, duplicate names removed, order kept)."""
+    seen, out = set(), []
+    for block in field.split(";"):
+        parts = block.split("#")
+        if len(parts) < 3 or not parts[1].strip():
+            continue
+        name = parts[1].strip()
+        if name in seen:
+            continue
+        seen.add(name)
+        try:
+            kind = int(parts[0])
+        except ValueError:
+            kind = 0
+        lat = _coord(parts[4]) if len(parts) > 5 else None
+        lon = _coord(parts[5]) if len(parts) > 5 else None
+        if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            lat = lon = None
+        out.append([name, kind, parts[2].strip(), lat, lon])
+    return out
+
+
+def slim_record(cols: list[str]) -> dict:
+    rec = gd.parse_row(cols)
+    rec["places"] = split_places_geo(cols[gd.COL["locations"]])
+    return rec
+
+
+def en_lines(lines) -> tuple[list[dict], dict]:
+    """English GKG text lines -> overseas slim records (web rows, Korean outlets removed)."""
+    st = {"rows": 0, "kept": 0, "malformed": 0, "not_web": 0, "with_title": 0, "korean_excluded": 0}
+    records = []
+    for line in lines:
+        line = line.rstrip("\r\n")
+        if not line:
+            continue
+        st["rows"] += 1
+        cols = line.split("\t")
+        if len(cols) != gd.N_COLS:
+            st["malformed"] += 1
+            continue
+        if cols[gd.COL["collection"]].strip() != "1":
+            st["not_web"] += 1
+            continue
+        if is_korean_domain(cols[gd.COL["domain"]]):
+            st["korean_excluded"] += 1
+            continue
+        rec = slim_record(cols)
+        st["kept"] += 1
+        st["with_title"] += bool(rec["title"])
+        records.append(rec)
+    return records, st
+
+
 def en_records(raw: bytes) -> tuple[list[dict], dict]:
-    """English zip -> overseas records. process_zip unchanged, then Korean outlets removed."""
-    records, st = gd.process_zip(raw)
-    out = [r for r in records if not is_korean_domain(r["domain"])]
-    st = dict(st, korean_excluded=len(records) - len(out))
-    st["kept"] = len(out)
-    st["with_title"] = sum(bool(r["title"]) for r in out)
-    return out, st
+    """English zip (bytes) -> overseas records."""
+    with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+        with zf.open(zf.namelist()[0]) as fh:
+            return en_lines(io.TextIOWrapper(fh, encoding="utf-8", errors="replace"))
 
 
 def ko_lines(lines) -> tuple[list[dict], dict]:
@@ -98,7 +162,7 @@ def ko_lines(lines) -> tuple[list[dict], dict]:
         if cols[gd.COL["collection"]].strip() != "1":
             st["not_web"] += 1
             continue
-        rec = gd.parse_row(cols)
+        rec = slim_record(cols)
         st["kept"] += 1
         st["with_title"] += bool(rec["title"])
         records.append(rec)
