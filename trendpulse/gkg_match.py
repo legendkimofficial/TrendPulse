@@ -50,18 +50,30 @@ _P = (1 << 61) - 1
 
 # --------------------------------------------------------------------------- rules
 def read_rule_block(path: str, block: str) -> dict:
-    """Scalars of one top-level block of the rules file ("key: value" lines indented 2 spaces).
-    Minimal reader for this file only (no YAML package in the standard library)."""
-    out, inside = {}, False
+    """Scalars of one top-level block of the rules file. "key: value" lines indented 2 spaces
+    give "key"; lines indented 4 spaces under a "parent:" line with no value give "parent.key".
+    List items and comments are skipped. Minimal reader for this file only (no YAML package
+    in the standard library)."""
+    out, inside, parent = {}, False, None
     with open(path, encoding="utf-8") as f:
         for line in f:
             if re.match(r"^\S", line):
                 inside = line.split(":", 1)[0].strip() == block
+                parent = None
                 continue
-            m = re.match(r"^  (\w+):\s*(.*?)\s*$", line) if inside else None
+            m = re.match(r"^( {2}| {4})(\w+):\s*(.*?)\s*$", line) if inside else None
             if not m:
                 continue
-            val = m.group(2)
+            indent, name, val = len(m.group(1)), m.group(2), m.group(3)
+            if indent == 2:
+                if val == "" or val.startswith("#"):
+                    parent = name
+                    continue
+                parent = None
+            elif parent is None:
+                continue
+            else:
+                name = f"{parent}.{name}"
             if val.startswith('"'):
                 val = val[1:val.index('"', 1)]
             else:
@@ -72,7 +84,7 @@ def read_rule_block(path: str, block: str) -> dict:
                         break
                     except ValueError:
                         pass
-            out[m.group(1)] = val
+            out[name] = val
     if not out:
         raise ValueError(f"block {block!r} not found in {path}")
     return out
