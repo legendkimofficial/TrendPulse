@@ -8,7 +8,12 @@ Rule values (shingle_chars, minhash_permutations, similarity_min) are read from 
   3. Exact: a ko key whose normalized name equals an en key's normalized name of the same kind.
      If several en keys normalize to the same name, the one with the most articles wins
      (ties: alphabetical).
-  4. Otherwise MinHash over the set of character shingles (shingle_chars) of the normalized
+  4. Places (L): nothing more (place_rule "exact").
+     Persons / organizations (P, O): MinHash only proposes candidates; a candidate is accepted
+     only if word_set(ko name) == word_set(en name) (rules v1.1: words shorter than
+     word_min_chars and stopwords dropped, final "s" stripped from words of >= strip_s_min_chars
+     letters, order ignored). Among accepted candidates the highest similarity wins.
+     MinHash over the set of character shingles (shingle_chars) of the normalized
      name, minhash_permutations hash functions h_i(x) = (a_i x + b_i) mod (2^61 - 1) with
      (a_i, b_i) from random.Random(MINHASH_SEED); x = first 8 bytes of blake2b(shingle).
      Names shorter than shingle_chars use the whole name as their only shingle.
@@ -73,13 +78,19 @@ def read_rule_block(path: str, block: str) -> dict:
     return out
 
 
+REQUIRED = ("shingle_chars", "minhash_permutations", "similarity_min", "place_rule", "person_org_rule",
+            "word_min_chars", "stopwords", "strip_s_min_chars")
+
+
 def load_rules(path: str = RULES_PATH) -> dict:
     r = read_rule_block(path, "name_matching")
-    for k in ("shingle_chars", "minhash_permutations", "similarity_min"):
+    for k in REQUIRED:
         if k not in r:
             raise ValueError(f"name_matching.{k} missing in {path}")
     if r["minhash_permutations"] % LSH_BANDS:
         raise ValueError(f"minhash_permutations must be a multiple of {LSH_BANDS}")
+    if r["place_rule"] != "exact" or r["person_org_rule"] != "minhash_candidates_word_set_equal":
+        raise ValueError("unsupported place_rule / person_org_rule")
     return r
 
 
@@ -87,6 +98,23 @@ def load_rules(path: str = RULES_PATH) -> dict:
 def normalize(name: str) -> str:
     s = unicodedata.normalize("NFKD", name)
     return "".join(c for c in s if not unicodedata.combining(c) and c.isalnum()).lower()
+
+
+def word_set(name: str, min_chars: int = 2, stopwords=("the", "of", "on", "and", "for"),
+             strip_s_min: int = 4) -> frozenset[str]:
+    """Words of the name: drop words shorter than min_chars and stopwords, strip a final "s"
+    from words of >= strip_s_min letters. Order ignored."""
+    s = unicodedata.normalize("NFKD", name)
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    stop = set(stopwords)
+    out = set()
+    for w in re.split(r"[^\w]+|_", s):
+        if len(w) < min_chars or w in stop:
+            continue
+        if len(w) >= strip_s_min and w.endswith("s"):
+            w = w[:-1]
+        out.add(w)
+    return frozenset(out)
 
 
 def split_key(key: str) -> tuple[str, str]:
@@ -137,6 +165,16 @@ def match_keys(ko_keys: Mapping[str, int], en_keys: Mapping[str, int], rules: di
     rules = rules or load_rules()
     k, n_perm, thr = rules["shingle_chars"], rules["minhash_permutations"], rules["similarity_min"]
     rows = n_perm // LSH_BANDS
+    exact_only = {"L"}                                  # place_rule: exact
+    stops = tuple(w.strip() for w in rules["stopwords"].split(",") if w.strip())
+    _ws_cache: dict[str, frozenset] = {}
+
+    def words(key: str) -> frozenset:
+        got = _ws_cache.get(key)
+        if got is None:
+            got = _ws_cache[key] = word_set(split_key(key)[1], rules["word_min_chars"], stops,
+                                            rules["strip_s_min_chars"])
+        return got
 
     def better(cand, cur):          # (sim, en_key) vs current best
         if cur is None:
@@ -166,7 +204,7 @@ def match_keys(ko_keys: Mapping[str, int], en_keys: Mapping[str, int], rules: di
             result[key] = {"en": hit, "method": "exact", "similarity": 1.0}
         else:
             result[key] = {"en": None, "method": "none", "similarity": None}
-            if norm:
+            if norm and kind not in exact_only and words(key):
                 rest[key] = (kind, norm)
 
     mh = MinHasher(n_perm)
@@ -191,7 +229,7 @@ def match_keys(ko_keys: Mapping[str, int], en_keys: Mapping[str, int], rules: di
                 cands.update(bands.get((kind, b, sig[b * rows:(b + 1) * rows]), ()))
             for ko in cands:
                 s = estimate(sigs[ko], sig)
-                if s >= thr and better((s, en_key), best.get(ko)):
+                if s >= thr and better((s, en_key), best.get(ko)) and words(ko) == words(en_key):
                     best[ko] = (s, en_key)
     for ko, (s, en_key) in best.items():
         result[ko] = {"en": en_key, "method": "minhash", "similarity": s}

@@ -83,6 +83,35 @@ class MatchTest(unittest.TestCase):
         res = M.match_keys({"P:kimjongun": 1}, {"P:kim jong-un": 9, "P:kim jong un": 7})
         self.assertEqual(res["P:kimjongun"]["en"], "P:kim jong-un")
 
+    def test_v11_false_positives_rejected(self):
+        en = {"L:xiangdong, jiangxi, china": 9, "L:hyosan, kyongsang-namdo, south korea": 9,
+              "O:national bank": 9, "O:di church": 9, "O:development study": 9, "O:revenue department": 9}
+        ko = {"L:gangdong, jiangxi, china": 1, "L:geumosan, kyongsang-namdo, south korea": 1,
+              "O:kb national bank": 1, "O:i church": 1, "O:development studio": 1, "O:venue department": 1}
+        res = M.match_keys(ko, en)
+        self.assertEqual({k: r["method"] for k, r in res.items()}, {k: "none" for k in ko})
+
+    def test_v11_word_set_matches(self):
+        en = {"O:budget committee on": 9, "O:ministry of justice": 9, "O:ministry of justice affairs": 9}
+        ko = {"O:committee on budget": 1, "O:i ministry of justice": 1}
+        res = M.match_keys(ko, en)
+        self.assertEqual(res["O:i ministry of justice"]["en"], "O:ministry of justice")
+        # true trigram Jaccard 0.765; passes the MinHash candidate gate (estimate 0.805, seed 20261130)
+        self.assertEqual(res["O:committee on budget"]["en"], "O:budget committee on")
+        self.assertEqual(res["O:committee on budget"]["method"], "minhash")
+
+    def test_places_exact_only(self):
+        res = M.match_keys({"L:seoul south korea": 1}, {"L:seoul, south korea": 9, "L:seoul, south koreas": 9})
+        self.assertEqual(res["L:seoul south korea"]["method"], "exact")
+        res = M.match_keys({"L:seoul south koreas": 1}, {"L:seoul, south korea": 9})
+        self.assertEqual(res["L:seoul south koreas"]["method"], "none")
+
+    def test_word_set(self):
+        self.assertEqual(M.word_set("The Committee on Budgets and Finance"), {"committee", "budget", "finance"})
+        self.assertEqual(M.word_set("i ministry of justice"), {"ministry", "justice"})
+        self.assertEqual(M.word_set("kb bus"), {"kb", "bus"})            # 3-letter word keeps its s
+        self.assertEqual(M.word_set("news"), {"new"})                    # rule applies to any word >= 4
+
     def test_empty_names(self):
         res = M.match_keys({"P:": 1, "P:-": 1}, {"P:": 1})
         self.assertEqual({r["method"] for r in res.values()}, {"none"})
