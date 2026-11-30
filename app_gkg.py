@@ -351,6 +351,8 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
     status_path = status_path or os.path.join(LIVE_ROOT, "status.json")
     snap_file = _SnapshotFile(snapshot_path or os.path.join(LIVE_ROOT, "snapshot.json"))
     demo_reader = LiveReader(demo_snapshot()) if demo else None
+    from trendpulse.gkg_eval import load_posthoc
+    major_n = load_posthoc(os.path.join(REPO_ROOT, "rules", "live_rules_posthoc_v1.yaml"))["default"]
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static")
     app.json.ensure_ascii = False
     app.config["LIVE_DEMO"] = demo
@@ -387,13 +389,24 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
         flt = request.args.get("filter", "uncovered")
         if flt not in LIVE_FILTERS:
             return jsonify({"error": f"filter must be one of {LIVE_FILTERS}"}), 400
+        major = request.args.get("major", "1" if flt == "uncovered" else "0") == "1"
         cards, _ = load()
         if cards is None:
-            return jsonify({"status": "waiting", "demo": demo, "cards": [], "total": 0, "filter": flt})
+            return jsonify({"status": "waiting", "demo": demo, "cards": [], "total": 0, "filter": flt,
+                            "major": major, "major_n": major_n})
         allc = cards.get("cards", [])
         shown = allc if flt == "all" else [c for c in allc if c["korean"]["class"] == "none_within_7d"]
+        hidden = 0
+        if flt == "uncovered":
+            # post-hoc analysis (rules/live_rules_posthoc_v1.yaml): major events only, most outlets first
+            if major:
+                kept = [c for c in shown if (c.get("outlets") or 0) >= major_n]
+                hidden = len(shown) - len(kept)
+                shown = kept
+            shown = sorted(shown, key=lambda c: (-(c.get("outlets") or 0), -c["surge_time"], c["event_id"]))
         return jsonify({"status": "ok", "demo": demo, "filter": flt, "built_utc": cards.get("built_utc"),
                         "total": len(allc), "uncovered": sum(c["korean"]["class"] == "none_within_7d" for c in allc),
+                        "major": major and flt == "uncovered", "major_n": major_n, "hidden": hidden,
                         "cards": shown, "note": cards.get("note")})
 
     @app.get("/api/live/tab")

@@ -99,6 +99,8 @@
     box.replaceChildren();
     document.getElementById("nUncovered").textContent = d.uncovered !== undefined ? d.uncovered : "";
     document.getElementById("nAll").textContent = d.total !== undefined ? d.total : "";
+    if (d.major_n) document.getElementById("majorN").textContent = d.major_n;
+    document.getElementById("majorHidden").textContent = d.major && d.hidden ? "숨겨진 사건 " + d.hidden + "건" : "";
     if (d.status !== "ok") { box.append(el("div", { class: "empty", text: "cards.json 이 아직 없습니다. 갱신을 기다리는 중입니다." })); return; }
     if (!d.cards.length) {
       box.append(el("div", { class: "empty", text: d.note || (filter === "uncovered" ? "지금 한국 미보도 사건이 없습니다." : "카드가 없습니다.") }));
@@ -294,12 +296,13 @@
   function setMode() {
     document.getElementById("cards").hidden = !!tab;
     document.getElementById("tabPanel").hidden = !tab;
+    document.getElementById("majorBar").hidden = !!tab || filter !== "uncovered";
   }
 
   async function load() {
     try {
       const second = tab ? fetch("/api/live/tab?tab=" + tab + "&kind=" + kind).then((r) => r.json())
-        : fetch("/api/live/cards?filter=" + filter).then((r) => r.json());
+        : fetch("/api/live/cards?filter=" + filter + "&major=" + (document.getElementById("majorOnly").checked ? "1" : "0")).then((r) => r.json());
       const [s, c] = await Promise.all([fetch("/api/live/status").then((r) => r.json()), second]);
       renderStatus(s);
       if (tab) renderTab(c); else renderCards(c);
@@ -321,6 +324,7 @@
     load();
   }));
   document.getElementById("askForm").addEventListener("submit", ask);
+  document.getElementById("majorOnly").addEventListener("change", load);
   document.getElementById("btnReload").addEventListener("click", load);
   document.getElementById("btnTheme").addEventListener("click", () => {
     const order = ["system", "light", "dark"];

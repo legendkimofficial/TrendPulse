@@ -59,7 +59,7 @@ class LiveApiTest(unittest.TestCase):
         c = self.client()
         s = c.get("/api/live/status").get_json()
         self.assertEqual((s["status"], s["demo"], s["next_expected_utc"]), ("ok", False, "2026-12-20T12:15:00Z"))
-        d = c.get("/api/live/cards").get_json()
+        d = c.get("/api/live/cards?major=0").get_json()          # step 12: the default is major events only
         self.assertEqual((d["filter"], d["total"], d["uncovered"]), ("uncovered", 3, 2))
         self.assertEqual([x["event_id"] for x in d["cards"]], ["E0001", "E0003"])
         self.assertEqual(d["cards"][0]["korean"]["status_ko"], "미보도 30시간째")
@@ -67,6 +67,25 @@ class LiveApiTest(unittest.TestCase):
         self.assertTrue(d["cards"][1]["korean"]["name_unmatched"])
         self.assertEqual(len(c.get("/api/live/cards?filter=all").get_json()["cards"]), 3)
         self.assertEqual(c.get("/api/live/cards?filter=x").status_code, 400)
+
+    def test_major_toggle_hides_small_events_and_sorts_by_outlets(self):
+        cards = [fake_card("E0001", "none_within_7d", 30), fake_card("E0002", "none_within_7d", 20),
+                 fake_card("E0003", "none_within_7d", 10), fake_card("E0004", "0-6h", 5, 1.0)]
+        for c, n in zip(cards, (60, 49, 120, 300)):
+            c["outlets"] = n
+        C.write_json_atomic(self.cards, {"built_utc": C.iso(NOW), "cards": cards, "events": 4, "seconds": 1.0})
+        c = self.client()
+        d = c.get("/api/live/cards").get_json()                   # default: major only, N from the post-hoc rules
+        self.assertEqual((d["major"], d["major_n"], d["hidden"]), (True, 50, 1))
+        self.assertEqual([x["event_id"] for x in d["cards"]], ["E0003", "E0001"])   # most outlets first
+        d = c.get("/api/live/cards?major=0").get_json()
+        self.assertEqual((d["major"], d["hidden"]), (False, 0))
+        self.assertEqual([x["event_id"] for x in d["cards"]], ["E0003", "E0001", "E0002"])
+        d = c.get("/api/live/cards?filter=all").get_json()        # the 전체 사건 tab is not filtered
+        self.assertEqual((d["major"], len(d["cards"])), (False, 4))
+        html = c.get("/").get_data(as_text=True)
+        self.assertIn('id="majorOnly" checked', html)
+        self.assertIn("주요 사건만", html)
 
     def test_page_and_demo_banner(self):
         self.write()

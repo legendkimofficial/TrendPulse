@@ -80,6 +80,8 @@
     .err { color: var(--danger); font-size: 13px; }
     footer { color: var(--muted); font-size: 12px; padding: 0 0 24px; }
     .panel { padding: 16px 0 24px; }
+    .majorbar { padding-top: 14px; margin-bottom: 0; font-size: 14px; }
+    .majorbar input { vertical-align: middle; }
     .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
     .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
     .seg button { border: 0; background: var(--surface); color: var(--muted); font: inherit; font-size: 13px; padding: 5px 12px; cursor: pointer; }
@@ -147,6 +149,11 @@
     <button class="tab" role="tab" id="tabNew" data-tab="new" aria-selected="false">신규 이슈<span class="n" id="nNew"></span></button>
     <button class="tab" role="tab" id="tabTrend" data-tab="trend" aria-selected="false">반짝·꾸준<span class="n" id="nTrend"></span></button>
   </nav>
+  <div class="toolbar majorbar" id="majorBar">
+    <label><input type="checkbox" id="majorOnly" checked> 주요 사건만 (해외 매체 <span id="majorN">50</span>곳 이상)</label>
+    <span class="hint" id="majorHidden"></span>
+    <span class="hint">· 해외 매체 수 순 · 사후 분석 기준 (rules/live_rules_posthoc_v1.yaml)</span>
+  </div>
   <section class="cards" id="cards" aria-live="polite"></section>
   <section class="panel" id="tabPanel" hidden>
     <div class="toolbar">

@@ -101,18 +101,18 @@ def korean_status(row: dict, now: float) -> dict:
             "baseline_b": row["baseline_b"], "threshold": row["threshold"], "bin_counts": row["bin_counts"]}
 
 
-def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, *, recheck=None,
-                card_days: float = CARD_DAYS) -> dict:
-    """Cards for recent new-issue events. ``recheck``: a gkg_recheck.Rechecker or None (skip)."""
-    now = time.time() if now is None else now
-    t0 = time.time()
+def prepare_events(en_engine, ko_engine, live_root: str, events: list[dict], now: float) -> dict:
+    """Steps 6-8 for the given en new-issue events (kind "first"): event grouping, Korean coverage
+    and class (gkg_gap.compute_gaps), event articles, disaster share and overseas outlets.
+    Shared by the cards and the evaluation (scripts/gkg_eval.py). Returns rows (gkg_gap rows plus
+    ``articles``, ``outlets``, ``disaster``, ``disaster_share``), the article indexes and the matches."""
     gap_rules, truth_rules = gkg_gap.load_rules(), gkg_truth.load_rules()
     surge = gkg_gap.surge_times(en_engine.new_events)
-    recent = [ev for ev in en_engine.new_events if ev.get("kind") == "first" and ev["t"] >= now - card_days * D]
-    keys = sorted({ev["key"] for ev in recent})
+    keys = sorted({ev["key"] for ev in events})
+    out = {"rows": [], "surge": surge, "keys": keys, "en_idx": {}, "ko_idx": {}, "matches": {}, "event_arts": {},
+           "gap_rules": gap_rules, "truth_rules": truth_rules}
     if not keys:
-        return {"built_utc": iso(now), "cards": [], "events": 0, "seconds": round(time.time() - t0, 1),
-                "note": "no new-issue events in the last %g days" % card_days}
+        return out
     first = min(surge[k] for k in keys)
     en_root, ko_root = os.path.join(live_root, "en"), os.path.join(live_root, "ko")
     en_idx = gkg_truth.index_slim_articles(en_root, day_str(first), day_str(now), keys)
@@ -123,13 +123,35 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
     ko_idx = gkg_truth.index_slim_articles(ko_root, day_str(first - 8 * D), day_str(now), list(matched))
     ko_articles = {k: [(a[0], a[1]) for a in v] for k, v in ko_idx.items()}
     slots = data_slots(ko_root, first - 8 * D, now)
-    rows = gkg_gap.compute_gaps(recent, {k: [(a[0], a[1]) for a in v] for k, v in en_idx.items()},
+    rows = gkg_gap.compute_gaps(events, {k: [(a[0], a[1]) for a in v] for k, v in en_idx.items()},
                                 ko_articles, matched, slots, gap_rules)
-    checks = recheck.run(rows) if recheck is not None else {}
-    cards = []
     for r in rows:
         arts = gkg_gap.event_articles(r["keys"], surge, en_idx, gap_rules["url_window_hours"])
         share = gkg_truth.disaster_share(arts, truth_rules["prefixes"])
+        out["event_arts"][r["event_id"]] = arts
+        r.update(articles=len(arts), outlets=len({a[4] for a in arts if a[4]}), disaster_share=share,
+                 disaster=share >= truth_rules["share_min"])
+    out.update(rows=rows, en_idx=en_idx, ko_idx=ko_idx, matches=matched)
+    return out
+
+
+def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, *, recheck=None,
+                card_days: float = CARD_DAYS) -> dict:
+    """Cards for recent new-issue events. ``recheck``: a gkg_recheck.Rechecker or None (skip)."""
+    now = time.time() if now is None else now
+    t0 = time.time()
+    recent = [ev for ev in en_engine.new_events if ev.get("kind") == "first" and ev["t"] >= now - card_days * D]
+    if not recent:
+        return {"built_utc": iso(now), "cards": [], "events": 0, "seconds": round(time.time() - t0, 1),
+                "note": "no new-issue events in the last %g days" % card_days}
+    prep = prepare_events(en_engine, ko_engine, live_root, recent, now)
+    rows = prep["rows"]
+    checks = recheck.run(rows) if recheck is not None else {}
+    cards = []
+    for r in rows:
+        arts = prep["event_arts"][r["event_id"]]
+        share = r["disaster_share"]
+        truth_rules = prep["truth_rules"]
         evidence = [{"title": a[5], "domain": a[4], "url": a[1], "utc": iso(a[0])} for a in arts if a[1]][:3]
         card = {"event_id": r["event_id"], "keys": r["keys"], "names": [key_name(k) for k in r["keys"]],
                 "surge_time": r["surge_time"], "surge_utc": r["surge_time_utc"],
@@ -206,7 +228,7 @@ def demo_payload(now: float | None = None) -> tuple[dict, dict]:
         return c
 
     rc_ok = {"status": "ok", "term": "예시 검색어", "count": 3, "count_label": "3", "articles": []}
-    cards = [card("E0001", ["L:demo city, demo country", "O:demo relief agency"], 30, "none_within_7d", None, True, 41,
+    cards = [card("E0001", ["L:demo city, demo country", "O:demo relief agency"], 30, "none_within_7d", None, True, 64,
                   120, rc_ok),
              card("E0002", ["P:demo person"], 10, "none_within_7d", None, False, 12, 35,
                   {"status": "check_failed", "term": "demo person"}),
