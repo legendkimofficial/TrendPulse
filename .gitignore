@@ -28,3 +28,6 @@ Thumbs.db
 Desktop.ini
 
 /data/gdelt/
+
+# L0 check downloads (scripts/l0_check.py)
+/data/l0/
