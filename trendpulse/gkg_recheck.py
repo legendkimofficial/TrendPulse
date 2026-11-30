@@ -82,21 +82,36 @@ def english_name(key: str) -> str:
     return name.split(",")[0].strip() if kind == "L" else name
 
 
-class _Http:
-    """fetch with a pause between calls (shared by the term lookup and the RSS recheck)."""
+class TimeBudgetExceeded(Exception):
+    """The recheck's time budget is used up; the remaining events are left for the next run."""
 
-    def __init__(self, fetch, sleep, pause: float) -> None:
-        self.fetch, self.sleep, self.pause = fetch, sleep, pause
+
+class _Http:
+    """fetch with a pause between calls (shared by the term lookup and the RSS recheck).
+    With ``deadline`` set (epoch seconds), no call or wait starts that would pass it."""
+
+    def __init__(self, fetch, sleep, pause: float, clock=time.time) -> None:
+        self.fetch, self.sleep, self.pause, self.clock = fetch, sleep, pause, clock
         self.calls = 0
+        self.deadline: float | None = None
+
+    def wait(self, seconds: float) -> None:
+        if self.deadline is not None and self.clock() + seconds >= self.deadline:
+            raise TimeBudgetExceeded(f"waiting {seconds:.0f} s would pass the time budget")
+        self.sleep(seconds)
 
     def __call__(self, url: str) -> bytes:
         if self.calls:
-            self.sleep(self.pause)
+            self.wait(self.pause)
+        if self.deadline is not None and self.clock() >= self.deadline:
+            raise TimeBudgetExceeded("time budget used up")
         self.calls += 1
         return self.fetch(url)
 
 
 RETRY_WAITS = (2.0, 4.0, 8.0)
+RETRY_AFTER_MAX = 20.0      # a longer Retry-After is not waited for (the lookup fails, retried next run)
+BUDGET_SECONDS = 180.0      # all rechecks of one run
 
 
 def retry_after(err) -> float | None:
@@ -122,7 +137,9 @@ class KoreanTerms:
                 if not (e.code == 429 or 500 <= e.code < 600) or attempt == len(RETRY_WAITS):
                     raise
                 wait = retry_after(e)
-                self.http.sleep(RETRY_WAITS[attempt] if wait is None else wait)
+                if wait is not None and wait > RETRY_AFTER_MAX:
+                    raise
+                self.http.wait(RETRY_WAITS[attempt] if wait is None else wait)
                 self.retries += 1
         raise AssertionError("unreachable")
 
@@ -145,6 +162,8 @@ class KoreanTerms:
                 ko = (labels.get("ko") or {}).get("value")
                 res = {"english": english, "qid": qid, "ko_label": ko, "term": ko or english,
                        "source": "wikidata_ko" if ko else "no_ko_label"}
+        except TimeBudgetExceeded:
+            raise
         except Exception as e:  # noqa: BLE001 - any failure: English name, not cached
             return {"english": english, "qid": None, "ko_label": None, "term": english,
                     "source": "lookup_failed", "error": str(e)[:200], "cached": False}
@@ -197,6 +216,8 @@ def recheck_term(term: str, surge_time: float, http, now: float) -> dict:
     url = rss_url(term, lo, hi)
     try:
         items = parse_rss(http(url))
+    except TimeBudgetExceeded:
+        raise
     except Exception as e:  # noqa: BLE001
         return {"status": "check_failed", "query_url": url, "error": str(e)[:200]}
     inside = [i for i in items if i["pub_ts"] is not None and lo <= i["pub_ts"] <= hi]
@@ -208,8 +229,9 @@ def recheck_term(term: str, surge_time: float, http, now: float) -> dict:
 
 class Rechecker:
     def __init__(self, cache_dir: str, fetch=http_get, sleep=time.sleep, pause: float = 1.0,
-                 max_events: int = 50, clock=time.time) -> None:
-        self.http = _Http(fetch, sleep, pause)
+                 max_events: int = 50, clock=time.time, budget_seconds: float = BUDGET_SECONDS) -> None:
+        self.http = _Http(fetch, sleep, pause, clock)
+        self.budget = budget_seconds
         self.terms = KoreanTerms(os.path.join(cache_dir, "wikidata_ko_terms.json"), self.http)
         self.cache = JsonCache(os.path.join(cache_dir, "rss_recheck.json"))
         self.max_events, self.clock = max_events, clock
@@ -227,20 +249,36 @@ class Rechecker:
         return dict(res, cached=False)
 
     def run(self, rows: list[dict]) -> dict:
-        """{event_id: result} for none_within_7d rows (rows are not modified)."""
+        """{event_id: result} for none_within_7d rows (rows are not modified). All HTTP work of the run
+        shares one time budget (budget_seconds); once it is used up, events without a cached result get
+        status "not_checked_time" (shown as "다음 실행에서 확인") and are checked on a later run."""
         out, done = {}, 0
-        for r in rows:
-            if r.get("class") != "none_within_7d" or not r.get("keys"):
-                continue
-            key = r["keys"][0]
-            ck = rss_cache_key(r["event_id"], key, r["surge_time"])
-            if self.cache.get(ck) is None and done >= self.max_events:
-                out[r["event_id"]] = {"key": key, "status": "not_checked_limit"}
-                continue
-            res = self.check_key(key, r["surge_time"], r["event_id"])
-            if not res.get("cached"):
-                done += 1
-            out[r["event_id"]] = res
+        self.http.deadline = self.clock() + self.budget if self.budget is not None else None
+        out_of_time = False
+        try:
+            for r in rows:
+                if r.get("class") != "none_within_7d" or not r.get("keys"):
+                    continue
+                key = r["keys"][0]
+                ck = rss_cache_key(r["event_id"], key, r["surge_time"])
+                cached = self.cache.get(ck) is not None
+                if not cached and out_of_time:
+                    out[r["event_id"]] = {"key": key, "status": "not_checked_time"}
+                    continue
+                if not cached and done >= self.max_events:
+                    out[r["event_id"]] = {"key": key, "status": "not_checked_limit"}
+                    continue
+                try:
+                    res = self.check_key(key, r["surge_time"], r["event_id"])
+                except TimeBudgetExceeded:
+                    out_of_time = True
+                    out[r["event_id"]] = {"key": key, "status": "not_checked_time"}
+                    continue
+                if not res.get("cached"):
+                    done += 1
+                out[r["event_id"]] = res
+        finally:
+            self.http.deadline = None
         return out
 
 

@@ -127,7 +127,7 @@ def parse_row(cols: list[str]) -> dict:
     }
 
 
-def fetch(url: str, retries: int = 3, timeout: int = 60) -> bytes | None:
+def fetch(url: str, retries: int = 3, timeout: int = 20) -> bytes | None:
     """Return the body, or None on HTTP 404. Retries other errors with backoff."""
     for attempt in range(1, retries + 1):
         try:

@@ -23,7 +23,8 @@ the engine is not changed, and <stream>/late_slots.jsonl records it as "늦게 �
 
 A slot whose download failed (not 404) stops that stream at that slot; the next run retries it. A lock file
 (data/gdelt_live/live_update.lock, created with O_EXCL) keeps two runs from overlapping; a
-lock older than --stale-hours (default 6) is treated as left over from a crash and replaced.
+lock whose pid is not running, or older than --stale-minutes (default 30), is treated as left over
+from a crash and replaced.
 
   python scripts/gkg_live_update.py --init-start 2026-11-27      # first run (no state yet)
   python scripts/gkg_live_update.py                              # every later run
@@ -54,6 +55,7 @@ from trendpulse.gkg_live import SlotReader, load_state, save_state  # noqa: E402
 
 SLOT = timedelta(minutes=15)
 LASTUPDATE = {"en": "lastupdate.txt", "ko": "lastupdate-translation.txt"}
+STALE_MINUTES = 30.0      # a lock older than this (or whose pid is gone) is left over from a crash
 RETRY_HOURS = 24          # .missing slots this recent are asked for again on every run
 
 
@@ -61,11 +63,48 @@ class LockBusy(RuntimeError):
     pass
 
 
-class Lock:
-    """Exclusive lock file. Stale (older than stale_hours) locks are replaced."""
+def pid_alive(pid: int) -> bool:
+    """True if a process with this id is running. Windows: OpenProcess + GetExitCodeProcess
+    (os.kill(pid, 0) would send CTRL_C_EVENT there); elsewhere os.kill(pid, 0)."""
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x1000, False, pid)           # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return ctypes.GetLastError() == 5             # access denied: exists but not ours
+        try:
+            code = ctypes.c_ulong()
+            return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259   # STILL_ACTIVE
+        finally:
+            k32.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
 
-    def __init__(self, path: str, stale_hours: float = 6.0) -> None:
-        self.path, self.stale = path, stale_hours * 3600
+
+def lock_pid(path: str) -> int | None:
+    """The pid written in a lock file ("pid <n> at <time>"), or None."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            parts = f.read().split()
+        return int(parts[1]) if len(parts) > 1 and parts[0] == "pid" else None
+    except (OSError, ValueError):
+        return None
+
+
+class Lock:
+    """Exclusive lock file holding "pid <n> at <time>". An existing lock is stale and replaced when its
+    pid is not running or it is older than stale_minutes (default 30; a run takes 1-4 minutes)."""
+
+    def __init__(self, path: str, stale_minutes: float = STALE_MINUTES, stale_hours: float | None = None) -> None:
+        self.path = path
+        self.stale = stale_hours * 3600 if stale_hours is not None else stale_minutes * 60
         self.held = False
 
     def __enter__(self):
@@ -74,12 +113,18 @@ class Lock:
             try:
                 fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             except FileExistsError:
-                age = time.time() - os.path.getmtime(self.path)
-                if attempt == 1 and age > self.stale:
-                    print(f"[lock] removing stale lock ({age / 3600:.1f} h old)")
+                try:
+                    age = time.time() - os.path.getmtime(self.path)
+                except FileNotFoundError:                   # released meanwhile
+                    continue
+                pid = lock_pid(self.path)
+                dead = pid is not None and not pid_alive(pid)
+                if attempt == 1 and (dead or age > self.stale):
+                    why = f"pid {pid} not running" if dead else f"{age / 60:.0f} min old"
+                    print(f"[lock] replacing stale lock ({why})")
                     os.remove(self.path)
                     continue
-                raise LockBusy(f"another update is running (lock {self.path}, {age:.0f} s old)")
+                raise LockBusy(f"another update is running (lock {self.path}, pid {pid}, {age:.0f} s old)")
             with os.fdopen(fd, "w") as f:
                 f.write(f"pid {os.getpid()} at {datetime.now(timezone.utc).isoformat()}\n")
             self.held = True
@@ -343,7 +388,7 @@ def main() -> int:
     ap.add_argument("--init-start", help="YYYY-MM-DD: first slot for a stream that has no state yet")
     ap.add_argument("--max-days", type=float, default=7.0)
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--stale-hours", type=float, default=6.0)
+    ap.add_argument("--stale-minutes", type=float, default=STALE_MINUTES)
     ap.add_argument("--streams", default="en,ko")
     ap.add_argument("--results", default=os.path.join("experiments", "results", "gkg", "live"))
     ap.add_argument("--no-cards", action="store_true", help="skip cards.json / snapshot.json / status.json")
@@ -357,7 +402,7 @@ def main() -> int:
     report = {"command": " ".join([os.path.basename(sys.executable)] + sys.argv), "run_at_utc": _now(),
               "streams": {}}
     try:
-        with Lock(os.path.join(args.out, "live_update.lock"), args.stale_hours):
+        with Lock(os.path.join(args.out, "live_update.lock"), args.stale_minutes):
             for name in args.streams.split(","):
                 latest = latest_slot(name, gs.gd.BASE_URL)
                 r = update_stream(name, args.out, latest, init_start=init, max_days=args.max_days,

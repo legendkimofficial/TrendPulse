@@ -130,7 +130,7 @@ def scan_rows(lines, korean_only: bool, domains=()):
 
 # ---------- network ----------
 
-def http_get(url: str, headers=None, retries: int = 3, timeout: int = 120) -> bytes | None:
+def http_get(url: str, headers=None, retries: int = 3, timeout: int = 20) -> bytes | None:
     """Body, or None on 404. Retries other errors with backoff."""
     err = None
     for attempt in range(1, retries + 1):
