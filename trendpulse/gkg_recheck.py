@@ -9,16 +9,24 @@ Korean search term (KoreanTerms)
   -> wbgetentities labels -> the ko label; without a result or a ko label the English name is
   the term. Successful lookups are cached in a JSON file (same English name is never asked
   again); failed lookups are not cached (retried next run) and use the English name.
+  HTTP 429 / 5xx from Wikidata: wait Retry-After seconds (else 2, 4, 8 s) and retry, at most 3 times.
+  Limit: the first search result may be a different entity with the same name ("new york" ->
+  the state, ko label 뉴욕주; "washington" -> 워싱턴주); GKG person names that are really places
+  ("P:los angeles") get the place's label. The term is shown on the card so this can be seen.
 
 Recheck (Rechecker)
-  https://news.google.com/rss/search?q="<term>" when:7d&hl=ko&gl=KR&ceid=KR:ko
-  Items whose pubDate is in [surge_time - 24h, surge_time + 7d] are counted (title, source,
-  link kept). Only events of class none_within_7d, the event's first key (keys are ordered by
-  surge time), at most max_events per run, pause seconds between HTTP calls. Results are cached
-  per (event id, key, surge_time); a failure gives status "check_failed" (not cached).
-  Limits: the feed returns at most 100 items, and "when:7d" counts back from the time of the
-  request, not from surge_time, so a window that ended more than 7 days before the request
-  cannot be seen (flagged as window_before_feed).
+  https://news.google.com/rss/search?q="<term>" after:YYYY-MM-DD before:YYYY-MM-DD&hl=ko&gl=KR&ceid=KR:ko
+  Tested 2026-11-30 (4 queries, windows from 2026-10-01 to 2026-11-25): the feed honours
+  after:/before:, but the day boundaries are US Pacific midnights (07:00/08:00 UTC). The query
+  therefore asks for one extra day on each side (after = UTC date of the window start - 1 day,
+  before = UTC date of the window end + 1 day) and items are then filtered exactly: pubDate in
+  [surge_time - 24h, surge_time + 7d] are counted (title, source, link kept). This replaced
+  "when:7d", which counts back from the time of the request and could not see older windows.
+  Only events of class none_within_7d, the event's first key (keys are ordered by surge time),
+  at most max_events per run, pause seconds between HTTP calls. Results are cached per
+  (event id, key, surge_time); a failure gives status "check_failed" (not cached).
+  The feed returns at most 100 items: count_label is "100+" when the count reaches 100 and
+  "<n>+" when the feed was full (more items may exist).
 
 Demo on the development streams (top en keys by articles, 4 persons + 3 organizations + 3 places;
 these are not events, so a fixed demo surge time is used and recorded):
@@ -29,9 +37,11 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 UA = "TrendPulse-course-project/1.0 (research prototype; python urllib)"
@@ -86,10 +96,35 @@ class _Http:
         return self.fetch(url)
 
 
+RETRY_WAITS = (2.0, 4.0, 8.0)
+
+
+def retry_after(err) -> float | None:
+    try:
+        v = err.headers.get("Retry-After") if err.headers is not None else None
+        return max(0.0, float(v)) if v is not None else None
+    except (TypeError, ValueError):
+        return None                                      # HTTP-date form: use the default wait
+
+
 class KoreanTerms:
     def __init__(self, cache_path: str, http) -> None:
         self.cache = JsonCache(cache_path)
         self.http = http
+        self.retries = 0
+
+    def _get(self, url: str) -> bytes:
+        """Wikidata call; 429 / 5xx -> wait (Retry-After, else 2, 4, 8 s) and retry, at most 3 times."""
+        for attempt in range(len(RETRY_WAITS) + 1):
+            try:
+                return self.http(url)
+            except urllib.error.HTTPError as e:
+                if not (e.code == 429 or 500 <= e.code < 600) or attempt == len(RETRY_WAITS):
+                    raise
+                wait = retry_after(e)
+                self.http.sleep(RETRY_WAITS[attempt] if wait is None else wait)
+                self.retries += 1
+        raise AssertionError("unreachable")
 
     def term(self, english: str) -> dict:
         ck = english.lower()
@@ -99,14 +134,14 @@ class KoreanTerms:
         try:
             q = urllib.parse.urlencode({"action": "wbsearchentities", "search": english, "language": "en",
                                         "uselang": "en", "type": "item", "limit": 1, "format": "json"})
-            hits = json.loads(self.http(f"{WIKIDATA}?{q}")).get("search") or []
+            hits = json.loads(self._get(f"{WIKIDATA}?{q}")).get("search") or []
             if not hits:
                 res = {"english": english, "qid": None, "ko_label": None, "term": english, "source": "no_entity"}
             else:
                 qid = hits[0]["id"]
                 q = urllib.parse.urlencode({"action": "wbgetentities", "ids": qid, "props": "labels",
                                             "languages": "ko", "format": "json"})
-                labels = json.loads(self.http(f"{WIKIDATA}?{q}"))["entities"][qid].get("labels", {})
+                labels = json.loads(self._get(f"{WIKIDATA}?{q}"))["entities"][qid].get("labels", {})
                 ko = (labels.get("ko") or {}).get("value")
                 res = {"english": english, "qid": qid, "ko_label": ko, "term": ko or english,
                        "source": "wikidata_ko" if ko else "no_ko_label"}
@@ -117,8 +152,28 @@ class KoreanTerms:
         return dict(res, cached=False)
 
 
-def rss_url(term: str) -> str:
-    return RSS + "?" + urllib.parse.urlencode({"q": f'"{term}" when:7d', "hl": "ko", "gl": "KR", "ceid": "KR:ko"})
+def _utc_date(ts: float):
+    return datetime.fromtimestamp(ts, timezone.utc).date()
+
+
+def rss_url(term: str, lo: float, hi: float) -> str:
+    after = _utc_date(lo) - timedelta(days=1)
+    before = _utc_date(hi) + timedelta(days=1)
+    q = f'"{term}" after:{after} before:{before}'
+    return RSS + "?" + urllib.parse.urlencode({"q": q, "hl": "ko", "gl": "KR", "ceid": "KR:ko"})
+
+
+RSS_QUERY_VERSION = "after-before-1"     # cache entries made with another query form are ignored
+
+
+def rss_cache_key(event_id: str, key: str, surge_time: float) -> str:
+    return f"{RSS_QUERY_VERSION}|{event_id}|{key}|{surge_time}"
+
+
+def count_label(count: int, feed_items: int) -> str:
+    if count >= 100:
+        return "100+"
+    return f"{count}+" if feed_items >= 100 else str(count)
 
 
 def parse_rss(body: bytes) -> list[dict]:
@@ -138,17 +193,17 @@ def parse_rss(body: bytes) -> list[dict]:
 
 
 def recheck_term(term: str, surge_time: float, http, now: float) -> dict:
-    url = rss_url(term)
+    lo, hi = surge_time - D, surge_time + 7 * D
+    url = rss_url(term, lo, hi)
     try:
         items = parse_rss(http(url))
     except Exception as e:  # noqa: BLE001
         return {"status": "check_failed", "query_url": url, "error": str(e)[:200]}
-    lo, hi = surge_time - D, surge_time + 7 * D
     inside = [i for i in items if i["pub_ts"] is not None and lo <= i["pub_ts"] <= hi]
     inside.sort(key=lambda i: i["pub_ts"])
     return {"status": "ok", "query_url": url, "feed_items": len(items), "feed_capped": len(items) >= 100,
-            "count": len(inside), "articles": inside, "window": [lo, hi],
-            "window_before_feed": hi < now - 7 * D, "checked_at": now}
+            "count": len(inside), "count_label": count_label(len(inside), len(items)), "articles": inside,
+            "window": [lo, hi], "window_open": hi > now, "checked_at": now}
 
 
 class Rechecker:
@@ -160,7 +215,7 @@ class Rechecker:
         self.max_events, self.clock = max_events, clock
 
     def check_key(self, key: str, surge_time: float, cache_id: str) -> dict:
-        ck = f"{cache_id}|{key}|{surge_time}"
+        ck = rss_cache_key(cache_id, key, surge_time)
         got = self.cache.get(ck)
         if got is not None:
             return dict(got, cached=True)
@@ -178,7 +233,7 @@ class Rechecker:
             if r.get("class") != "none_within_7d" or not r.get("keys"):
                 continue
             key = r["keys"][0]
-            ck = f"{r['event_id']}|{key}|{r['surge_time']}"
+            ck = rss_cache_key(r["event_id"], key, r["surge_time"])
             if self.cache.get(ck) is None and done >= self.max_events:
                 out[r["event_id"]] = {"key": key, "status": "not_checked_limit"}
                 continue
@@ -226,7 +281,7 @@ def main() -> int:
         "user_agent": UA, "http_calls": rc.http.calls, "seconds": round(time.time() - t0, 1),
         "rows": [{"key": k, "en_articles": counts[k], **{x: out[r["event_id"]].get(x) for x in
                   ("english", "term", "term_source", "qid", "status", "feed_items", "feed_capped", "count",
-                   "window_before_feed", "query_url", "cached")},
+                   "count_label", "query_url", "cached")},
                   "articles": [{**a, "pub_utc": datetime.fromtimestamp(a["pub_ts"], timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
                                for a in out[r["event_id"]].get("articles", [])[:5]]}
                  for k, r in zip(picks, rows)],
@@ -238,7 +293,7 @@ def main() -> int:
     print(f"{'key':<42} {'en art':>7}  {'search term':<22} {'source':<12} {'RSS in window':>13} (feed)")
     for r in report["rows"]:
         print(f"{r['key'][:42]:<42} {r['en_articles']:>7,}  {str(r['term'])[:22]:<22} {r['term_source']:<12} "
-              f"{str(r['count']):>13} ({r['feed_items']}{'+' if r['feed_capped'] else ''}) {r['status']}")
+              f"{str(r['count_label']):>13} ({r['feed_items']}) {r['status']}")
     print(f"{rc.http.calls} HTTP calls, {report['seconds']} s; saved {path}")
     return 0
 
