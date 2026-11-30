@@ -31,3 +31,6 @@ Desktop.ini
 
 # L0 check downloads (scripts/l0_check.py)
 /data/l0/
+
+# Live en/ko streams (scripts/gkg_streams.py)
+/data/gdelt_live/
