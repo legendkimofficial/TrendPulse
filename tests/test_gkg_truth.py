@@ -192,8 +192,9 @@ class SlimCoordsTest(unittest.TestCase):
             self.assertEqual(keys["new"], keys["old"])
             self.assertEqual(keys["new"], [("L:sendai, miyagi, japan",)])
             idx = T.index_slim_articles(os.path.join(d, "new"), None, None, ["L:sendai, miyagi, japan"])
-            ts, url, themes, places = idx["L:sendai, miyagi, japan"][0]
-            self.assertEqual((url, themes, places[0][3:]), ("https://b/1", ["NATURAL_DISASTER_EARTHQUAKE"], [38.2667, 140.867]))
+            ts, url, themes, places, domain, title = idx["L:sendai, miyagi, japan"][0]
+            self.assertEqual((url, themes, places[0][3:], domain), ("https://b/1", ["NATURAL_DISASTER_EARTHQUAKE"],
+                                                                     [38.2667, 140.867], "bbc.co.uk"))
         finally:
             shutil.rmtree(d)
 

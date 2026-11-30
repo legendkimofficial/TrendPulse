@@ -18,7 +18,10 @@ lock older than --stale-hours (default 6) is treated as left over from a crash a
   python scripts/gkg_live_update.py --init-start 2026-11-27      # first run (no state yet)
   python scripts/gkg_live_update.py                              # every later run
 
-Writes experiments/results/gkg/live/live_update_<UTC time>.json.
+Writes experiments/results/gkg/live/live_update_<UTC time>.json. At the end (unless --no-cards)
+the en / ko states are turned into dashboard cards (trendpulse/gkg_cards.py: event grouping,
+gap classes, disaster judgment, Google News recheck of at most --recheck-max events) and
+data/gdelt_live/cards.json and status.json are written atomically (python app_gkg.py --live).
 """
 from __future__ import annotations
 
@@ -165,6 +168,35 @@ def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime
         stream.close()
 
 
+def write_cards(out: str, reports: dict, recheck_max: int = 50, now: float | None = None) -> dict:
+    """Build cards from the saved en / ko states and write cards.json and status.json atomically.
+    A failure here is recorded in status.json; the engine states are already saved."""
+    from trendpulse import gkg_cards
+    from trendpulse.gkg_recheck import Rechecker
+    t0 = time.time()
+    engines, metas = {}, {}
+    for name in ("en", "ko"):
+        path = os.path.join(out, "state", f"{name}.pkl")
+        if os.path.exists(path):
+            engines[name], _, metas[name] = load_state(path)
+    cards = None
+    try:
+        if set(engines) != {"en", "ko"}:
+            raise RuntimeError("both en and ko states are needed for cards")
+        rc = Rechecker(os.path.join(out, "recheck"), max_events=recheck_max) if recheck_max > 0 else None
+        cards = gkg_cards.build_cards(engines["en"], engines["ko"], out, now, recheck=rc)
+        gkg_cards.write_json_atomic(os.path.join(out, "cards.json"), cards)
+        error = None
+    except Exception as e:  # noqa: BLE001 - keep the update; show the error on the status bar
+        error = f"{type(e).__name__}: {e}"[:300]
+    status = gkg_cards.build_status(engines, metas, reports, now, cards=cards)
+    status["cards_error"] = error
+    gkg_cards.write_json_atomic(os.path.join(out, "status.json"), status)
+    res = {"events": cards["events"] if cards else None, "error": error, "seconds": round(time.time() - t0, 1)}
+    print(f"[cards] {res}")
+    return res
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -178,6 +210,8 @@ def main() -> int:
     ap.add_argument("--stale-hours", type=float, default=6.0)
     ap.add_argument("--streams", default="en,ko")
     ap.add_argument("--results", default=os.path.join("experiments", "results", "gkg", "live"))
+    ap.add_argument("--no-cards", action="store_true", help="skip cards.json / status.json")
+    ap.add_argument("--recheck-max", type=int, default=50, help="Google News rechecks per run (0 = none)")
     args = ap.parse_args()
 
     init = None
@@ -198,6 +232,8 @@ def main() -> int:
                       f"articles {r['articles_fed']:,}, state {r['state_bytes'] / 1e6:.1f} MB, "
                       f"{r['seconds']} s" + (f"  STOPPED {r['stopped']}" if r["stopped"] else "")
                       + (f"  backlog left {r['backlog_slots_left']}" if r["backlog_slots_left"] else ""))
+            if not args.no_cards:
+                report["cards"] = write_cards(args.out, report["streams"], args.recheck_max)
     except LockBusy as e:
         print(f"[lock] {e}")
         return 3

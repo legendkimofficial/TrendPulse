@@ -3,6 +3,8 @@
     python app_gkg.py                         -> http://127.0.0.1:5002
     python app_gkg.py --start 2024-09-15 --end 2024-11-14
     python app_gkg.py --rebuild               (force a new full replay)
+    python app_gkg.py --live                  live mode, 한국 미보도 tab (data/gdelt_live/cards.json, status.json)
+    python app_gkg.py --live --demo           live screen with made-up DEMO cards
     python scripts/gkg_app_cache.py --start 2024-09-15 --end 2024-10-14 --theta 0.5
                                               (adds a θ variant the settings dialog can switch to)
     set LLM_API_KEY=... LLM_BASE_URL=... LLM_MODEL=...   -> any OpenAI-compatible API
@@ -289,6 +291,64 @@ def create_app(cache_path: str | None = None, evidence_path: str | None = None, 
     return app
 
 
+LIVE_ROOT = os.path.join(REPO_ROOT, "data", "gdelt_live")
+LIVE_VERSION = "gkg-live-0.1"
+LIVE_FILTERS = ("uncovered", "all")
+
+
+def _read_json(path: str):
+    """Parsed JSON, or None if the file is missing; a half-written file cannot be read because
+    cards.json / status.json are replaced atomically by scripts/gkg_live_update.py."""
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def create_live_app(cards_path: str | None = None, status_path: str | None = None, *, demo: bool = False) -> Flask:
+    """Live mode: the "한국 미보도" tab reads data/gdelt_live/cards.json and status.json (written by
+    scripts/gkg_live_update.py). ``demo``: made-up cards (trendpulse.gkg_cards.demo_payload), marked DEMO."""
+    from trendpulse.gkg_cards import demo_payload
+    cards_path = cards_path or os.path.join(LIVE_ROOT, "cards.json")
+    status_path = status_path or os.path.join(LIVE_ROOT, "status.json")
+    app = Flask(__name__, template_folder="web/templates", static_folder="web/static")
+    app.json.ensure_ascii = False
+    app.config["LIVE_DEMO"] = demo
+
+    def load():
+        if demo:
+            return demo_payload()
+        return _read_json(cards_path), _read_json(status_path)
+
+    @app.get("/")
+    def live_index():
+        return render_template("gkg_live.html", version=LIVE_VERSION, demo=demo)
+
+    @app.get("/api/live/status")
+    def live_status():
+        _, status = load()
+        if status is None:
+            return jsonify({"status": "waiting", "demo": demo,
+                            "message": "status.json 없음: python scripts/gkg_live_update.py 를 먼저 실행"})
+        return jsonify({**status, "status": "ok", "demo": demo})
+
+    @app.get("/api/live/cards")
+    def live_cards():
+        flt = request.args.get("filter", "uncovered")
+        if flt not in LIVE_FILTERS:
+            return jsonify({"error": f"filter must be one of {LIVE_FILTERS}"}), 400
+        cards, _ = load()
+        if cards is None:
+            return jsonify({"status": "waiting", "demo": demo, "cards": [], "total": 0, "filter": flt})
+        allc = cards.get("cards", [])
+        shown = allc if flt == "all" else [c for c in allc if c["korean"]["class"] == "none_within_7d"]
+        return jsonify({"status": "ok", "demo": demo, "filter": flt, "built_utc": cards.get("built_utc"),
+                        "total": len(allc), "uncovered": sum(c["korean"]["class"] == "none_within_7d" for c in allc),
+                        "cards": shown, "note": cards.get("note")})
+
+    return app
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--start", help="first day YYYY-MM-DD (default: first downloaded day)")
@@ -297,7 +357,14 @@ def main() -> None:
     ap.add_argument("--root", default=DEFAULT_ROOT)
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", PORT)))
+    ap.add_argument("--live", action="store_true", help="live mode: 한국 미보도 tab from data/gdelt_live")
+    ap.add_argument("--demo", action="store_true", help="with --live: made-up cards to check the screen (DEMO)")
     args = ap.parse_args()
+    if args.live or args.demo:
+        app = create_live_app(demo=args.demo)
+        print(f"Trend Pulse GKG live{' DEMO' if args.demo else ''}: http://127.0.0.1:{args.port}")
+        app.run(host="127.0.0.1", port=args.port, debug=False, threaded=True)
+        return
     cfg = CacheConfig(start=args.start, end=args.end, theta=args.theta)
     meta = ensure_cache(cfg, root=args.root, rebuild=args.rebuild)
     app = create_app(default_variant="exact" if args.theta is None else f"theta={args.theta:g}")

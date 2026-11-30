@@ -21,7 +21,7 @@ stops the run instead of being ignored).
                    others are listed. detection delay = surge_time - occurrence; Korean delay =
                    paired event's first covered Korean article time - occurrence (None if none).
 
-Articles are tuples (ts, url, themes, places); places are slim places
+Articles are tuples (ts, url, themes, places[, domain, title]); places are slim places
 ([name, type, country, lat, lon]; old files without coordinates count as "no nearby place").
 All times are UTC epoch seconds.
 """
@@ -230,7 +230,7 @@ def match_ground_truth(truth: list[dict], events: list[dict], event_arts: dict, 
 
 # --------------------------------------------------------------------------- reading slim files
 def index_slim_articles(root: str, start: str, end: str, keys) -> dict:
-    """{key: [(ts, url, themes, places), ...]} for the given keys, read from slim files
+    """{key: [(ts, url, themes, places, domain, title), ...]} for the given keys, read from slim files
     (themes and places are not carried by GkgArticle). Same key rules as iter_articles
     (gkg.make_keys, default GkgConfig); URLs are not de-duplicated here (event_articles does)."""
     import gzip
@@ -250,7 +250,7 @@ def index_slim_articles(root: str, start: str, end: str, keys) -> dict:
                     ks = [k for k in make_keys(rec, cfg)[0] if k in want]
                     if ks:
                         a = (ts_to_epoch(rec["ts"]), (rec.get("url") or "").strip(), rec.get("themes") or [],
-                             rec.get("places") or [])
+                             rec.get("places") or [], rec.get("domain") or "", rec.get("title") or "")
                         for k in ks:
                             out[k].append(a)
     return out
