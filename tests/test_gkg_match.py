@@ -10,7 +10,9 @@ from trendpulse import gkg_match as M  # noqa: E402
 class RulesTest(unittest.TestCase):
     def test_values_from_rules_file(self):
         r = M.load_rules()
-        self.assertEqual((r["shingle_chars"], r["minhash_permutations"], r["similarity_min"]), (3, 128, 0.8))
+        self.assertEqual((r["place_rule"], r["person_org_rule"], r["word_min_chars"], r["stopwords"]),
+                         ("exact", "word_set_equal", 2, "the,of,on,and,for"))
+        self.assertNotIn("strip_s_min_chars", r)
 
     def test_reader_takes_only_the_named_block(self):
         with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8") as f:
@@ -47,20 +49,18 @@ class MatchTest(unittest.TestCase):
         ko = {"P:lee jae myung": 5, "P:Lee Jae-Myung": 1, "O:samsung-electronics": 3,
               "L:seoul, soul-t'ukpyolsi, south korea": 2}
         res = M.match_keys(ko, en)
-        self.assertEqual(res["P:lee jae myung"], {"en": "P:lee jae-myung", "method": "exact", "similarity": 1.0})
+        self.assertEqual(res["P:lee jae myung"], {"en": "P:lee jae-myung", "method": "exact"})
         self.assertEqual(res["P:Lee Jae-Myung"]["en"], "P:lee jae-myung")
         self.assertEqual(res["O:samsung-electronics"]["en"], "O:samsung electronics")
         self.assertEqual(res["L:seoul, soul-t'ukpyolsi, south korea"]["method"], "exact")
 
-    def test_near_variant_by_minhash(self):
-        en = {"O:ministry of foreign affairs": 10, "O:ministry of foreign trade": 10}
-        ko = {"O:ministry of foreign affair": 2}           # true Jaccard 0.955
-        r = M.match_keys(ko, en)["O:ministry of foreign affair"]
-        self.assertEqual((r["en"], r["method"]), ("O:ministry of foreign affairs", "minhash"))
-        self.assertGreaterEqual(r["similarity"], 0.8)
+    def test_plural_not_stripped_v12(self):
+        en = {"O:ministry of foreign affairs": 10}
+        self.assertEqual(M.match_keys({"O:ministry of foreign affair": 2}, en)["O:ministry of foreign affair"]["method"],
+                         "none")
 
-    def test_romanization_variants_below_threshold_stay_unmatched(self):
-        # documented limit of the registered rule: short romanized names differ by > 20% of shingles
+    def test_romanization_variants_stay_unmatched(self):
+        # documented limit of the registered rule: different romanized words are different words
         en = {"P:lee jae-myung": 9, "P:yoon suk-yeol": 9}
         res = M.match_keys({"P:lee jae-myoung": 1, "P:yoon seok-yeol": 1}, en)
         self.assertEqual({r["method"] for r in res.values()}, {"none"})
@@ -70,12 +70,9 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(res["P:samsung"]["method"], "none")
         self.assertEqual(res["L:jeju"]["method"], "none")
 
-    def test_below_threshold_not_matched(self):
-        # true Jaccard of the shingle sets is well under 0.8
+    def test_different_words_not_matched(self):
         res = M.match_keys({"P:lee jae myeong": 1}, {"P:lee jae-myung": 9, "P:lee jae-yong": 9})
         self.assertEqual(res["P:lee jae myeong"]["method"], "none")
-        j = M.jaccard(M.shingles("leejaemyeong", 3), M.shingles("leejaemyung", 3))
-        self.assertLess(j, 0.8)
 
     def test_exact_tie_prefers_more_articles(self):
         res = M.match_keys({"P:kim jong un": 1}, {"P:kim jong-un": 3, "P:kim jong un": 7})
@@ -96,9 +93,21 @@ class MatchTest(unittest.TestCase):
         ko = {"O:committee on budget": 1, "O:i ministry of justice": 1}
         res = M.match_keys(ko, en)
         self.assertEqual(res["O:i ministry of justice"]["en"], "O:ministry of justice")
-        # true trigram Jaccard 0.765; passes the MinHash candidate gate (estimate 0.805, seed 20261130)
-        self.assertEqual(res["O:committee on budget"]["en"], "O:budget committee on")
-        self.assertEqual(res["O:committee on budget"]["method"], "minhash")
+        self.assertEqual(res["O:committee on budget"], {"en": "O:budget committee on", "method": "word_set"})
+        self.assertEqual(res["O:i ministry of justice"]["method"], "word_set")
+
+    def test_word_set_regardless_of_minhash_v12(self):
+        # trigram Jaccard 0.33: MinHash would never propose it; equal word sets are enough in v1.2
+        en = {"O:committee for budget and finance": 3}
+        ko = {"O:finance budget committee": 1}
+        j = M.jaccard(M.shingles("financebudgetcommittee", 3), M.shingles("committeeforbudgetandfinance", 3))
+        self.assertLess(j, 0.8)
+        self.assertEqual(M.match_keys(ko, en)["O:finance budget committee"]["en"], "O:committee for budget and finance")
+
+    def test_word_set_tie_prefers_more_articles(self):
+        en = {"O:budget committee": 3, "O:committee budget": 8, "O:the budget committee": 8}
+        r = M.match_keys({"O:committee on budget": 1}, en)["O:committee on budget"]
+        self.assertEqual(r["en"], "O:committee budget")                  # 8 articles, then alphabetical
 
     def test_places_exact_only(self):
         res = M.match_keys({"L:seoul south korea": 1}, {"L:seoul, south korea": 9, "L:seoul, south koreas": 9})
@@ -107,10 +116,10 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(res["L:seoul south koreas"]["method"], "none")
 
     def test_word_set(self):
-        self.assertEqual(M.word_set("The Committee on Budgets and Finance"), {"committee", "budget", "finance"})
+        self.assertEqual(M.word_set("The Committee on Budgets and Finance"), {"committee", "budgets", "finance"})
         self.assertEqual(M.word_set("i ministry of justice"), {"ministry", "justice"})
-        self.assertEqual(M.word_set("kb bus"), {"kb", "bus"})            # 3-letter word keeps its s
-        self.assertEqual(M.word_set("news"), {"new"})                    # rule applies to any word >= 4
+        self.assertEqual(M.word_set("kb bus"), {"kb", "bus"})
+        self.assertEqual(M.word_set("news"), {"news"})                   # v1.2: no final-s rule
 
     def test_empty_names(self):
         res = M.match_keys({"P:": 1, "P:-": 1}, {"P:": 1})

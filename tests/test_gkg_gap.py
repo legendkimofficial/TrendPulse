@@ -48,6 +48,23 @@ class RulesTest(unittest.TestCase):
             shutil.rmtree(d)
 
 
+class EventV12Test(unittest.TestCase):
+    def test_event_articles_each_key_window_one_per_url(self):
+        surge = {"P:a": T0, "O:b": T0 + 5 * H}
+        arts = {"P:a": [(T0 - 60, "u0", "x"), (T0 + H, "u1", "x"), (T0 + 24 * H, "u2", "x"), (T0 + 25 * H, "u3", "x")],
+                "O:b": [(T0 + H, "u4", "y"), (T0 + 6 * H, "u1", "y"), (T0 + 29 * H, "u5", "y")]}
+        got = G.event_articles(["O:b", "P:a"], surge, arts, 24)
+        # a: u1, u2 (u0 before S_a, u3 after +24h); b: u1 dup dropped, u5 at +24h of S_b kept, u4 before S_b
+        self.assertEqual([a[1] for a in got], ["u1", "u2", "u5"])
+        self.assertEqual(got[0][2], "x")                                    # extra fields kept
+
+    def test_summarize_counts_name_unmatched(self):
+        rows = [{"class": "0-6h", "ko_keys": ["P:k"]}, {"class": "none_within_7d", "ko_keys": []},
+                {"class": "none_within_7d", "ko_keys": ["P:z"]}]
+        s = G.summarize(rows)
+        self.assertEqual((s["events"], s["0-6h"], s["none_within_7d"], s["name_unmatched"]), (3, 1, 2, 1))
+
+
 class ClassifyTest(unittest.TestCase):
     def test_boundaries(self):
         self.assertEqual(G.classify(-1), "korea_first")

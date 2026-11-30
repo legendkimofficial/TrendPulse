@@ -3,7 +3,7 @@
 # "code value" = read from the code at commit 7bda860 (trendpulse/gkg_engine.py GkgEngineConfig,
 # scripts/gkg_streams.py), not chosen for this file.
 
-version: 1.1                         # 1.1: name_matching word-set rule (before any gap results)
+version: 1.2                         # 1.1: name_matching word-set rule; 1.2: event, word sets only, location share (all before any gap results)
 created_utc: "2026-11-30"
 code_commit: "7bda860"
 
@@ -73,37 +73,60 @@ event_grouping:
   jaccard_min: 0.3
   url_window_hours: 24
 
+event:
+  # v1.2 (2026-11-30, before any gap results): step-7 choices that were not in v1.1, fixed by the user.
+  surge_time: "earliest surge_time of the event's keys"
+  korean_articles: "union of the articles of every ko key matched to any of the event's en keys, one per URL"
+  no_matched_ko_key: "class none_within_7d; counted separately as name_unmatched in the L2 report"
+  articles: "union over the event's en keys of each key's articles in [surge_time(key), surge_time(key) + url_window_hours], one per URL"
+
 name_matching:                       # ko engine key -> en engine key, same kind (P/O/L) only
   normalize: "NFKD, accents dropped, lower-case, keep only letters and digits (spaces, hyphens, punctuation removed)"
-  order: "exact match of normalized names first; otherwise MinHash + LSH candidates, best similarity >= similarity_min"
-  shingle_chars: 3
-  minhash_permutations: 128
-  similarity_min: 0.8
+  order: "exact match of normalized names first; otherwise (P, O only) equal word sets"
+  shingle_chars: 3                   # v1.2: no longer used for acceptance (see below); kept for the record
+  minhash_permutations: 128          # v1.2: no longer used for acceptance
+  similarity_min: 0.8                # v1.2: no longer used for acceptance
   # v1.1 (2026-11-30, before any gap results):
   # 개발 데이터 3일에서 MinHash 단독 오탐 확인: gangdong/xiangdong, kb national bank/national bank 등
   # (also geumosan/hyosan, development studio/study, venue/revenue, i church/di church).
   # The request said "drop words of 2 letters or fewer"; that would make kb national bank = national bank
   # and i church = di church, so only 1-letter words are dropped (decided by the user before any results).
-  place_rule: "exact"                # L: exact match of normalized names only (no MinHash)
-  person_org_rule: "minhash_candidates_word_set_equal"   # P, O: MinHash + LSH (similarity_min) only proposes candidates; accepted only if word sets are equal
-  word_set: "NFKD, accents dropped, lower-case, split on non-letters/digits; drop short words and stopwords; strip final s; order ignored"
+  # v1.2 (2026-11-30, before any gap results):
+  # P·O keys with equal word sets are accepted whether or not MinHash proposes them: word order changes
+  # ("committee on budget" / "budget committee on", trigram Jaccard 0.765) passed the 0.8 MinHash gate only
+  # by estimate noise. Since v1.1 already required equal word sets, MinHash no longer changes any match and
+  # is dropped from acceptance. The final-s rule is removed ("news" became "new").
+  place_rule: "exact"                # L: exact match of normalized names only
+  person_org_rule: "word_set_equal"  # P, O: exact normalized match, else an en key with an equal word set
+  word_set: "NFKD, accents dropped, lower-case, split on non-letters/digits; drop short words and stopwords; order ignored"
   word_min_chars: 2                  # words shorter than this (1 letter) are dropped
   stopwords: "the,of,on,and,for"
-  strip_s_min_chars: 4               # a word of >= 4 letters ending in "s" loses the final "s"
+  ties: "most en articles, then alphabetical"
 
 disaster_themes:
   prefixes: [NATURAL_DISASTER, MANMADE_DISASTER]
   event_is_disaster_if: "share of the event's articles with at least one such theme >= 0.30"
+  share_min: 0.30
 
 ground_truth:
-  usgs: {magnitude_min: 6.0}
-  gdacs: {alert_levels: [orange, red]}
+  usgs_magnitude_min: 6.0            # USGS FDSN event query, eventtype earthquake
+  gdacs_alert_levels: "orange,red"   # GDACS event list, all event types
   dedup: "a GDACS earthquake within 1h and 100 km of a USGS event counts as one"
+  dedup_hours: 1
+  dedup_km: 100
 
 matching:                            # event <-> ground truth, all three required
-  location: "median (lat, lon) of the key's articles within 300 km (earthquake) or 500 km (typhoon, flood, other)"
+  # v1.2 (2026-11-30, before any gap results): location rule replaced. A median of article places mixes
+  # unrelated places; the share rule asks whether enough of the event's articles mention a nearby place.
+  location: "share of the event's articles that mention at least one place within R km of the epicenter (or GDACS coordinates) >= 0.30; R = 300 km (earthquake), 500 km (other)"
+  location_share_min: 0.30
+  radius_km_earthquake: 300
+  radius_km_other: 500
   disaster_theme_share_min: 0.30
   surge_after_occurrence_max_hours: 48     # 0 <= surge_time - occurrence <= 48h
+  several_events: "the event with the earliest surge_time is paired (ties: lower event id); the others are listed"
+  detection_delay: "paired event surge_time - occurrence"
+  korean_delay: "paired event first covered Korean article time (korean_coverage) - occurrence; null and none_within_7d if none"
 
 seeds:
   L1_sampling: 20261130

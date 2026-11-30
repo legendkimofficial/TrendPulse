@@ -20,12 +20,11 @@ changed rule stops the run instead of being silently ignored):
   classes          korea_first (gap < 0), 0-6h (0 <= gap <= 6h), 6h-7d (6h < gap <= 7d),
                    none_within_7d (no covered bin).
 
-Not fixed by the rules file v1.1 (choices made here, reported with the code):
-  * event surge_time = earliest surge_time of its keys;
-  * an event's Korean articles = every article of every ko key matched to any of its en keys,
-    counted once per URL (an article without URL counts once per (ts, ko key));
-  * an event with no matched ko key gets class none_within_7d and ko_keys = [] (so it can be
-    told apart from "matched but not covered").
+  event (v1.2)     surge_time = earliest surge_time of its keys; Korean articles = union of the
+                   articles of every ko key matched to any of its en keys, one per URL (an article
+                   without URL counts once per (ts, ko key)); no matched ko key -> none_within_7d,
+                   ko_keys = [], counted as name_unmatched by summarize(); event articles (for the
+                   disaster and location rules) = event_articles().
 """
 from __future__ import annotations
 
@@ -51,6 +50,13 @@ _EXPECTED_TEXT = {
     },
     "gap_classes": {"gap": "time of the first Korean article in the first covered day bin - surge_time"},
     "event_grouping": {"merge": "union-find"},
+    "event": {
+        "surge_time": "earliest surge_time of the event's keys",
+        "korean_articles": "union of the articles of every ko key matched to any of the event's en keys, one per URL",
+        "no_matched_ko_key": "class none_within_7d; counted separately as name_unmatched in the L2 report",
+        "articles": "union over the event's en keys of each key's articles in "
+                    "[surge_time(key), surge_time(key) + url_window_hours], one per URL",
+    },
 }
 _EXPECTED_LINES = [
     '    - {name: korea_first, rule: "gap < 0"}',
@@ -64,7 +70,8 @@ def load_rules(path: str = RULES_PATH) -> dict:
     cov = read_rule_block(path, "korean_coverage")
     grp = read_rule_block(path, "event_grouping")
     gap = read_rule_block(path, "gap_classes")
-    got = {"korean_coverage": cov, "gap_classes": gap, "event_grouping": grp}
+    got = {"korean_coverage": cov, "gap_classes": gap, "event_grouping": grp,
+           "event": read_rule_block(path, "event")}
     for block, exp in _EXPECTED_TEXT.items():
         for k, v in exp.items():
             if got[block].get(k) != v:
@@ -201,6 +208,33 @@ def compute_gaps(new_events, en_articles: dict, ko_articles: dict, matches: dict
                      "baseline_b": cov["baseline_b"], "baseline_data_days": cov["baseline_data_days"],
                      "threshold": cov["threshold"], "bin_counts": cov["bin_counts"]})
     return rows
+
+
+def event_articles(keys, surge: dict[str, float], articles: dict, hours: float) -> list:
+    """Rules v1.2 event.articles: union over the keys of each key's articles in
+    [surge(key), surge(key) + hours], one per URL. ``articles``: {key: [(ts, url, ...), ...]};
+    the tuples are returned as given (extra fields such as themes and places are kept)."""
+    seen, out = set(), []
+    for k in sorted(keys, key=lambda k: (surge[k], k)):
+        s = surge[k]
+        for a in sorted(articles.get(k, ()), key=lambda a: (a[0], a[1])):
+            if not (s <= a[0] <= s + hours * H):
+                continue
+            ident = a[1] or (a[0], k)
+            if ident not in seen:
+                seen.add(ident)
+                out.append(a)
+    return out
+
+
+def summarize(rows: list[dict]) -> dict:
+    """Counts per class, plus name_unmatched (events without any matched ko key, rules v1.2)."""
+    out = {c: 0 for c in CLASSES}
+    for r in rows:
+        out[r["class"]] += 1
+    out["events"] = len(rows)
+    out["name_unmatched"] = sum(1 for r in rows if not r["ko_keys"])
+    return out
 
 
 def index_articles(articles, keys) -> dict[str, list[tuple[int, str]]]:
