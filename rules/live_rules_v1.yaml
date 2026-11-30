@@ -3,7 +3,7 @@
 # "code value" = read from the code at commit 7bda860 (trendpulse/gkg_engine.py GkgEngineConfig,
 # scripts/gkg_streams.py), not chosen for this file.
 
-version: 1.2                         # 1.1: name_matching word-set rule; 1.2: event, word sets only, location share (all before any gap results)
+version: 1.3                         # 1.1: name_matching word-set rule; 1.2: event, word sets only, location share; 1.3: ground-truth exclusions (all before any gap results)
 created_utc: "2026-11-30"
 code_commit: "7bda860"
 
@@ -114,6 +114,12 @@ ground_truth:
   dedup: "a GDACS earthquake within 1h and 100 km of a USGS event counts as one"
   dedup_hours: 1
   dedup_km: 100
+  # v1.3 (2026-11-30, before any gap or matching results): GDACS returns every event active in the range,
+  # including droughts that began months or years earlier. A drought is a long event with no occurrence time,
+  # so detection delay cannot be measured: DR is excluded. Events that occurred before the evaluation range
+  # start (eval_range.start_utc) are excluded as well. Excluded events are listed with a reason, not deleted.
+  exclude_gdacs_types: "DR"
+  exclude_before_eval_start: "events whose occurrence time is before eval_range.start_utc are excluded"
 
 matching:                            # event <-> ground truth, all three required
   # v1.2 (2026-11-30, before any gap results): location rule replaced. A median of article places mixes

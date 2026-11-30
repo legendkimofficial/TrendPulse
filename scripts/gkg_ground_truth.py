@@ -11,9 +11,12 @@ and their sha256 recorded. Events are normalized (trendpulse/gkg_truth.py) and d
 (a GDACS earthquake within 1 h and 100 km of a USGS event counts once).
 
 GDACS returns every event active in the range, so long events (droughts) can start before it;
-occurrence = GDACS fromdate (taken as UTC). They are kept; occurred_in_range counts the others.
+occurrence = GDACS fromdate (taken as UTC). Rules v1.3: GDACS droughts (DR) and events that
+occurred before the evaluation range start (--eval-start, default --start; the real value is
+eval_range.start_utc = backfill start + 7 days) are excluded and listed under "excluded".
 
   python scripts/gkg_ground_truth.py --start 2026-11-01 --end 2026-11-29
+  python scripts/gkg_ground_truth.py --start 2026-11-01 --end 2026-11-29 --eval-start 2026-11-08
 Writes experiments/results/gkg/live/ground_truth_<start>_<end>.json.
 """
 from __future__ import annotations
@@ -56,6 +59,7 @@ def main() -> int:
     ap.add_argument("--raw", default=os.path.join("data", "gdelt_live", "ground_truth_raw"))
     ap.add_argument("--results", default=os.path.join("experiments", "results", "gkg", "live"))
     ap.add_argument("--max-pages", type=int, default=50)
+    ap.add_argument("--eval-start", help="YYYY-MM-DD (UTC) evaluation range start; default --start")
     args = ap.parse_args()
 
     rules = T.load_rules()
@@ -96,6 +100,9 @@ def main() -> int:
         print(f"WARNING: stopped after {args.max_pages} GDACS pages")
     gdacs = T.normalize_gdacs(features, rules["gdacs_alert_levels"])
     events, merged = T.dedup(usgs, gdacs, rules["dedup_hours"], rules["dedup_km"])
+    ev_start = date.fromisoformat(args.eval_start or args.start)
+    ev_t = datetime(ev_start.year, ev_start.month, ev_start.day, tzinfo=timezone.utc).timestamp()
+    events, excluded = T.apply_exclusions(events, ev_t, rules)
 
     t0 = datetime(start.year, start.month, start.day, tzinfo=timezone.utc).timestamp()
     t1 = (datetime(end.year, end.month, end.day, tzinfo=timezone.utc) + timedelta(days=1)).timestamp()
@@ -108,7 +115,8 @@ def main() -> int:
         "usgs": len(usgs), "gdacs": len(gdacs),
         "gdacs_by_type_alert": dict(Counter(f"{g['gdacs_type']}/{g['alert_level']}" for g in gdacs)),
         "gdacs_earthquakes_merged_into_usgs": len(merged),
-        "total_after_dedup": len(events),
+        "excluded": len(excluded),
+        "total_after_dedup_and_exclusions": len(events),
         "occurred_in_range": sum(e["occurred_in_range"] for e in events),
         "by_type": dict(Counter(e["type"] for e in events)),
     }
@@ -118,11 +126,13 @@ def main() -> int:
         "range": [args.start, args.end],
         "rules": {"path": "rules/live_rules_v1.yaml", "sha256": rules_sha,
                   "usgs_magnitude_min": rules["usgs_magnitude_min"], "gdacs_alert_levels": rules["gdacs_alert_levels"],
-                  "dedup_hours": rules["dedup_hours"], "dedup_km": rules["dedup_km"]},
+                  "dedup_hours": rules["dedup_hours"], "dedup_km": rules["dedup_km"],
+                  "exclude_gdacs_types": rules["exclude_gdacs_types"]},
+        "eval_start_utc": str(ev_start),
         "sources": {"usgs": usgs_src, "gdacs_pages": pages},
         "notes": ["GDACS returns events active in the range; occurrence = fromdate, taken as UTC",
                   "GDACS event types requested: " + GDACS_EVENT_TYPES],
-        "counts": counts, "merged": merged, "events": events,
+        "counts": counts, "merged": merged, "excluded": excluded, "events": events,
     }
     os.makedirs(args.results, exist_ok=True)
     out = os.path.join(args.results, f"ground_truth_{args.start}_{args.end}.json")
@@ -131,7 +141,8 @@ def main() -> int:
 
     print(f"USGS M>={rules['usgs_magnitude_min']:g}: {len(usgs)}   GDACS {levels}: {len(gdacs)} "
           f"{counts['gdacs_by_type_alert']}   merged GDACS EQ: {len(merged)}")
-    print(f"total after dedup {len(events)} (occurred in range {counts['occurred_in_range']}), by type {counts['by_type']}")
+    print(f"excluded {len(excluded)}: " + "; ".join(f"{x['id']} ({x['reason']})" for x in excluded))
+    print(f"total after dedup and exclusions {len(events)} (eval start {ev_start}), by type {counts['by_type']}")
     for e in events:
         print(f"  {e['occurred_utc']}  {e['type']:<17} {e['lat']:8.3f} {e['lon']:9.3f}  "
               f"{'' if e['occurred_in_range'] else '(before range) '}{e['title']}"[:150])

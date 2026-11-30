@@ -9,6 +9,8 @@ stops the run instead of being ignored).
   ground_truth     USGS earthquakes M >= usgs_magnitude_min; GDACS events with alert level in
                    gdacs_alert_levels; a GDACS earthquake within dedup_hours and dedup_km of a USGS
                    event is the same event (the USGS record is kept, the GDACS id is listed in it).
+                   v1.3: GDACS types in exclude_gdacs_types (DR) and events that occurred before
+                   the evaluation range start are excluded (apply_exclusions, listed with a reason).
   matching         event <-> ground truth when all three hold:
                    location  share of the event's articles mentioning >= 1 place within R km
                              (R = radius_km_earthquake for earthquakes, radius_km_other otherwise)
@@ -37,7 +39,8 @@ GDACS_TYPES = {"EQ": "earthquake", "TC": "tropical_cyclone", "FL": "flood", "VO"
 
 _TEXT = {
     "disaster_themes": {"event_is_disaster_if": "share of the event's articles with at least one such theme >= 0.30"},
-    "ground_truth": {"dedup": "a GDACS earthquake within 1h and 100 km of a USGS event counts as one"},
+    "ground_truth": {"dedup": "a GDACS earthquake within 1h and 100 km of a USGS event counts as one",
+                     "exclude_before_eval_start": "events whose occurrence time is before eval_range.start_utc are excluded"},
     "matching": {
         "location": "share of the event's articles that mention at least one place within R km of the epicenter "
                     "(or GDACS coordinates) >= 0.30; R = 300 km (earthquake), 500 km (other)",
@@ -62,6 +65,7 @@ def load_rules(path: str = RULES_PATH) -> dict:
         "usgs_magnitude_min": float(g["usgs_magnitude_min"]),
         "gdacs_alert_levels": tuple(x.strip().lower() for x in g["gdacs_alert_levels"].split(",")),
         "dedup_hours": float(g["dedup_hours"]), "dedup_km": float(g["dedup_km"]),
+        "exclude_gdacs_types": tuple(x.strip().upper() for x in str(g["exclude_gdacs_types"]).split(",") if x.strip()),
         "location_share_min": float(m["location_share_min"]),
         "radius_km_earthquake": float(m["radius_km_earthquake"]), "radius_km_other": float(m["radius_km_other"]),
         "disaster_theme_share_min": float(m["disaster_theme_share_min"]),
@@ -166,6 +170,19 @@ def dedup(usgs: list[dict], gdacs: list[dict], hours: float, km: float) -> tuple
             merged.append({"gdacs": g["id"], "usgs": twin["id"]})
     events = sorted(usgs + kept, key=lambda e: (e["time"], e["id"]))
     return events, merged
+
+
+def apply_exclusions(events: list[dict], eval_start: float, rules: dict) -> tuple[list[dict], list[dict]]:
+    """(kept, excluded) by rules v1.3. ``eval_start``: epoch seconds of eval_range.start_utc."""
+    kept, excluded = [], []
+    for e in events:
+        if e.get("source") == "gdacs" and e.get("gdacs_type") in rules["exclude_gdacs_types"]:
+            excluded.append({"id": e["id"], "reason": f"gdacs type {e['gdacs_type']} excluded"})
+        elif e["time"] < eval_start:
+            excluded.append({"id": e["id"], "reason": "occurred before the evaluation range start"})
+        else:
+            kept.append(e)
+    return kept, excluded
 
 
 # --------------------------------------------------------------------------- pairing

@@ -1,27 +1,31 @@
 {
   "command": "python.exe scripts/gkg_ground_truth.py --start 2026-11-01 --end 2026-11-29",
-  "run_at_utc": "2026-11-30T11:47:51Z",
+  "run_at_utc": "2026-11-30T11:52:43Z",
   "range": [
     "2026-11-01",
     "2026-11-29"
   ],
   "rules": {
     "path": "rules/live_rules_v1.yaml",
-    "sha256": "34941cb354ec14f18c647d542efd8f0a8039201b479e6f7c3fe15c1a12ae27c7",
+    "sha256": "8d732523fb2fd68da0a377450cc5c767c4a10989d652c55a7f5d9522f1d7e0dd",
     "usgs_magnitude_min": 6.0,
     "gdacs_alert_levels": [
       "orange",
       "red"
     ],
     "dedup_hours": 1.0,
-    "dedup_km": 100.0
+    "dedup_km": 100.0,
+    "exclude_gdacs_types": [
+      "DR"
+    ]
   },
+  "eval_start_utc": "2026-11-01",
   "sources": {
     "usgs": {
       "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventtype=earthquake&orderby=time-asc&starttime=2026-11-01T00%3A00%3A00&endtime=2026-11-29T23%3A59%3A59.999&minmagnitude=6.0",
       "file": "data/gdelt_live/ground_truth_raw/2026-11-01_2026-11-29/usgs.geojson",
       "bytes": 9246,
-      "sha256": "e254ce6f50adad36b7c2b3890d199acf558b781cb44bb61f8472ec30673874d2",
+      "sha256": "a7ef2b1aec098d84a529fb08780a74a01c09827e5eadd62a7a20576d7ccc6cfe",
       "count": 11
     },
     "gdacs_pages": [
@@ -46,80 +50,34 @@
       "TC/Red": 1
     },
     "gdacs_earthquakes_merged_into_usgs": 0,
-    "total_after_dedup": 16,
+    "excluded": 4,
+    "total_after_dedup_and_exclusions": 12,
     "occurred_in_range": 12,
     "by_type": {
-      "drought": 4,
       "tropical_cyclone": 1,
       "earthquake": 11
     }
   },
   "merged": [],
-  "events": [
+  "excluded": [
     {
       "id": "gdacs:DR:1023877",
-      "source": "gdacs",
-      "type": "drought",
-      "gdacs_type": "DR",
-      "time": 1663718400.0,
-      "to_time": 1795824000.0,
-      "lat": 7.036,
-      "lon": -66.243,
-      "alert_level": "Orange",
-      "episode_id": 15,
-      "title": "Drought in Aruba, , Brazil, Colombia, Costa Rica, , French Guiana, Guyana, Panama, Suriname, Venezuela",
-      "url": "https://www.gdacs.org/report.aspx?eventid=1023877&episodeid=15&eventtype=DR",
-      "occurred_utc": "2022-09-21T00:00:00Z",
-      "occurred_in_range": false
+      "reason": "gdacs type DR excluded"
     },
     {
       "id": "gdacs:DR:1018332",
-      "source": "gdacs",
-      "type": "drought",
-      "gdacs_type": "DR",
-      "time": 1766275200.0,
-      "to_time": 1795564800.0,
-      "lat": 47.431,
-      "lon": 14.216,
-      "alert_level": "Orange",
-      "episode_id": 28,
-      "title": "Drought in Albania, Austria, Bosnia  and  Herzegovina, Belgium, Bulgaria, Belarus, Switzerland, Czech Republic, Germany, Denmark, Spain, France, Croatia, Hungary, Ireland, Italy, Liechtenstein, Luxembourg, Montenegro, Poland, Romania, Serbia, Sweden, Slovenia, Slovakia, Ukraine, ",
-      "url": "https://www.gdacs.org/report.aspx?eventid=1018332&episodeid=28&eventtype=DR",
-      "occurred_utc": "2025-12-21T00:00:00Z",
-      "occurred_in_range": false
+      "reason": "gdacs type DR excluded"
     },
     {
       "id": "gdacs:DR:1027449",
-      "source": "gdacs",
-      "type": "drought",
-      "gdacs_type": "DR",
-      "time": 1776729600.0,
-      "to_time": 1795564800.0,
-      "lat": 18.296,
-      "lon": -95.161,
-      "alert_level": "Orange",
-      "episode_id": 15,
-      "title": "Drought in Belize, Costa Rica, Cuba, Dominican Republic, Guatemala, Honduras, Mexico, Nicaragua, El Salvador, United States",
-      "url": "https://www.gdacs.org/report.aspx?eventid=1027449&episodeid=15&eventtype=DR",
-      "occurred_utc": "2026-04-21T00:00:00Z",
-      "occurred_in_range": false
+      "reason": "gdacs type DR excluded"
     },
     {
       "id": "gdacs:DR:1027450",
-      "source": "gdacs",
-      "type": "drought",
-      "gdacs_type": "DR",
-      "time": 1779321600.0,
-      "to_time": 1795564800.0,
-      "lat": 6.5,
-      "lon": 39.5,
-      "alert_level": "Orange",
-      "episode_id": 14,
-      "title": "Drought in Burundi, Democratic Republic of Congo, Central African Republic, Cameroon, Eritrea, Ethiopia, Kenya, Rwanda, Sudan, South Sudan, Chad, Tanzania, Uganda",
-      "url": "https://www.gdacs.org/report.aspx?eventid=1027450&episodeid=14&eventtype=DR",
-      "occurred_utc": "2026-05-21T00:00:00Z",
-      "occurred_in_range": false
-    },
+      "reason": "gdacs type DR excluded"
+    }
+  ],
+  "events": [
     {
       "id": "gdacs:TC:1001346",
       "source": "gdacs",

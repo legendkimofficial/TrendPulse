@@ -49,6 +49,23 @@ class RulesTest(unittest.TestCase):
         self.assertEqual((r["location_share_min"], r["disaster_theme_share_min"], r["max_hours"]), (0.3, 0.3, 48.0))
 
 
+class ExclusionV13Test(unittest.TestCase):
+    def test_drought_and_before_eval_start_excluded(self):
+        r = T.load_rules()
+        self.assertEqual(r["exclude_gdacs_types"], ("DR",))
+        ev = [dict(quake(), id="usgs:a", source="usgs", time=T0),
+              dict(quake(), id="usgs:b", source="usgs", time=T0 - 1),                       # before eval start
+              {"id": "gdacs:DR:1", "source": "gdacs", "gdacs_type": "DR", "type": "drought", "time": T0 + H},
+              {"id": "gdacs:TC:2", "source": "gdacs", "gdacs_type": "TC", "type": "tropical_cyclone", "time": T0},
+              {"id": "gdacs:DR:3", "source": "gdacs", "gdacs_type": "DR", "type": "drought", "time": T0 - 99 * H}]
+        kept, excluded = T.apply_exclusions(ev, T0, r)
+        self.assertEqual([e["id"] for e in kept], ["usgs:a", "gdacs:TC:2"])              # start is inclusive
+        self.assertEqual(excluded, [
+            {"id": "usgs:b", "reason": "occurred before the evaluation range start"},
+            {"id": "gdacs:DR:1", "reason": "gdacs type DR excluded"},
+            {"id": "gdacs:DR:3", "reason": "gdacs type DR excluded"}])
+
+
 class HaversineTest(unittest.TestCase):
     def test_known_distances(self):
         self.assertAlmostEqual(T.haversine_km(0, 0, 0, 1), 111.195, delta=0.01)       # 1 degree on the equator
