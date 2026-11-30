@@ -1,4 +1,6 @@
-// Trend Pulse live screen: reads /api/live/status and /api/live/cards every 60 s.
+// Trend Pulse live screen: reads /api/live/status and /api/live/cards (or /api/live/tab for the
+// 신규 이슈 / 반짝·꾸준 tabs) every 60 s; a row opens /api/live/key (hourly counts, rate history,
+// evidence); the question box posts to /api/live/ask. All tab data comes from snapshot.json.
 // Card text comes from news sites (GKG titles, names, URLs): it is inserted as text only, and
 // only http(s) links are made clickable.
 (function () {
@@ -8,6 +10,13 @@
     timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false,
   });
   let filter = "uncovered";
+  let tab = null;          // null = card tabs; "new" | "trend" = table tabs
+  let kind = "all";
+  let selected = null;
+  const KIND_KO = { P: "인물", O: "기관", L: "장소" };
+  const GROUP_KO = { rising: "최근 급증 · ratio 큰 순", cooling: "식는 중 · ratio 작은 순", steady: "꾸준 · 168h 점수순" };
+  const fx = (x, d) => (x === null || x === undefined ? "—" : Number(x).toFixed(d));
+  const kstT = (t) => (t === null || t === undefined ? "—" : KST.format(new Date(t * 1000)) + " KST");
 
   function el(tag, attrs, ...kids) {
     const e = document.createElement(tag);
@@ -98,12 +107,202 @@
     d.cards.forEach((c) => box.append(renderCard(c)));
   }
 
+  // ------------------------------------------------------------ 신규 이슈 / 반짝·꾸준 tabs
+  function readyBox(d) {
+    const sub = d.status === "warming_up"
+      ? "스트림 시작 후 " + fx(d.elapsed_days, 1) + "일 경과 · 판정에 " + d.warmup_days + "일 필요"
+      : d.status === "insufficient" ? "이 판정에 쓰는 창에서 빠진 15분 슬롯이 5%를 넘었습니다" : (d.message || "");
+    return el("div", { class: "ready" }, el("div", { class: "big", text: d.label_ko || "준비 중" }), el("div", { class: "sub", text: sub }));
+  }
+
+  function nameCell(r) {
+    return el("td", { class: "l" }, el("span", { text: r.name }), " ", el("span", { class: "kind", text: KIND_KO[r.kind] || r.kind }),
+      r.in_top_k ? el("span", { class: "topk", title: "엔진의 신규 이슈 Top K (진입 사건 기록 대상)", text: "Top K" }) : null);
+  }
+
+  function rowEl(r, cells) {
+    const tr = el("tr", { "data-key": r.key, tabindex: "0", class: r.key === selected ? "sel" : null }, ...cells);
+    tr.addEventListener("click", () => selectKey(r.key));
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter") selectKey(r.key); });
+    return tr;
+  }
+
+  function header(cols) {
+    return el("thead", {}, el("tr", {}, ...cols.map((h, i) => el("th", { class: i === 1 ? "l" : null, text: h }))));
+  }
+
+  function renderTab(d) {
+    const body = document.getElementById("tabBody");
+    const hint = document.getElementById("tabHint");
+    body.replaceChildren();
+    if (d.llm) document.getElementById("askMode").textContent = d.llm.enabled ? "· " + d.llm.label + " " + (d.llm.model || "") : "· 오프라인 응답 (LLM 키 없음)";
+    if (d.status !== "ok") { hint.textContent = ""; body.append(readyBox(d)); return; }
+    hint.textContent = "판정 시점 " + kstT(d.t) + " · 스냅샷 " + kst(d.built_utc);
+    if (!d.rows.length) { body.append(el("div", { class: "empty", text: "표시할 행이 없습니다." })); return; }
+    const table = el("table", { class: "rows" });
+    const tb = el("tbody");
+    if (d.tab === "new") {
+      hint.textContent += " · 72시간 기사 " + d.min_articles + "건·매체 " + d.min_outlets + "곳 이상, lift = (72h+1)/(168h+1) 큰 순 · 자격 " + num(d.qualified) + "개";
+      table.append(header(["#", "이름", "lift", "72h 기사", "매체", "보도율 72h/168h"]));
+      d.rows.forEach((r, i) => tb.append(rowEl(r, [el("td", { text: i + 1 }), nameCell(r), el("td", { text: "×" + fx(r.lift, 2) }),
+        el("td", { text: num(r.articles_72h) }), el("td", { text: r.outlets >= 8 ? "8+" : num(r.outlets) }),
+        el("td", { text: fx(r.rate, 1) + " / " + fx(r.rate_168h, 1) })])));
+    } else {
+      hint.textContent += " · ratio = (168h+1)/(720h+1), " + d.factor + "배 이상 최근 급증 · 1/" + d.factor + " 이하 식는 중";
+      table.append(header(["#", "이름", "분류", "ratio", "보도율 168h/720h", "근거"]));
+      let last = null, gi = 0;
+      for (const r of d.rows) {
+        if (r.group !== last) { tb.append(el("tr", { class: "grp" }, el("td", { colspan: "6", text: GROUP_KO[r.group] || r.group }))); last = r.group; gi = 0; }
+        gi += 1;
+        tb.append(rowEl(r, [el("td", { text: gi }), nameCell(r), el("td", {}, el("span", { class: "lab " + r.label, text: r.label_ko })),
+          el("td", { text: fx(r.ratio, 2) }), el("td", { text: fx(r.rate, 1) + " / " + fx(r.rate_720h, 1) }), el("td", { text: num(r.evidence) })]));
+      }
+    }
+    table.append(tb);
+    body.append(table);
+  }
+
+  const NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function hourlyChart(h) {
+    const counts = h.counts || [];
+    if (!counts.length) return el("p", { class: "hint", text: "시간별 기사 수 없음" });
+    const W = 400, H = 120, L = 30, B = 18, T = 8, R = 6, n = counts.length;
+    const max = Math.max(1, ...counts);
+    const svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "시간별 기사 수 (최근 168시간)" });
+    for (const q of [0, 0.5, 1]) {
+      const y = T + (1 - q) * (H - T - B);
+      svg.append(svgEl("line", { class: "grid", x1: L, x2: W - R, y1: y, y2: y }), svgEl("text", { x: L - 4, y: y + 3, "text-anchor": "end" }, String(Math.round(max * q))));
+    }
+    const bw = (W - L - R) / n;
+    counts.forEach((c, i) => {
+      if (!c) return;
+      const bh = (c / max) * (H - T - B);
+      const r = svgEl("rect", { class: "bar", x: L + i * bw, y: H - B - bh, width: Math.max(1, bw - 0.4), height: bh });
+      r.append(svgEl("title", {}, kstT(h.start + i * h.step) + " · " + c + "건"));
+      svg.append(r);
+    });
+    svg.append(svgEl("text", { x: L, y: H - 4 }, kstT(h.start)), svgEl("text", { x: W - R, y: H - 4, "text-anchor": "end" }, "지금"));
+    return svg;
+  }
+
+  function rateChart(ser) {
+    const n = ser.t.length;
+    if (n < 2 || !ser.r168.some((v) => v !== null)) {
+      return el("p", { class: "hint", text: "보도율 기록이 아직 " + n + "개 시점뿐입니다. 이 키가 목록에 든 뒤 엔진 스냅샷(1시간)마다 쌓입니다." });
+    }
+    const W = 400, H = 130, L = 30, B = 18, T = 8, R = 6;
+    const vals = ["r72", "r168", "r720"].flatMap((f) => ser[f].filter((v) => v !== null));
+    const max = Math.max(...vals, 0) * 1.1 || 1;
+    const x = (i) => L + (i / (n - 1)) * (W - L - R);
+    const y = (v) => T + (1 - v / max) * (H - T - B);
+    const svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "보정 보도율 추이" });
+    for (const q of [0, 0.5, 1]) svg.append(svgEl("line", { class: "grid", x1: L, x2: W - R, y1: y(max * q), y2: y(max * q) }),
+      svgEl("text", { x: L - 4, y: y(max * q) + 3, "text-anchor": "end" }, fx(max * q, max < 10 ? 1 : 0)));
+    for (const f of ["r720", "r72", "r168"]) {
+      let d = "", pen = false;
+      ser[f].forEach((v, i) => { if (v === null) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); pen = true; });
+      if (d) svg.append(svgEl("path", { class: f, d: d }));
+    }
+    svg.append(svgEl("text", { x: L, y: H - 4 }, kstT(ser.t[0])), svgEl("text", { x: W - R, y: H - 4, "text-anchor": "end" }, kstT(ser.t[n - 1])));
+    return svg;
+  }
+
+  function renderDetail(d) {
+    const box = document.getElementById("detail");
+    box.replaceChildren();
+    if (d.status !== "ok") { box.append(el("p", { class: "hint", text: d.message || d.error || "불러오지 못했습니다." })); return; }
+    const r = d.row, rates = d.rates || {};
+    const where = r ? (r.tab === "new" ? "신규 이슈" : r.tab === "trend" ? "반짝·꾸준" : "7일 주요") + " 목록" : "현재 목록 밖";
+    box.append(el("h2", { text: d.key.slice(2) }),
+      el("div", { class: "hint" }, el("span", { class: "kind", text: KIND_KO[d.key[0]] }), " " + where + " · 판정 시점 " + kstT(d.t)));
+    const meta = el("dl", { class: "meta" },
+      el("dt", { text: "보정 보도율" }), el("dd", { text: "72h " + fx(rates.r72, 1) + " · 168h " + fx(rates.r168, 1) + " · 720h " + fx(rates.r720, 1) + " 건/시간" }));
+    if (r && r.lift !== undefined) meta.append(el("dt", { text: "lift" }), el("dd", { text: "×" + fx(r.lift, 2) + " · 72시간 기사 " + num(r.articles_72h) + "건 · 매체 " + (r.outlets >= 8 ? "8+" : num(r.outlets)) + "곳" }));
+    if (r && r.ratio !== undefined && r.ratio !== null) meta.append(el("dt", { text: "ratio" }), el("dd", { text: fx(r.ratio, 2) + " · " + r.label_ko }));
+    const ents = d.entries || [];
+    meta.append(el("dt", { text: "신규 진입" }), el("dd", { text: ents.length ? ents.map((e) => (e.kind === "first" ? "첫 진입 " : "재진입 ") + kstT(e.t) + " (" + e.rank + "위)").join(", ") : "최근 30일 신규 Top K 진입 없음" }));
+    box.append(meta);
+    const hr = d.hourly || {};
+    box.append(el("h3", { text: "시간별 기사 수 (최근 168시간, 1시간 단위)" }),
+      hourlyChart({ start: hr.start, step: hr.step, counts: (hr.counts || {})[d.key] || [] }));
+    box.append(el("h3", { text: "보정 보도율 추이 (엔진 스냅샷마다, 최근 168시간)" }), rateChart(d.series),
+      el("div", { class: "legend" }, ...[["var(--none)", "72h"], ["var(--accent)", "168h"], ["var(--muted)", "720h"]]
+        .map(([c, t]) => el("span", {}, el("i", { style: "background:" + c }), t))));
+    const ev = d.evidence || { articles: [] };
+    box.append(el("h3", { text: "근거 기사 (최근 168시간 " + num(ev.total) + "건 중 최신 " + ev.articles.length + "건)" }));
+    const ol = el("ol", { class: "evidence" });
+    for (const a of ev.articles) {
+      const u = safeUrl(a.url);
+      ol.append(el("li", {}, el("span", { class: "dom", text: "#" + a.idx + " " }), u ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: a.title || u }) : el("span", { text: a.title }),
+        el("span", { class: "dom", text: " · " + a.domain + " · " + kstT(a.ts) })));
+    }
+    if (!ev.articles.length) ol.append(el("li", { class: "hint", text: "근거 기사 없음 (목록에 표시된 키만 모읍니다)" }));
+    box.append(ol);
+    const co = d.cooccurring || { keys: [] };
+    if (co.keys.length) {
+      box.append(el("h3", { text: "함께 나온 키 (근거 기사 " + co.articles + "건 기준)" }),
+        el("div", { class: "chips" }, ...co.keys.map(([k, c]) => { const b = el("button", { class: "chip", type: "button", text: k.slice(2) + " " + c }); b.addEventListener("click", () => selectKey(k)); return b; })));
+    }
+  }
+
+  async function selectKey(key) {
+    selected = key;
+    document.querySelectorAll("#tabBody tr[data-key]").forEach((tr) => tr.classList.toggle("sel", tr.dataset.key === key));
+    try {
+      renderDetail(await fetch("/api/live/key?full=1&limit=20&key=" + encodeURIComponent(key)).then((r) => r.json()));
+    } catch (e) {
+      document.getElementById("detail").replaceChildren(el("p", { class: "err", text: "불러오기 실패: " + e }));
+    }
+  }
+
+  async function ask(ev) {
+    ev.preventDefault();
+    const q = document.getElementById("askInput").value.trim();
+    if (!q) return;
+    const box = document.getElementById("answer");
+    box.replaceChildren(el("span", { class: "hint", text: "확인하는 중…" }));
+    try {
+      const res = await fetch("/api/live/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q, key: selected }) });
+      const r = await res.json();
+      if (!res.ok || r.status === "waiting") { box.replaceChildren(el("span", { class: "err", text: r.error || r.message })); return; }
+      const mode = r.mode === "offline" ? "오프라인 응답 (모델 미사용)" : /fallback/.test(r.mode) ? "오프라인 응답 (모델 대체)" : r.mode;
+      box.replaceChildren(el("div", { class: "mode", text: (r.demo ? "DEMO · " : "") + "기준 " + r.as_of + " · " + mode }),
+        r.warning ? el("div", { class: "err", text: r.warning }) : null, el("div", { text: r.answer }));
+      const cites = (r.citations || []).filter((c) => c.valid);
+      if (cites.length) {
+        const ol = el("ol", { class: "cites" });
+        for (const c of cites) {
+          const u = safeUrl(c.url);
+          ol.append(el("li", {}, "#" + c.idx + " ", u ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: c.title || u }) : c.title, " · " + c.domain));
+        }
+        box.append(ol);
+      }
+      if (r.key && r.key !== selected && tab) selectKey(r.key);
+    } catch (e) {
+      box.replaceChildren(el("span", { class: "err", text: "질문 실패: " + e }));
+    }
+  }
+
+  function setMode() {
+    document.getElementById("cards").hidden = !!tab;
+    document.getElementById("tabPanel").hidden = !tab;
+  }
+
   async function load() {
     try {
-      const [s, c] = await Promise.all([fetch("/api/live/status").then((r) => r.json()),
-        fetch("/api/live/cards?filter=" + filter).then((r) => r.json())]);
+      const second = tab ? fetch("/api/live/tab?tab=" + tab + "&kind=" + kind).then((r) => r.json())
+        : fetch("/api/live/cards?filter=" + filter).then((r) => r.json());
+      const [s, c] = await Promise.all([fetch("/api/live/status").then((r) => r.json()), second]);
       renderStatus(s);
-      renderCards(c);
+      if (tab) renderTab(c); else renderCards(c);
       document.getElementById("clock").textContent = "화면 갱신 " + KST.format(new Date());
     } catch (e) {
       document.getElementById("statusErr").textContent = "불러오기 실패: " + e;
@@ -111,10 +310,17 @@
   }
 
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
-    filter = b.dataset.filter;
+    if (b.dataset.tab) tab = b.dataset.tab; else { tab = null; filter = b.dataset.filter; }
     document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    setMode();
     load();
   }));
+  document.querySelectorAll("#kindSeg button").forEach((b) => b.addEventListener("click", () => {
+    kind = b.dataset.kind;
+    document.querySelectorAll("#kindSeg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    load();
+  }));
+  document.getElementById("askForm").addEventListener("submit", ask);
   document.getElementById("btnReload").addEventListener("click", load);
   document.getElementById("btnTheme").addEventListener("click", () => {
     const order = ["system", "light", "dark"];

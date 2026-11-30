@@ -144,7 +144,10 @@ def check_citations(answer: str, tools: GkgTools, need_cite: bool) -> list[str]:
 def citations(reader: CacheReader, answer: str) -> list[dict]:
     """Stored article info for each [#idx] in the answer (valid = found in the evidence file)."""
     ids = sorted({int(x) for x in CITE_RE.findall(answer or "")})
-    if not ids or not os.path.exists(reader.evidence_path):
+    if ids and hasattr(reader, "lookup_articles"):      # live mode: articles kept in snapshot.json
+        found = reader.lookup_articles(ids)
+        return [{**found[i], "valid": True} if i in found else {"idx": i, "valid": False} for i in ids]
+    if not ids or not reader.evidence_path or not os.path.exists(reader.evidence_path):
         return [{"idx": i, "valid": False} for i in ids]
     db = sqlite3.connect(reader.evidence_path)
     try:

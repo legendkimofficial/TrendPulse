@@ -79,6 +79,50 @@
     .empty { color: var(--muted); padding: 40px 0; text-align: center; }
     .err { color: var(--danger); font-size: 13px; }
     footer { color: var(--muted); font-size: 12px; padding: 0 0 24px; }
+    .panel { padding: 16px 0 24px; }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .seg button { border: 0; background: var(--surface); color: var(--muted); font: inherit; font-size: 13px; padding: 5px 12px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+    .hint { color: var(--muted); font-size: 12px; }
+    .ready { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 36px 16px; text-align: center; }
+    .ready .big { font-size: 22px; font-weight: 800; }
+    .ready .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    table.rows { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13px; }
+    table.rows th, table.rows td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+    table.rows th { color: var(--muted); font-weight: 600; background: var(--bg); }
+    table.rows td.l, table.rows th.l { text-align: left; }
+    table.rows tbody tr { cursor: pointer; }
+    table.rows tbody tr:hover, table.rows tbody tr.sel { background: var(--chip); }
+    table.rows tr.grp td { background: var(--bg); color: var(--muted); font-weight: 700; text-align: left; cursor: default; }
+    .lab { border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 700; }
+    .lab.rising { background: var(--none-bg); color: var(--none); }
+    .lab.steady { background: var(--ok-bg); color: var(--ok); }
+    .lab.cooling { background: var(--first-bg); color: var(--first); }
+    .topk { background: var(--accent); color: #fff; border-radius: 6px; padding: 0 6px; font-size: 11px; font-weight: 700; margin-left: 4px; }
+    .detail, .ask { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    .detail h2 { margin: 0 0 4px; font-size: 18px; overflow-wrap: anywhere; }
+    .detail h3, .ask h3 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+    .detail svg { width: 100%; height: auto; display: block; }
+    .detail svg text { fill: var(--muted); font-size: 10px; }
+    .detail svg .grid { stroke: var(--line); }
+    .detail svg .bar { fill: var(--accent); }
+    .detail svg .r72 { stroke: var(--none); fill: none; stroke-width: 1.6; }
+    .detail svg .r168 { stroke: var(--accent); fill: none; stroke-width: 2; }
+    .detail svg .r720 { stroke: var(--muted); fill: none; stroke-width: 1.4; stroke-dasharray: 4 3; }
+    .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); }
+    .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: var(--chip); border-radius: 999px; padding: 2px 9px; font-size: 12px; border: 0; color: var(--ink); font: inherit; font-size: 12px; }
+    button.chip { cursor: pointer; }
+    .ask { margin-top: 16px; }
+    .ask form { display: flex; gap: 8px; }
+    .ask input { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; background: var(--bg); color: var(--ink); }
+    .answer { font-size: 14px; margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .answer .mode { color: var(--muted); font-size: 12px; white-space: normal; }
+    .cites { margin: 6px 0 0; padding-left: 18px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -100,11 +144,34 @@
   <nav class="tabs" role="tablist" aria-label="카드 목록">
     <button class="tab" role="tab" id="tabUncovered" data-filter="uncovered" aria-selected="true">한국 미보도<span class="n" id="nUncovered"></span></button>
     <button class="tab" role="tab" id="tabAll" data-filter="all" aria-selected="false">전체 사건<span class="n" id="nAll"></span></button>
+    <button class="tab" role="tab" id="tabNew" data-tab="new" aria-selected="false">신규 이슈<span class="n" id="nNew"></span></button>
+    <button class="tab" role="tab" id="tabTrend" data-tab="trend" aria-selected="false">반짝·꾸준<span class="n" id="nTrend"></span></button>
   </nav>
   <section class="cards" id="cards" aria-live="polite"></section>
+  <section class="panel" id="tabPanel" hidden>
+    <div class="toolbar">
+      <div class="seg" id="kindSeg" role="group" aria-label="키 종류">
+        <button data-kind="all" aria-pressed="true">전체</button><button data-kind="P" aria-pressed="false">인물</button>
+        <button data-kind="O" aria-pressed="false">기관</button><button data-kind="L" aria-pressed="false">장소</button>
+      </div>
+      <span class="hint" id="tabHint"></span>
+    </div>
+    <div class="layout">
+      <div id="tabBody" aria-live="polite"></div>
+      <aside>
+        <div class="detail" id="detail"><p class="hint">행을 누르면 시간별 추이와 근거 기사를 보여 줍니다.</p></div>
+        <div class="ask">
+          <h3 style="margin-top:0">질문 <span class="hint" id="askMode"></span></h3>
+          <form id="askForm"><input id="askInput" maxlength="300" placeholder="예: 지금 신규 이슈는 뭐야? / 선택한 키 왜 늘었어?" aria-label="질문"><button class="btn" type="submit">묻기</button></form>
+          <div class="answer" id="answer"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
 </main>
 <footer class="wrap">
-  화면은 60초마다 status.json·cards.json 을 다시 읽습니다. 시각은 한국 시간(KST). 한국 보도 분류는 사전 등록 규칙(rules/live_rules_v1.yaml)으로
+  화면은 60초마다 status.json·cards.json·snapshot.json 을 다시 읽습니다. 신규 이슈·반짝·꾸준은 해외(en) 엔진의 마지막 판정 시점(1시간 간격) 기준이며,
+  신규 이슈는 스트림 시작 7일, 반짝·꾸준은 21일이 지나야 판정합니다. 시각은 한국 시간(KST). 한국 보도 분류는 사전 등록 규칙(rules/live_rules_v1.yaml)으로
   계산하며, Google 뉴스 재확인 결과는 참고용으로만 표시하고 분류를 바꾸지 않습니다.
 </footer>
 <script src="{{ url_for('static', filename='gkg_live.js') }}?v={{ version }}"></script>

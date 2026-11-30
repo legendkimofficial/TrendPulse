@@ -20,8 +20,10 @@ lock older than --stale-hours (default 6) is treated as left over from a crash a
 
 Writes experiments/results/gkg/live/live_update_<UTC time>.json. At the end (unless --no-cards)
 the en / ko states are turned into dashboard cards (trendpulse/gkg_cards.py: event grouping,
-gap classes, disaster judgment, Google News recheck of at most --recheck-max events) and
-data/gdelt_live/cards.json and status.json are written atomically (python app_gkg.py --live).
+gap classes, disaster judgment, Google News recheck of at most --recheck-max events), the en state
+into the 신규 이슈 / 반짝·꾸준 tab snapshot with evidence, hourly counts and rate history
+(trendpulse/gkg_live_snapshot.py), and data/gdelt_live/cards.json, snapshot.json and status.json
+are written atomically (python app_gkg.py --live reads only these files).
 """
 from __future__ import annotations
 
@@ -169,9 +171,10 @@ def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime
 
 
 def write_cards(out: str, reports: dict, recheck_max: int = 50, now: float | None = None) -> dict:
-    """Build cards from the saved en / ko states and write cards.json and status.json atomically.
-    A failure here is recorded in status.json; the engine states are already saved."""
-    from trendpulse import gkg_cards
+    """Build cards from the saved en / ko states and the tab snapshot from the en state
+    (trendpulse/gkg_live_snapshot.py), and write cards.json, snapshot.json and status.json
+    atomically. A failure here is recorded in status.json; the engine states are already saved."""
+    from trendpulse import gkg_cards, gkg_live_snapshot
     from trendpulse.gkg_recheck import Rechecker
     t0 = time.time()
     engines, metas = {}, {}
@@ -189,10 +192,34 @@ def write_cards(out: str, reports: dict, recheck_max: int = 50, now: float | Non
         error = None
     except Exception as e:  # noqa: BLE001 - keep the update; show the error on the status bar
         error = f"{type(e).__name__}: {e}"[:300]
+    snap, snap_error = None, None
+    try:
+        if "en" not in engines:
+            raise RuntimeError("the en state is needed for snapshot.json")
+        snap_path = os.path.join(out, "snapshot.json")
+        prev = None
+        if os.path.exists(snap_path):
+            try:
+                with open(snap_path, encoding="utf-8") as f:
+                    prev = json.load(f)
+            except (OSError, ValueError):
+                prev = None          # unreadable previous file: rate history starts again
+        snap = gkg_live_snapshot.build_snapshot(engines["en"], os.path.join(out, "en"), now, prev)
+        gkg_cards.write_json_atomic(snap_path, snap)
+    except Exception as e:  # noqa: BLE001 - keep the update; show the error on the status bar
+        snap_error = f"{type(e).__name__}: {e}"[:300]
     status = gkg_cards.build_status(engines, metas, reports, now, cards=cards)
     status["cards_error"] = error
+    status["snapshot_error"] = snap_error
+    if snap is not None:
+        status["snapshot"] = {"t_utc": snap.get("t_utc"), "built_utc": snap["built_utc"], "seconds": snap["seconds"],
+                              "new_status": snap["tabs"]["new"]["status"],
+                              "trend_status": snap["tabs"]["trend"]["status"]}
     gkg_cards.write_json_atomic(os.path.join(out, "status.json"), status)
-    res = {"events": cards["events"] if cards else None, "error": error, "seconds": round(time.time() - t0, 1)}
+    res = {"events": cards["events"] if cards else None, "error": error,
+           "snapshot": None if snap is None else {"t_utc": snap.get("t_utc"), "keys": len(snap["evidence"]),
+                                                  "seconds": snap["seconds"]},
+           "snapshot_error": snap_error, "seconds": round(time.time() - t0, 1)}
     print(f"[cards] {res}")
     return res
 
@@ -210,7 +237,7 @@ def main() -> int:
     ap.add_argument("--stale-hours", type=float, default=6.0)
     ap.add_argument("--streams", default="en,ko")
     ap.add_argument("--results", default=os.path.join("experiments", "results", "gkg", "live"))
-    ap.add_argument("--no-cards", action="store_true", help="skip cards.json / status.json")
+    ap.add_argument("--no-cards", action="store_true", help="skip cards.json / snapshot.json / status.json")
     ap.add_argument("--recheck-max", type=int, default=50, help="Google News rechecks per run (0 = none)")
     args = ap.parse_args()
 

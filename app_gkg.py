@@ -3,8 +3,10 @@
     python app_gkg.py                         -> http://127.0.0.1:5002
     python app_gkg.py --start 2024-09-15 --end 2024-11-14
     python app_gkg.py --rebuild               (force a new full replay)
-    python app_gkg.py --live                  live mode, 한국 미보도 tab (data/gdelt_live/cards.json, status.json)
-    python app_gkg.py --live --demo           live screen with made-up DEMO cards
+    python app_gkg.py --live                  live mode: 한국 미보도 (cards.json, status.json), 신규 이슈 and
+                                              반짝·꾸준 tabs, key detail and questions (snapshot.json),
+                                              all in data/gdelt_live
+    python app_gkg.py --live --demo           live screen with made-up DEMO cards and tabs
     python scripts/gkg_app_cache.py --start 2024-09-15 --end 2024-10-14 --theta 0.5
                                               (adds a θ variant the settings dialog can switch to)
     set LLM_API_KEY=... LLM_BASE_URL=... LLM_MODEL=...   -> any OpenAI-compatible API
@@ -72,6 +74,25 @@ def load_e1(path: str = RESULTS_JSON) -> dict:
             "command": meta.get("command"), "range": meta.get("range"), "eval_from": meta.get("eval_from"),
             "created_utc": meta.get("created_utc"),
             "stream_sha256": (meta.get("input") or {}).get("stream_sha256")}
+
+
+def series_payload(reader, keys: list[str], t: int | None) -> dict:
+    """/series body: rates per hour of the keys at every stored snapshot up to t (2024 and live)."""
+    return reader.series(keys, t)
+
+
+def key_payload(reader, key: str, t: int | None, limit: int, full: bool) -> dict:
+    """/key body: the key's row and evidence at t; ``full`` adds rates, series, entries and
+    co-occurring keys. ``reader`` is a CacheReader (2024) or a gkg_live_snapshot.LiveReader (live)."""
+    s = reader.snapshot(t)
+    out = {"t": s["t"], "key": key, "row": reader.find_row(s, key),
+           "evidence": reader.evidence(key, s["articles"], limit=limit)}
+    if full:
+        ser = reader.series([key], s["t"])
+        out.update(rates=reader.rates_at(key, s["t"]), series={"t": ser["t"], **ser["series"][key]},
+                   entries=reader.key_events(key, s["t"]),
+                   cooccurring=reader.cooccurring(key, s["articles"]))
+    return out
 
 
 def create_app(cache_path: str | None = None, evidence_path: str | None = None, *,
@@ -242,7 +263,7 @@ def create_app(cache_path: str | None = None, evidence_path: str | None = None, 
         keys = [key_arg(k) for k in request.args.getlist("key")][:5]
         if not keys:
             raise BadRequest("key required (repeat key=... up to 5)")
-        return jsonify(reader.series(keys, t))
+        return jsonify(series_payload(reader, keys, t))
 
     @app.get("/api/gkg/search")
     def search():
@@ -254,19 +275,11 @@ def create_app(cache_path: str | None = None, evidence_path: str | None = None, 
         v, reader = reader_arg()
         t = t_arg()
         key = key_arg(request.args.get("key", ""))
-        s = reader.snapshot(t)
         try:
             limit = max(1, min(int(request.args.get("limit", 20)), 50))
         except ValueError:
             raise BadRequest("limit must be an integer")
-        out = {"t": s["t"], "key": key, "row": reader.find_row(s, key),
-               "evidence": reader.evidence(key, s["articles"], limit=limit)}
-        if request.args.get("full") == "1":
-            ser = reader.series([key], s["t"])
-            out.update(rates=reader.rates_at(key, s["t"]), series={"t": ser["t"], **ser["series"][key]},
-                       entries=reader.key_events(key, s["t"]),
-                       cooccurring=reader.cooccurring(key, s["articles"]))
-        return jsonify(out)
+        return jsonify(key_payload(reader, key, t, limit, request.args.get("full") == "1"))
 
     @app.get("/api/gkg/e1")
     def e1():
@@ -305,12 +318,39 @@ def _read_json(path: str):
         return json.load(f)
 
 
-def create_live_app(cards_path: str | None = None, status_path: str | None = None, *, demo: bool = False) -> Flask:
-    """Live mode: the "한국 미보도" tab reads data/gdelt_live/cards.json and status.json (written by
-    scripts/gkg_live_update.py). ``demo``: made-up cards (trendpulse.gkg_cards.demo_payload), marked DEMO."""
+LIVE_TABS = ("new", "trend")
+
+
+class _SnapshotFile:
+    """snapshot.json parsed once per version (mtime, size); the file is replaced atomically."""
+
+    def __init__(self, path: str) -> None:
+        self.path, self.sig, self.reader = path, None, None
+
+    def get(self):
+        from trendpulse.gkg_live_snapshot import LiveReader
+        try:
+            st = os.stat(self.path)
+        except FileNotFoundError:
+            return None
+        sig = (st.st_mtime_ns, st.st_size)
+        if sig != self.sig:
+            self.reader, self.sig = LiveReader(_read_json(self.path)), sig
+        return self.reader
+
+
+def create_live_app(cards_path: str | None = None, status_path: str | None = None, *, demo: bool = False,
+                    snapshot_path: str | None = None) -> Flask:
+    """Live mode: the "한국 미보도" tab reads data/gdelt_live/cards.json and status.json; the "신규 이슈" and
+    "반짝·꾸준" tabs, key detail (/api/live/key, /api/live/series) and the question box (/api/live/ask)
+    read only data/gdelt_live/snapshot.json (all written by scripts/gkg_live_update.py).
+    ``demo``: made-up cards and snapshot (gkg_cards.demo_payload, gkg_live_snapshot.demo_snapshot), marked DEMO."""
     from trendpulse.gkg_cards import demo_payload
+    from trendpulse.gkg_live_snapshot import LiveReader, demo_snapshot
     cards_path = cards_path or os.path.join(LIVE_ROOT, "cards.json")
     status_path = status_path or os.path.join(LIVE_ROOT, "status.json")
+    snap_file = _SnapshotFile(snapshot_path or os.path.join(LIVE_ROOT, "snapshot.json"))
+    demo_reader = LiveReader(demo_snapshot()) if demo else None
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static")
     app.json.ensure_ascii = False
     app.config["LIVE_DEMO"] = demo
@@ -319,6 +359,16 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
         if demo:
             return demo_payload()
         return _read_json(cards_path), _read_json(status_path)
+
+    def live_reader():
+        return demo_reader if demo else snap_file.get()
+
+    def waiting(**extra):
+        return jsonify({"status": "waiting", "demo": demo, **extra,
+                        "message": "snapshot.json 없음: python scripts/gkg_live_update.py 를 먼저 실행"})
+
+    def key_ok(raw: str) -> bool:
+        return len(raw) >= 3 and raw[1] == ":" and raw[0] in "POL"
 
     @app.get("/")
     def live_index():
@@ -345,6 +395,62 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
         return jsonify({"status": "ok", "demo": demo, "filter": flt, "built_utc": cards.get("built_utc"),
                         "total": len(allc), "uncovered": sum(c["korean"]["class"] == "none_within_7d" for c in allc),
                         "cards": shown, "note": cards.get("note")})
+
+    @app.get("/api/live/tab")
+    def live_tab():
+        tab = request.args.get("tab", "new")
+        kind = request.args.get("kind", "all")
+        if tab not in LIVE_TABS:
+            return jsonify({"error": f"tab must be one of {LIVE_TABS}"}), 400
+        if kind not in KINDS:
+            return jsonify({"error": f"kind must be one of {KINDS}"}), 400
+        reader = live_reader()
+        if reader is None:
+            return waiting(tab=tab, kind=kind, rows=[])
+        snap = reader.snap
+        tb = snap["tabs"][tab]
+        return jsonify({"status": "ok", "demo": demo, "tab": tab, "kind": kind, "t": snap.get("t"),
+                        "t_utc": snap.get("t_utc"), "built_utc": snap.get("built_utc"), "articles": snap.get("articles"),
+                        **{k: v for k, v in tb.items() if k != "rows"}, "rows": tb["rows"][kind],
+                        "llm": public_provider()})
+
+    @app.get("/api/live/key")
+    def live_key():
+        key = request.args.get("key", "")
+        if not key_ok(key):
+            return jsonify({"error": "key must look like P:name, O:name or L:name"}), 400
+        try:
+            limit = max(1, min(int(request.args.get("limit", 20)), 50))
+        except ValueError:
+            return jsonify({"error": "limit must be an integer"}), 400
+        reader = live_reader()
+        if reader is None:
+            return waiting(key=key)
+        out = key_payload(reader, key, None, limit, request.args.get("full") == "1")
+        out["hourly"] = reader.hourly([key])
+        return jsonify({**out, "status": "ok", "demo": demo})
+
+    @app.get("/api/live/series")
+    def live_series():
+        keys = [k for k in request.args.getlist("key")][:5]
+        if not keys or not all(key_ok(k) for k in keys):
+            return jsonify({"error": "key required (repeat key=... up to 5), like P:name"}), 400
+        reader = live_reader()
+        if reader is None:
+            return waiting(keys=keys)
+        return jsonify({**series_payload(reader, keys, None), "hourly": reader.hourly(keys),
+                        "status": "ok", "demo": demo})
+
+    @app.post("/api/live/ask")
+    def live_ask():
+        body = request.get_json(silent=True) or {}
+        q = str(body.get("question", "")).strip()
+        if not q:
+            return jsonify({"error": "question required"}), 400
+        reader = live_reader()
+        if reader is None or reader.t is None:
+            return waiting()
+        return jsonify({**gkg_ask(reader, q, None, body.get("key")), "demo": demo})
 
     return app
 
