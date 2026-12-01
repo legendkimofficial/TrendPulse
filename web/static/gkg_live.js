@@ -74,14 +74,38 @@
     return rc.status;
   }
 
+  // 판정 근거: the Google News recheck count and the search terms come first (the strongest evidence),
+  // then the v1 name match and the v2 place + theme count.
+  function recheckLead(c) {
+    const rc = c.recheck, b = c.basis || {};
+    let lead;
+    if (rc && rc.status === "ok") lead = "Google 뉴스 재확인 " + (rc.count_label || num(rc.count)) + "건";
+    else if (b.recheck_count !== null && b.recheck_count !== undefined) lead = "Google 뉴스 재확인 " + num(b.recheck_count) + "건";
+    else if (rc && rc.status === "check_failed") lead = "Google 뉴스 재확인 실패";
+    else lead = "Google 뉴스 재확인 없음";
+    let terms = "";
+    if (rc && rc.term_source === "llm" && (rc.terms || rc.term)) {
+      terms = "LLM 검색어 " + (rc.terms || [rc.term]).map((t) => "“" + t + "”").join(", ");
+    } else if (rc && rc.term) {
+      terms = "검색어 “" + rc.term + "” (Wikidata)";
+    }
+    return { lead: lead, terms: terms };
+  }
+
   function basisText(b) {
     if (!b) return "—";
     const parts = ["이름 일치(v1) " + (b.v1_name_match ? "예" : "아니오")];
     if (b.v2_place_theme_articles !== null && b.v2_place_theme_articles !== undefined) {
       parts.push("장소·테마 일치 한국 기사 " + num(b.v2_place_theme_articles) + "건");
     }
-    parts.push(b.recheck_count !== null && b.recheck_count !== undefined ? "Google 뉴스 " + num(b.recheck_count) + "건" : "Google 뉴스 재확인 없음");
     return parts.join(" · ");
+  }
+
+  function basisEl(c) {
+    const k = c.korean, top = recheckLead(c);
+    return el("dd", { class: "basis" },
+      el("div", { class: "basis-top" }, el("strong", { text: top.lead }), top.terms ? " · " + top.terms : null),
+      el("div", { text: basisText(c.basis) + (k.threshold ? " · 보도 인정 기준 하루 " + num(Math.ceil(k.threshold)) + "건 이상" : "") }));
   }
 
   function renderCard(c) {
@@ -95,7 +119,7 @@
     const meta = el("dl", { class: "meta" },
       el("dt", { text: "해외 급부상" }), el("dd", { text: kst(c.surge_utc) + " · 해외 매체 " + num(c.outlets) + "곳 · 기사 " + num(c.articles) + "건" }),
       el("dt", { text: k.estimated ? "한국 보도 (추정)" : "한국 보도" }), el("dd", {}, el("span", { class: "badge b-" + k["class"], text: k.status_ko })),
-      el("dt", { text: "판정 근거" }), el("dd", { text: basisText(c.basis) + (k.threshold ? " · 보도 인정 기준 하루 " + num(Math.ceil(k.threshold)) + "건 이상" : "") }),
+      el("dt", { text: "판정 근거" }), basisEl(c),
       el("dt", { text: "재확인" }), el("dd", { text: recheckText(c.recheck, k["class"]) }));
     const ev = el("ol", { class: "evidence" });
     const llm = c.summary_llm;
@@ -318,6 +342,7 @@
     document.getElementById("cards").hidden = !!tab;
     document.getElementById("tabPanel").hidden = !tab;
     document.getElementById("majorBar").hidden = !!tab || filter !== "uncovered";
+    document.getElementById("accuracyNote").hidden = !!tab;   // the note is about the card judgment
   }
 
   async function load() {

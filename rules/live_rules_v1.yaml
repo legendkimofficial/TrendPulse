@@ -105,6 +105,13 @@ name_matching:                       # ko engine key -> en engine key, same kind
 
 disaster_themes:
   prefixes: [NATURAL_DISASTER, MANMADE_DISASTER]
+  # POST-HOC change (2026-12-01, written AFTER live cards and v1.3 results were seen; not pre-registered):
+  # MANMADE_DISASTER_IMPLIED is GKG's catch-all for words like "disaster" / "catastrophe" used loosely
+  # (politics, sports, markets), and it marked ordinary live cards as disasters. Articles whose only
+  # disaster themes are listed in exclude_themes no longer count as disaster articles. This applies to
+  # the live screen and to any evaluation run after this date; results written before it (eval_*_2026-11-30)
+  # used v1.3 without this exclusion and are not recomputed.
+  exclude_themes: [MANMADE_DISASTER_IMPLIED]
   event_is_disaster_if: "share of the event's articles with at least one such theme >= 0.30"
   share_min: 0.30
 

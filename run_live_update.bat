@@ -1,6 +1,7 @@
 @echo off
 rem Trend Pulse live update, run every 15 minutes by the Windows Task Scheduler task "TrendPulseLive".
-rem   register: schtasks /Create /TN "TrendPulseLive" /TR "\"%~f0\"" /SC MINUTE /MO 15 /F
+rem   The task runs it hidden through run_live_update_hidden.vbs (wscript), stopped after 10 minutes.
+rem   register: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register_live_task.ps1
 rem   check:    schtasks /Query /TN "TrendPulseLive" /V /FO LIST
 rem   run now:  schtasks /Run /TN "TrendPulseLive"
 rem   stop:     schtasks /Delete /TN "TrendPulseLive" /F

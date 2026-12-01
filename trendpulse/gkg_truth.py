@@ -6,6 +6,8 @@ stops the run instead of being ignored).
   disaster_themes  an article is a disaster article if one of its themes starts with a prefix
                    (NATURAL_DISASTER, MANMADE_DISASTER); an event is a disaster if the share of
                    its articles (gkg_gap.event_articles) that are disaster articles >= share_min.
+                   Post-hoc (2026-12-01): themes in exclude_themes (MANMADE_DISASTER_IMPLIED) do not
+                   count; the rules dict carries them as "exclude_themes".
   ground_truth     USGS earthquakes M >= usgs_magnitude_min; GDACS events with alert level in
                    gdacs_alert_levels; a GDACS earthquake within dedup_hours and dedup_km of a USGS
                    event is the same event (the USGS record is kept, the GDACS id is listed in it).
@@ -60,8 +62,9 @@ def load_rules(path: str = RULES_PATH) -> dict:
                 raise ValueError(f"rules {b}.{k} = {blocks[b].get(k)!r}, code implements {v!r}")
     d, g, m = blocks["disaster_themes"], blocks["ground_truth"], blocks["matching"]
     prefixes = tuple(p.strip() for p in str(d["prefixes"]).strip("[]").split(",") if p.strip())
+    exclude = tuple(p.strip() for p in str(d.get("exclude_themes", "")).strip("[]").split(",") if p.strip())
     return {
-        "prefixes": prefixes, "share_min": float(d["share_min"]),
+        "prefixes": prefixes, "exclude_themes": exclude, "share_min": float(d["share_min"]),
         "usgs_magnitude_min": float(g["usgs_magnitude_min"]),
         "gdacs_alert_levels": tuple(x.strip().lower() for x in g["gdacs_alert_levels"].split(",")),
         "dedup_hours": float(g["dedup_hours"]), "dedup_km": float(g["dedup_km"]),
@@ -88,16 +91,17 @@ def place_coords(place) -> tuple[float, float] | None:
 
 
 # --------------------------------------------------------------------------- disaster
-def is_disaster_article(themes, prefixes) -> bool:
-    return any(t.startswith(prefixes) for t in themes or ())
+def is_disaster_article(themes, prefixes, exclude=()) -> bool:
+    return any(t.startswith(prefixes) and t not in exclude for t in themes or ())
 
 
-def disaster_share(articles, prefixes) -> float:
-    return sum(is_disaster_article(a[2], prefixes) for a in articles) / len(articles) if articles else 0.0
+def disaster_share(articles, prefixes, exclude=()) -> float:
+    return (sum(is_disaster_article(a[2], prefixes, exclude) for a in articles) / len(articles)
+            if articles else 0.0)
 
 
 def is_disaster_event(articles, rules: dict) -> bool:
-    return disaster_share(articles, rules["prefixes"]) >= rules["share_min"]
+    return disaster_share(articles, rules["prefixes"], rules.get("exclude_themes", ())) >= rules["share_min"]
 
 
 def near_share(articles, lat: float, lon: float, radius_km: float) -> float:
@@ -193,7 +197,7 @@ def radius_for(gt: dict, rules: dict) -> float:
 def check_pair(gt: dict, event: dict, articles, rules: dict) -> dict:
     lag = event["surge_time"] - gt["time"]
     loc = near_share(articles, gt["lat"], gt["lon"], radius_for(gt, rules))
-    dis = disaster_share(articles, rules["prefixes"])
+    dis = disaster_share(articles, rules["prefixes"], rules.get("exclude_themes", ()))
     return {"time_ok": 0 <= lag <= rules["max_hours"] * H, "location_share": loc,
             "location_ok": loc >= rules["location_share_min"], "disaster_share": dis,
             "disaster_ok": dis >= rules["disaster_theme_share_min"]}

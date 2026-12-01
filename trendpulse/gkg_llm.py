@@ -64,19 +64,22 @@ EVENT_PAUSE = 1.0
 TERMS_MAX_TOKENS = 800
 SUMMARY_MAX_TOKENS = 1200
 N_TITLES = 5
-TERMS_VERSION = "terms-1"
-SUMMARY_VERSION = "summary-1"
+TERMS_VERSION = "terms-2"        # 2026-12-01: event-centred Korean terms, terms with Latin letters dropped
+SUMMARY_VERSION = "summary-2"    # 2026-12-01: names passed as '관련 이름'; an answer using the word '키' is rewritten once
 PROVIDER_LABEL = "Solar"
 HANGUL = re.compile(r"[가-힣]")
+LATIN = re.compile(r"[A-Za-z]")
 CITE = re.compile(r"\[(\d+)\]")
+# the word 키 alone or with a particle (not 키이우, 터키, 키르기스스탄 ...)
+KEY_WORD = re.compile(r"(?<![가-힣])키(?:은|는|이|가|을|를|의|와|과|로|도|만|에)?(?![가-힣])")
 
 TERMS_SYSTEM = """너는 해외 사건이 한국 언론에 보도됐는지 찾기 위한 한국어 뉴스 검색어를 만든다.
-입력: 사건의 키 이름(인물 P:, 기관 O:, 장소 L:)과 그 사건의 영어 기사 제목들.
+입력: 사건과 관련된 이름(인물 P:, 기관 O:, 장소 L:)과 그 사건의 영어 기사 제목들.
 규칙:
-1. 한국 기사가 이 사건을 다뤘다면 제목·본문에 쓸 한국어 표현으로 검색어 1~3개를 만든다.
-2. 각 검색어는 2~4 단어. 장소·인물·기관은 한국 언론의 한글 표기로 쓰고, 사건 종류(예: 총기난사, 산불, 선거, 파업)를 넣는다.
-   예: "폴란드 크라쿠프 총기난사"
-3. 제목에 없는 사실은 넣지 않는다. 가장 구체적인 검색어를 먼저 쓴다.
+1. 인물 이름 중심이 아니라 사건 자체를, 한국 언론이 기사 제목에 쓸 법한 한국어로 쓴다. 검색어 1~3개.
+2. 각 검색어는 2~5 단어. 외국 인명·지명은 한국 언론의 한글 표기로 쓰고, 사건 종류(예: 총기난사, 산불, 운항 중단, 파업)를 넣는다.
+   예: "미국 전역 항공 운항 중단", "폴란드 크라쿠프 총기난사"
+3. 영어 단어와 알파벳은 쓰지 않는다. 제목에 없는 사실은 넣지 않는다. 가장 구체적인 검색어를 먼저 쓴다.
 4. 출력은 JSON 하나만: {"terms": ["검색어1", "검색어2"]}"""
 
 SUMMARY_SYSTEM = """너는 해외 뉴스 카드를 한국어로 요약한다. 근거는 번호가 붙은 영어 기사 제목뿐이다.
@@ -84,7 +87,9 @@ SUMMARY_SYSTEM = """너는 해외 뉴스 카드를 한국어로 요약한다. �
 1. 한국어 제목 1줄(40자 이내)과 요약 2줄을 쓴다.
 2. 요약 각 줄 끝에 근거로 쓴 제목 번호를 [1] 또는 [2][3]처럼 붙인다. 주어진 번호만 쓴다.
 3. 제목에 없는 사실(숫자, 원인, 결과)은 지어내지 않는다.
-4. 출력은 JSON 하나만: {"title": "한국어 제목", "summary": ["첫 줄 [1]", "둘째 줄 [2]"]}"""
+4. 입력의 '관련 이름'은 참고용이다. 그 목록이나 입력 형식을 출력에서 언급하지 않는다.
+5. 출력은 JSON 하나만: {"title": "한국어 제목", "summary": ["첫 줄 [1]", "둘째 줄 [2]"]}"""
+SUMMARY_REWRITE = ("입력 형식이나 이름 목록을 가리키는 말을 빼고, 사건 내용만 같은 JSON 형식으로 다시 써라.")
 
 
 def now_iso(t: float | None = None) -> str:
@@ -324,12 +329,12 @@ def titles_block(sources: list[dict]) -> str:
 
 
 def terms_messages(keys: list[str], sources: list[dict]) -> list[dict]:
-    user = "키: " + ", ".join(keys) + "\n영어 기사 제목:\n" + titles_block(sources)
+    user = "관련 이름: " + ", ".join(keys) + "\n영어 기사 제목:\n" + titles_block(sources)
     return [{"role": "system", "content": TERMS_SYSTEM}, {"role": "user", "content": user}]
 
 
 def summary_messages(keys: list[str], sources: list[dict]) -> list[dict]:
-    user = ("키: " + ", ".join(keys) + "\n번호가 붙은 영어 기사 제목:\n" + titles_block(sources)
+    user = ("관련 이름: " + ", ".join(keys) + "\n번호가 붙은 영어 기사 제목:\n" + titles_block(sources)
             + f"\n인용 가능한 번호: 1~{len(sources)}")
     return [{"role": "system", "content": SUMMARY_SYSTEM}, {"role": "user", "content": user}]
 
@@ -371,7 +376,7 @@ def extract_json(text: str):
 
 
 def parse_terms(text: str) -> list[str]:
-    """1-3 Korean terms; ValueError when the answer has none."""
+    """1-3 Korean terms; terms with a Latin letter are dropped. ValueError when the answer has none."""
     obj = extract_json(text)
     raw = obj.get("terms")
     if isinstance(raw, str):
@@ -383,11 +388,15 @@ def parse_terms(text: str) -> list[str]:
         if not isinstance(t, str):
             continue
         t = " ".join(t.replace('"', " ").split())
-        if t and len(t) <= 40 and HANGUL.search(t) and t not in out:
+        if t and len(t) <= 40 and HANGUL.search(t) and not LATIN.search(t) and t not in out:
             out.append(t)
     if not out:
         raise ValueError("no Korean search term in 'terms'")
     return out[:3]
+
+
+class KeyWordError(ValueError):
+    """The summary uses the word '키' (the input format leaked into the card)."""
 
 
 def parse_summary(text: str, n_sources: int) -> dict:
@@ -410,6 +419,8 @@ def parse_summary(text: str, n_sources: int) -> dict:
         raise ValueError("a summary line has no citation")
     if "\n" in title or len(title) > 80:
         raise ValueError("title is not one short line")
+    if KEY_WORD.search(title + " " + " ".join(lines)):
+        raise KeyWordError("uses the word '키'")
     return {"title": title, "lines": lines, "cited": cited}
 
 
@@ -504,6 +515,20 @@ class CardLlm:
         res = {"model": self.summary_client.model, "created_utc": now_iso()}
         try:
             res.update(status="ok", **parse_summary(r["content"], len(sources)))
+        except KeyWordError as e:       # one rewrite; still '키' (or any failure) -> rejected, offline summary
+            res.update(status="rejected", error=str(e)[:200], raw=r["content"][:500])
+            msgs = summary_messages(keys, sources) + [{"role": "assistant", "content": r["content"]},
+                                                      {"role": "user", "content": SUMMARY_REWRITE}]
+            r2 = self.summary_client.chat(event_ident(keys, surge_time), msgs, max_tokens=SUMMARY_MAX_TOKENS)
+            res["rewritten"] = True
+            if r2["status"] == "ok":
+                try:
+                    res = {"model": res["model"], "created_utc": res["created_utc"], "rewritten": True,
+                           "status": "ok", **parse_summary(r2["content"], len(sources))}
+                except ValueError as e2:
+                    res.update(error=f"after rewrite: {e2}"[:200], raw=r2["content"][:500])
+            else:
+                res.update(error=f"rewrite call {r2['status']}: {r2.get('error')}"[:200])
         except ValueError as e:
             res.update(status="rejected", error=str(e)[:200], raw=r["content"][:500])
         self.stats["summary"][res["status"]] += 1

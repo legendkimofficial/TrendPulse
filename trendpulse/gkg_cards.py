@@ -170,7 +170,7 @@ def prepare_events(en_engine, ko_engine, live_root: str, events: list[dict], now
                                 ko_articles, matched, slots, gap_rules)
     for r in rows:
         arts = gkg_gap.event_articles(r["keys"], surge, en_idx, gap_rules["url_window_hours"])
-        share = gkg_truth.disaster_share(arts, truth_rules["prefixes"])
+        share = gkg_truth.disaster_share(arts, truth_rules["prefixes"], truth_rules.get("exclude_themes", ()))
         out["event_arts"][r["event_id"]] = arts
         r.update(articles=len(arts), outlets=len({a[4] for a in arts if a[4]}), disaster_share=share,
                  disaster=share >= truth_rules["share_min"])

@@ -169,6 +169,58 @@ class LlmTest(unittest.TestCase):
         self.assertEqual((x["label"], x["provider"], x["title"]), ("LLM 요약(Solar)", "Solar", "크라쿠프 총격"))
 
 
+    # ------------------------------------------------------------------ prompt v2 (2026-12-01)
+    def test_terms_v2_event_centred_prompt_and_latin_terms_dropped(self):
+        post = FakePost('{"terms": ["Krakow 총기난사", "CNN 보도", "폴란드 크라쿠프 총기난사", "크라쿠프 쇼핑몰 총격"]}')
+        r = self.llm(post).korean_terms(["L:krakow, poland"], S, self.sources())
+        self.assertEqual(r["terms"], ["폴란드 크라쿠프 총기난사", "크라쿠프 쇼핑몰 총격"])
+        system, user = (m["content"] for m in post.calls[0]["payload"]["messages"])
+        self.assertIn("사건 자체", system)
+        self.assertIn("미국 전역 항공 운항 중단", system)
+        self.assertIn("영어 단어", system)
+        self.assertTrue(user.startswith("관련 이름: L:krakow, poland"))
+        with self.assertRaises(ValueError):
+            M.parse_terms('{"terms": ["Krakow 총격", "NATO 정상회의"]}')
+
+    def test_versions_bumped_old_cache_ignored(self):
+        self.assertEqual((M.TERMS_VERSION, M.SUMMARY_VERSION), ("terms-2", "summary-2"))
+        store = M.JsonStore(os.path.join(self.dir, "llm_terms.json"))
+        store.set(f"terms-1|{M.event_ident(['L:k'], S)}", {"status": "ok", "terms": ["옛 검색어"]})
+        self.assertIsNone(self.llm(FakePost()).cached_terms(["L:k"], S))
+        r = self.llm(FakePost('{"terms": ["새 검색어"]}')).korean_terms(["L:k"], S, self.sources())
+        self.assertEqual((r["terms"], r["cached"]), (["새 검색어"], False))
+
+    def test_summary_messages_never_say_key(self):
+        for m in M.summary_messages(["P:a", "L:b"], self.sources()) + M.terms_messages(["P:a"], self.sources()):
+            self.assertIsNone(M.KEY_WORD.search(m["content"]), m["content"][:80])
+        self.assertIn("관련 이름: P:a, L:b", M.summary_messages(["P:a", "L:b"], self.sources())[1]["content"])
+
+    def test_summary_key_word_rewritten_once(self):
+        bad = '{"title": "키 크라쿠프 총격", "summary": ["키는 장소다 [1]", "용의자 체포 [2]"]}'
+        good = '{"title": "크라쿠프 쇼핑몰 총격", "summary": ["3명 사망 [1]", "용의자 체포 [2]"]}'
+        post = FakePost(bad, good)
+        r = self.llm(post).card_summary(["L:k"], S, self.sources())
+        self.assertEqual((r["status"], r["title"], r["rewritten"]), ("ok", "크라쿠프 쇼핑몰 총격", True))
+        msgs = post.calls[1]["payload"]["messages"]
+        self.assertEqual([m["role"] for m in msgs], ["system", "user", "assistant", "user"])
+        self.assertEqual(msgs[3]["content"], M.SUMMARY_REWRITE)
+        self.assertIsNone(M.KEY_WORD.search(M.SUMMARY_REWRITE))
+
+    def test_summary_key_word_twice_is_rejected(self):
+        bad = '{"title": "크라쿠프 총격", "summary": ["관련 키: 크라쿠프 [1]", "용의자 체포 [2]"]}'
+        card = {"keys": ["L:k"], "surge_time": S, "sources": self.sources()}
+        post = FakePost(bad, bad)
+        self.assertIsNone(C.llm_summary(card, self.llm(post)))
+        self.assertEqual(len(post.calls), 2)
+        self.assertEqual(card["summary_llm_status"]["status"], "rejected")
+        self.assertIn("after rewrite", card["summary_llm_status"]["error"])
+
+    def test_key_word_rule_spares_place_names(self):
+        for ok in ("키이우 공습", "터키 지진", "키르기스스탄 선거", "스키 대회", "아이를 키우다"):
+            self.assertIsNone(M.KEY_WORD.search(ok), ok)
+        for bad in ("키: 크라쿠프", "키는 장소", "주요 키가 겹친다", "이 키"):
+            self.assertIsNotNone(M.KEY_WORD.search(bad), bad)
+
     # ------------------------------------------------------------------ z.ai / reasoning models
     def test_empty_content_with_reasoning_only(self):
         body = {"choices": [{"message": {"content": "", "reasoning_content": "Let me think..."},

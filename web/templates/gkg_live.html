@@ -56,6 +56,7 @@
            border-bottom: 3px solid transparent; cursor: pointer; }
     .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
     .tab .n { font-weight: 600; color: var(--muted); margin-left: 4px; }
+    [hidden] { display: none !important; }   /* .cards / .toolbar set display, which would beat the attribute */
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; padding: 16px 0 40px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
             display: flex; flex-direction: column; gap: 10px; }

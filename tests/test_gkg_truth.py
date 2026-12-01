@@ -85,6 +85,19 @@ class DisasterTest(unittest.TestCase):
         self.assertFalse(T.is_disaster_article(["TAX_DISEASE", "NATURAL_RESOURCES"], r["prefixes"]))
         self.assertFalse(T.is_disaster_event([], r))
 
+    def test_posthoc_implied_theme_excluded(self):
+        r = T.load_rules()
+        self.assertEqual(r["exclude_themes"], ("MANMADE_DISASTER_IMPLIED",))
+        self.assertFalse(T.is_disaster_article(["MANMADE_DISASTER_IMPLIED", "ECON_STOCKMARKET"], r["prefixes"],
+                                               r["exclude_themes"]))
+        self.assertTrue(T.is_disaster_article(["MANMADE_DISASTER_IMPLIED", "NATURAL_DISASTER_FLOOD"], r["prefixes"],
+                                              r["exclude_themes"]))
+        a = arts(5, ["MANMADE_DISASTER_IMPLIED"], []) + arts(5, ["ECON_STOCKMARKET"], [])
+        self.assertFalse(T.is_disaster_event(a, r))                                   # 0/10 after exclusion
+        self.assertEqual(T.disaster_share(a, r["prefixes"]), 0.5)                     # v1.3 behaviour without it
+        with open(T.RULES_PATH, encoding="utf-8") as f:
+            self.assertIn("POST-HOC change (2026-12-01", f.read())
+
 
 class DedupTest(unittest.TestCase):
     def test_gdacs_earthquake_merged_only_when_close(self):

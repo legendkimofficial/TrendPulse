@@ -108,6 +108,21 @@ class LiveApiTest(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         r.close()
 
+    def test_screen_fixes_2026_12_01(self):
+        self.write()
+        c = self.client()
+        html = c.get("/").get_data(as_text=True)
+        self.assertIn("[hidden] { display: none !important; }", html)     # .cards display:grid beat hidden
+        r = c.get("/static/gkg_live.js")
+        js = r.get_data(as_text=True)
+        r.close()
+        self.assertIn('getElementById("cards").hidden = !!tab', js)
+        self.assertIn('getElementById("accuracyNote").hidden = !!tab', js)
+        # 판정 근거 starts with the Google News recheck count and the LLM search terms
+        self.assertIn('"Google 뉴스 재확인 " + (rc.count_label', js)
+        self.assertIn('"LLM 검색어 "', js)
+        self.assertLess(js.index("basis-top"), js.index("basisText(c.basis)"))
+
     def test_2024_app_still_builds(self):
         self.assertTrue(callable(app_gkg.create_app))
         self.assertEqual(app_gkg.TABS, ("major", "new", "trend"))
