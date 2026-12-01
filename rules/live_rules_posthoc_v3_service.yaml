@@ -31,3 +31,6 @@ service_trim_2026_12_01:
   removed_from_cards: "v1 name match and v2 lines in 판정 근거, disaster badge and share, GDELT-Korean time classes (CLASS_KO)"
   time: "from the first Google News article pubDate: 급부상 후 N시간 뒤 / 급부상 N시간 전 첫 한국 기사; 미보도: 급부상 후 N시간 경과 / 7일 안에 없음; 확인 실패"
   wikidata: "unchanged: used only when the event has no valid LLM term; its count is shown with (Wikidata) in 판정 근거"
+  time_before_surge: "a first Google News article before the surge is shown as '급부상 전부터 관련 기사 있음' (no number); window and rule unchanged"
+  english_name_searches: "term_source other than llm / wikidata_ko (no_ko_label, no_entity, lookup_failed) is not judged: 확인 중"
+  observation: "2026-12-01 11:26 UTC cards: first Google News article before the surge in 44 of 52 보도 추정 (85%); cause not checked; Korean delay not measured"

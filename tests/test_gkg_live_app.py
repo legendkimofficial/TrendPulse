@@ -30,7 +30,7 @@ def fake_card(eid, state, hours_ago, first_h=2.0):
     """state: covered (first Korean article first_h hours after the surge), uncovered, failed or checking."""
     surge = NOW - hours_ago * H
     rc = {"covered": google(3, surge, first_h), "uncovered": google(0, surge),
-          "failed": {"status": "check_failed", "term": "알파 사건"}, "checking": None}[state]
+          "failed": {"status": "check_failed", "term": "알파 사건", "term_source": "llm"}, "checking": None}[state]
     c = {"event_id": eid, "keys": ["P:alpha"], "names": [C.key_name("P:alpha")], "surge_time": surge,
          "surge_utc": C.iso(surge), "articles": 5, "outlets": 3, "korean": C.korean_status(rc, surge, NOW),
          "recheck": rc, "evidence": [{"title": "<b>t</b>", "domain": "a.com", "url": "https://a.com/1", "utc": C.iso(NOW)}]}
@@ -117,7 +117,7 @@ class LiveApiTest(unittest.TestCase):
         by = {x["event_id"]: x["korean"] for x in d["cards"]}
         self.assertEqual((by["E0001"]["status_ko"], by["E0001"]["time_ko"]),
                          ("보도 추정 (Google 뉴스 3건)", "급부상 후 5시간 뒤 첫 한국 기사"))
-        self.assertEqual(by["E0005"]["time_ko"], "급부상 3시간 전 첫 한국 기사")
+        self.assertEqual(by["E0005"]["time_ko"], "급부상 전부터 관련 기사 있음")      # no number before the surge
         self.assertEqual((by["E0003"]["status_ko"], by["E0003"]["time_ko"]), ("미보도 추정", "급부상 후 50시간 경과"))
         self.assertEqual((by["E0006"]["status_ko"], by["E0006"]["time_ko"]), ("미보도 추정", "7일 안에 없음"))
         self.assertEqual(by["E0002"]["status_ko"], "확인 실패")
@@ -217,16 +217,19 @@ class CardTextTest(unittest.TestCase):
         self.assertEqual((k["time_ko"], round(k["first_article_hours"], 1)), ("급부상 후 5시간 뒤 첫 한국 기사", 5.6))
         self.assertEqual(k["first_article_utc"], C.iso(self.S + 5.6 * H))
         self.assertEqual(self.k(google(1, self.S, 0.4))["time_ko"], "급부상 후 1시간 안에 첫 한국 기사")
-        # the search starts 1 day before the surge: the first article can come first
-        self.assertEqual(self.k(google(2, self.S, -7.2))["time_ko"], "급부상 7시간 전 첫 한국 기사")
-        self.assertEqual(self.k(google(2, self.S, -0.5))["time_ko"], "급부상 전 1시간 안에 첫 한국 기사")
+        # the search starts 1 day before the surge: a first article before it gets no number (no delay shown);
+        # the judgment (count >= 1 in surge - 1 day .. surge + 7 days) is unchanged
+        for h in (-7.2, -0.5, -23.9):
+            k = self.k(google(2, self.S, h))
+            self.assertEqual((k["class"], k["time_ko"]), ("covered", "급부상 전부터 관련 기사 있음"))
+        self.assertLess(self.k(google(2, self.S, -7.2))["first_article_hours"], 0)
 
     def test_uncovered_failed_checking(self):
         k = self.k(google(0, self.S))
         self.assertEqual((k["class"], k["status_ko"], k["time_ko"]), ("uncovered", "미보도 추정", "급부상 후 30시간 경과"))
         closed = self.k(google(0, NOW - 8 * D), surge=NOW - 8 * D)
         self.assertEqual((closed["time_ko"], closed["window_open"]), ("7일 안에 없음", False))
-        f = self.k({"status": "check_failed", "error": "HTTP Error 429"})
+        f = self.k({"status": "check_failed", "error": "HTTP Error 429", "term_source": "llm"})
         self.assertEqual((f["class"], f["status_ko"], f["time_ko"]), ("check_failed", "확인 실패", None))
         for rc in (None, {"key": "P:a", "status": "not_checked_limit"}, {"key": "P:a", "status": "not_checked_time"}):
             c = self.k(rc)
@@ -235,6 +238,15 @@ class CardTextTest(unittest.TestCase):
     def test_wikidata_term_result_is_used_and_labelled(self):
         k = self.k(google(2, self.S, 3.0, term_source="wikidata_ko", term="알파"))
         self.assertEqual((k["class"], k["term_source"]), ("covered", "wikidata_ko"))
+        self.assertEqual(self.k(google(0, self.S, term_source="wikidata_ko"))["class"], "uncovered")
+
+    def test_english_name_searches_are_not_judged(self):
+        for src in ("no_ko_label", "no_entity", "lookup_failed"):
+            for rc in (google(5, self.S, 2.0, term_source=src, term="alpha"), google(0, self.S, term_source=src),
+                       {"status": "check_failed", "term": "alpha", "term_source": src}):
+                k = self.k(rc)
+                self.assertEqual((k["class"], k["status_ko"], k["time_ko"], k["waiting"]),
+                                 ("checking", "확인 중", None, "english_name_search"), (src, rc["status"]))
 
     def test_offline_summary_and_llm_slot(self):
         c = fake_card("E1", "uncovered", 3)

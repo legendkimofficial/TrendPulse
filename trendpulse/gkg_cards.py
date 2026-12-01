@@ -27,6 +27,7 @@ from trendpulse import gkg_gap, gkg_io     # evaluation-only imports (gkg_match,
 H, D = 3600, 86400
 CARD_DAYS = 8              # events whose surge_time is in the last 8 days get a card (7-day window + 1)
 V3_MIN_ARTICLES = 1           # rules/live_rules_posthoc_v3.yaml rule.min_articles
+JUDGED_TERM_SOURCES = ("llm", "wikidata_ko")   # Korean search terms; English-name searches are not judged
 KIND_KO = {"P": "인물", "O": "조직", "L": "장소"}
 
 
@@ -98,12 +99,13 @@ def llm_summary(card: dict, llm=None) -> dict | None:
 
 
 def first_article_text(hours: float) -> str:
-    """Hours from the surge to the first Korean article (negative: the article came first; the search
-    window starts 1 day before the surge)."""
-    n = int(abs(hours))
-    if hours >= 0:
-        return "급부상 후 1시간 안에 첫 한국 기사" if n == 0 else f"급부상 후 {n}시간 뒤 첫 한국 기사"
-    return "급부상 전 1시간 안에 첫 한국 기사" if n == 0 else f"급부상 {n}시간 전 첫 한국 기사"
+    """Hours from the surge to the first Korean article on Google News. The search window starts 1 day
+    before the surge; a first article before the surge gets no number (it may be earlier coverage of the
+    same topic or a late surge detection; not checked), so no Korean delay is shown for it."""
+    if hours < 0:
+        return "급부상 전부터 관련 기사 있음"
+    n = int(hours)
+    return "급부상 후 1시간 안에 첫 한국 기사" if n == 0 else f"급부상 후 {n}시간 뒤 첫 한국 기사"
 
 
 def korean_status(rc: dict | None, surge_time: float, now: float) -> dict:
@@ -111,13 +113,17 @@ def korean_status(rc: dict | None, surge_time: float, now: float) -> dict:
     terms, Wikidata term when the event has no valid LLM term) - post-hoc v3, scored on the human-only
     sample L3h with LLM terms: recall 89%, specificity 73%, n=29.
     class: covered (>= V3_MIN_ARTICLES articles in surge - 1 day .. surge + 7 days), uncovered, check_failed,
-    checking (no search result yet). time_ko is measured on Google News (first article pubDate), never on
-    the GDELT Korean articles."""
+    checking (no search result yet, or a search with an English name: term_source other than llm /
+    wikidata_ko - no_ko_label, no_entity, lookup_failed - is not judged). time_ko is measured on Google
+    News (first article pubDate), never on the GDELT Korean articles."""
     hours = (now - surge_time) / H
     window_open = now < surge_time + 7 * D
     out = {"rule": "posthoc_v3", "estimated": True, "hours_since_surge": hours, "window_open": window_open,
            "time_ko": None, "term_source": (rc or {}).get("term_source")}
     status = (rc or {}).get("status")
+    if rc and status in ("ok", "check_failed") and rc.get("term_source") not in JUDGED_TERM_SOURCES:
+        out.update({"class": "checking", "status_ko": "확인 중", "waiting": "english_name_search"})
+        return out
     if status == "ok":
         n = rc.get("count") or 0
         out.update(count=n, count_label=rc.get("count_label"), terms=rc.get("terms") or [rc.get("term")],
@@ -318,7 +324,7 @@ def demo_payload(now: float | None = None) -> tuple[dict, dict]:
             "count_label": "0", "articles": [], "window_open": True, "checked_at": now}
     cards = [card("E0001", ["L:demo city, demo country", "O:demo relief agency"], 30, 64, 120,
                   found("데모시 구호 작업", 30, 5.4, 3)),
-             card("E0002", ["P:demo person"], 10, 12, 35, {"status": "check_failed", "term": "데모 인물 사임",
+             card("E0002", ["P:demo person"], 10, 12, 35, {"status": "check_failed", "term": "데모 인물 사임", "term_source": "llm",
                                                             "error": "HTTP Error 429: Too Many Requests"}),
              card("E0003", ["O:demo company"], 50, 9, 28, zero),
              card("E0004", ["P:demo minister"], 70, 15, 40, None),

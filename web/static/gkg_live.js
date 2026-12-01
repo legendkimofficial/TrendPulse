@@ -75,7 +75,8 @@
   // 재확인 row: what the Google News check did this run (limits, waiting, errors)
   function recheckText(rc) {
     if (!rc) return "아직 확인하지 않음";
-    const src = rc.term_source === "llm" ? " (LLM 한국어 검색어)" : rc.term_source ? " (Wikidata)" : "";
+    const src = rc.term_source === "llm" ? " (LLM 한국어 검색어)" : rc.term_source === "wikidata_ko" ? " (Wikidata)"
+      : rc.term_source ? " (영어 이름 검색, 판정에 쓰지 않음)" : "";
     const wait = rc.waiting ? " · LLM 검색어로 재확인 대기" : "";
     if (rc.status === "ok") return "Google 뉴스 " + (rc.count_label || rc.count) + "건 · 검색어 “" + rc.term + "”" + src + wait;
     if (rc.status === "check_failed") return "확인 실패" + (rc.term ? " · 검색어 “" + rc.term + "”" : "") + (rc.error ? " · " + rc.error : "");
@@ -89,15 +90,19 @@
   function recheckLead(c) {
     const rc = c.recheck, b = c.basis || {};
     let lead;
-    if (rc && rc.status === "ok") lead = "Google 뉴스 재확인 " + (rc.count_label || num(rc.count)) + "건";
+    const judged = rc && (rc.term_source === "llm" || rc.term_source === "wikidata_ko");
+    if (rc && rc.term_source && !judged) lead = "Google 뉴스 확인 중 (한국어 검색어 없음)";
+    else if (rc && rc.status === "ok") lead = "Google 뉴스 재확인 " + (rc.count_label || num(rc.count)) + "건";
     else if (b.recheck_count !== null && b.recheck_count !== undefined) lead = "Google 뉴스 재확인 " + num(b.recheck_count) + "건";
     else if (rc && rc.status === "check_failed") lead = "Google 뉴스 재확인 실패";
     else lead = "Google 뉴스 확인 중";
     let terms = "";
     if (rc && rc.term_source === "llm" && (rc.terms || rc.term)) {
       terms = "LLM 검색어 " + (rc.terms || [rc.term]).map((t) => "“" + t + "”").join(", ");
-    } else if (rc && rc.term) {
+    } else if (rc && rc.term_source === "wikidata_ko" && rc.term) {
       terms = "검색어 “" + rc.term + "” (Wikidata)";
+    } else if (rc && rc.term) {
+      terms = "영어 이름 “" + rc.term + "”로만 검색됨 (판정에 쓰지 않음)";
     }
     return { lead: lead, terms: terms };
   }
