@@ -92,12 +92,16 @@
     return { lead: lead, terms: terms };
   }
 
+  // v2 and v1 results stay in 판정 근거 (the status shown is v3 once the Google News check has run)
   function basisText(b) {
     if (!b) return "—";
-    const parts = ["이름 일치(v1) " + (b.v1_name_match ? "예" : "아니오")];
-    if (b.v2_place_theme_articles !== null && b.v2_place_theme_articles !== undefined) {
-      parts.push("장소·테마 일치 한국 기사 " + num(b.v2_place_theme_articles) + "건");
+    const parts = [];
+    if (b.v2_status_ko) {
+      let v2 = "v2 장소·테마: " + b.v2_status_ko;
+      if (b.v2_place_theme_articles !== null && b.v2_place_theme_articles !== undefined) v2 += " (한국 기사 " + num(b.v2_place_theme_articles) + "건)";
+      parts.push(v2);
     }
+    parts.push("v1 이름 일치: " + (b.v1_name_match ? "예" : "아니오") + (b.v1_status_ko ? " (" + b.v1_status_ko + ")" : ""));
     return parts.join(" · ");
   }
 
@@ -118,7 +122,7 @@
     if (c.disaster) names.append(el("span", { class: "badge b-disaster", text: "재난 " + pct(c.disaster_share) }));
     const meta = el("dl", { class: "meta" },
       el("dt", { text: "해외 급부상" }), el("dd", { text: kst(c.surge_utc) + " · 해외 매체 " + num(c.outlets) + "곳 · 기사 " + num(c.articles) + "건" }),
-      el("dt", { text: k.estimated ? "한국 보도 (추정)" : "한국 보도" }), el("dd", {}, el("span", { class: "badge b-" + k["class"], text: k.status_ko })),
+      el("dt", { text: k.rule === "posthoc_v3" ? "한국 보도 (v3 추정)" : k.estimated ? "한국 보도 (추정)" : "한국 보도" }), el("dd", {}, el("span", { class: "badge b-" + k["class"], text: k.status_ko })),
       el("dt", { text: "판정 근거" }), basisEl(c),
       el("dt", { text: "재확인" }), el("dd", { text: recheckText(c.recheck, k["class"]) }));
     const ev = el("ol", { class: "evidence" });

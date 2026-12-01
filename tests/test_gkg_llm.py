@@ -171,7 +171,7 @@ class LlmTest(unittest.TestCase):
 
     # ------------------------------------------------------------------ prompt v2 (2026-12-01)
     def test_terms_v2_event_centred_prompt_and_latin_terms_dropped(self):
-        post = FakePost('{"terms": ["Krakow 총기난사", "CNN 보도", "폴란드 크라쿠프 총기난사", "크라쿠프 쇼핑몰 총격"]}')
+        post = FakePost('{"terms": ["Krakow 총기난사", "보도 소식", "폴란드 크라쿠프 총기난사", "크라쿠프 쇼핑몰 총격"]}')
         r = self.llm(post).korean_terms(["L:krakow, poland"], S, self.sources())
         self.assertEqual(r["terms"], ["폴란드 크라쿠프 총기난사", "크라쿠프 쇼핑몰 총격"])
         system, user = (m["content"] for m in post.calls[0]["payload"]["messages"])
@@ -180,15 +180,28 @@ class LlmTest(unittest.TestCase):
         self.assertIn("영어 단어", system)
         self.assertTrue(user.startswith("관련 이름: L:krakow, poland"))
         with self.assertRaises(ValueError):
-            M.parse_terms('{"terms": ["Krakow 총격", "NATO 정상회의"]}')
+            M.parse_terms('{"terms": ["Krakow 총격", "Nato 정상회의"]}')
 
     def test_versions_bumped_old_cache_ignored(self):
-        self.assertEqual((M.TERMS_VERSION, M.SUMMARY_VERSION), ("terms-2", "summary-2"))
+        self.assertEqual((M.TERMS_VERSION, M.SUMMARY_VERSION), ("terms-3", "summary-2"))
         store = M.JsonStore(os.path.join(self.dir, "llm_terms.json"))
-        store.set(f"terms-1|{M.event_ident(['L:k'], S)}", {"status": "ok", "terms": ["옛 검색어"]})
+        store.set(f"terms-2|{M.event_ident(['L:k'], S)}", {"status": "ok", "terms": ["옛 검색어"]})
         self.assertIsNone(self.llm(FakePost()).cached_terms(["L:k"], S))
         r = self.llm(FakePost('{"terms": ["새 검색어"]}')).korean_terms(["L:k"], S, self.sources())
         self.assertEqual((r["terms"], r["cached"]), (["새 검색어"], False))
+
+    def test_terms3_acronyms_allowed_one_word_and_generic_dropped(self):
+        ok = ["트럼프 BBC 명예훼손 소송", "FBI 범죄정보 해킹 수사", "NASA 달 탐사 연기", "GTA 6 출시 연기"]
+        for t in ok:
+            self.assertTrue(M.term_ok(t), t)
+        bad = ["티케팅", "테디", "브루노마스", "공연 티케팅", "뉴스 속보 소식", "Krakow 총격", "Bbc 소송",
+               "BRUNOMARS 공연", "B 소송", "BBC FBI"]
+        for t in bad:
+            self.assertFalse(M.term_ok(t), t)
+        self.assertEqual(M.parse_terms('{"terms": ["브루노 마스", "티케팅", "테디"]}'), ["브루노 마스"])
+        with self.assertRaises(ValueError):
+            M.parse_terms('{"terms": ["티케팅", "테디"]}')
+        self.assertIn("BBC, FBI, NASA", M.TERMS_SYSTEM)
 
     def test_summary_messages_never_say_key(self):
         for m in M.summary_messages(["P:a", "L:b"], self.sources()) + M.terms_messages(["P:a"], self.sources()):
@@ -394,6 +407,40 @@ class RecheckWithLlmTest(unittest.TestCase):
                          max_events=0)
         out = rc.run([self.row()])["E1"]
         self.assertEqual((out["status"], out["count"], out["waiting"]), ("ok", 1, "not_checked_limit"))
+
+
+    def test_all_classes_and_open_window_zero_is_searched_again(self):
+        covered = dict(self.row(), **{"class": "0-6h"})
+        self.assertEqual(self.rc(FakeWeb(), self.llm()).run([covered]), {})             # default: uncovered only
+        llm = self.llm('{"terms": ["크라쿠프 총기난사"]}')
+        out = self.rc(FakeWeb(feeds={"크라쿠프 총기난사": rss([])}), llm).run([covered], all_classes=True)["E1"]
+        self.assertEqual((out["count"], out["window_open"]), (0, True))
+
+        def at(t, web):
+            return R.Rechecker(self.dir, fetch=web, sleep=lambda s: None, clock=lambda: t, llm=self.llm())
+        web1 = FakeWeb()
+        self.assertTrue(at(NOW + H, web1).run([covered], all_classes=True)["E1"]["cached"])
+        self.assertEqual(web1.calls, [])                                                 # 1 h later: cache
+        web7 = FakeWeb(feeds={"크라쿠프 총기난사": rss([("a", S + 2 * D + 3 * H, "x")])})
+        later = at(NOW + 7 * H, web7).run([covered], all_classes=True)["E1"]
+        self.assertEqual((later["cached"], later["count"], len(web7.calls)), (False, 1, 1))   # 7 h: searched again
+        web8 = FakeWeb()
+        self.assertEqual(at(NOW + 30 * H, web8).run([covered], all_classes=True)["E1"]["count"], 1)
+        self.assertEqual(web8.calls, [])                                                 # count >= 1 is kept
+
+
+class V3StatusTest(unittest.TestCase):
+    def test_card_status_from_llm_recheck_else_fallback(self):
+        v2 = {"class": "6h-7d", "status_ko": "보도 추정 · 6시간~7일 (+9.0시간)", "estimated": True}
+        k = C.korean_status_v3({"status": "ok", "term_source": "llm", "count": 4, "count_label": "4",
+                                "terms": ["a b"]}, v2)
+        self.assertEqual((k["class"], k["status_ko"], k["rule"]), ("covered", "보도 추정 (Google 뉴스 4건)", "posthoc_v3"))
+        k0 = C.korean_status_v3({"status": "ok", "term_source": "llm", "count": 0, "count_label": "0"}, v2)
+        self.assertEqual((k0["class"], k0["status_ko"]), ("none_within_7d", "미보도 추정"))
+        for rc in (None, {"status": "check_failed"}, {"status": "ok", "term_source": "wikidata_ko", "count": 5}):
+            f = C.korean_status_v3(rc, v2)
+            self.assertEqual((f["class"], f["v3_pending"]), ("6h-7d", True))
+            self.assertEqual(f["status_ko"], v2["status_ko"] + " · Google 뉴스 확인 전")
 
 
 class L3hSampleTest(unittest.TestCase):

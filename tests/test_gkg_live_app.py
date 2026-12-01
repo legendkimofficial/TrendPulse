@@ -100,9 +100,14 @@ class LiveApiTest(unittest.TestCase):
         d = c.get("/api/live/cards?filter=all").get_json()
         self.assertTrue(d["demo"])
         self.assertEqual(d["total"], 5)
-        self.assertEqual({x["korean"]["class"] for x in d["cards"]}, {"none_within_7d", "6h-7d", "0-6h", "korea_first"})
+        self.assertEqual({x["korean"]["class"] for x in d["cards"]}, {"covered", "none_within_7d", "0-6h", "korea_first"})
         self.assertTrue(all(x["korean"]["estimated"] and "basis" in x for x in d["cards"]))
-        self.assertIn("재현율 69%, 특이도 56%", html)
+        by = {x["event_id"]: x["korean"] for x in d["cards"]}
+        self.assertEqual((by["E0001"]["status_ko"], by["E0001"]["rule"]), ("보도 추정 (Google 뉴스 3건)", "posthoc_v3"))
+        self.assertEqual(by["E0003"]["status_ko"], "미보도 추정")                     # v3 overrides v2 6h-7d
+        self.assertTrue(by["E0002"]["v3_pending"])                                    # search failed: v2 kept
+        self.assertIn("재현율 89%, 특이도 73%", html)
+        self.assertIn("n=29", html)
         self.assertTrue(c.get("/api/live/status").get_json()["demo"])
         r = self.client().get("/static/gkg_live.js")
         self.assertEqual(r.status_code, 200)
@@ -203,7 +208,7 @@ class BuildCardsTest(unittest.TestCase):
             ko_eng = FakeEngine(["P:storm-alpha"])
             # without the idf corpus (2026-10-31 .. 11-29 is not in this folder) v2 fails and v1 is shown
             bare = C.build_cards(en_eng, ko_eng, root, NOW)
-            self.assertEqual(bare["korean_rule"], "v1 names")
+            self.assertEqual((bare["korean_rule"], bare["fallback_rule"]), ("posthoc_v3 (LLM terms + Google News)", "v1 names"))
             self.assertIn("idf corpus", bare["v2_error"])
             with open(os.path.join(root, "theme_df_2026-10-31_2026-11-29.json"), "w", encoding="utf-8") as f:
                 json.dump({"range": ["2026-10-31", "2026-11-29"], "articles": 1000,
@@ -219,18 +224,21 @@ class BuildCardsTest(unittest.TestCase):
             self.assertEqual(len(card["evidence"]), 3)
             self.assertIsNone(card["recheck"])
             # step 13 follow-up: the card shows the post-hoc v2 estimate; v1 and the basis are kept
-            self.assertEqual(out["korean_rule"], "posthoc_v2 (estimate)")
+            self.assertEqual(out["fallback_rule"], "posthoc_v2 (estimate)")
             self.assertIsNone(out["v2_error"])
             self.assertTrue(card["korean"]["estimated"])
             self.assertEqual(card["korean"]["class"], "0-6h")               # no places: v1 name matches only
             self.assertTrue(card["korean"]["status_ko"].startswith("보도 추정"))
+            self.assertTrue(card["korean"]["v3_pending"])                   # no recheck: v2 shown, marked
+            self.assertTrue(card["korean"]["status_ko"].endswith("Google 뉴스 확인 전"))
+            self.assertEqual(card["korean_v2"]["class"], "0-6h")
             self.assertEqual(card["korean_v1"]["class"], "0-6h")
             b = card["basis"]
             self.assertEqual((b["v1_name_match"], b["v2_place_theme_articles"], b["v2_name_articles"],
                               b["recheck_count"]), (True, 0, 1, None))
             self.assertTrue(os.path.exists(os.path.join(root, "theme_df_2026-10-31_2026-11-29.json")))
             v1only = C.build_cards(en_eng, ko_eng, root, NOW, use_v2=False)
-            self.assertEqual(v1only["korean_rule"], "v1 names")
+            self.assertEqual(v1only["fallback_rule"], "v1 names")
             self.assertNotIn("estimated", v1only["cards"][0]["korean"])
         finally:
             shutil.rmtree(root)

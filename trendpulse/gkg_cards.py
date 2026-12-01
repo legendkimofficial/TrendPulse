@@ -23,6 +23,7 @@ from trendpulse import gkg_gap, gkg_match, gkg_truth
 
 H, D = 3600, 86400
 CARD_DAYS = 8              # events whose surge_time is in the last 8 days get a card (7-day window + 1)
+V3_MIN_ARTICLES = 1           # rules/live_rules_posthoc_v3.yaml rule.min_articles
 CLASS_KO = {"korea_first": "한국 먼저", "0-6h": "6시간 안", "6h-7d": "6시간~7일", "none_within_7d": "7일 안에 없음"}
 KIND_KO = {"P": "인물", "O": "조직", "L": "장소"}
 
@@ -130,6 +131,20 @@ def korean_status_v2(v2: dict, row: dict, now: float) -> dict:
             "bin_counts": v2["bin_counts"]}
 
 
+def korean_status_v3(rc: dict | None, shown: dict) -> dict:
+    """Card status from post-hoc v3 (LLM Korean terms + Google News Korea period search, scored on the
+    human-only sample L3h: recall 89%, specificity 73%, n=29). Only a recheck that used LLM terms is v3;
+    otherwise the shown v2 (or v1) status stays, marked as waiting for the v3 check."""
+    if rc and rc.get("status") == "ok" and rc.get("term_source") == "llm":
+        n = rc.get("count") or 0
+        covered = n >= V3_MIN_ARTICLES
+        return {"class": "covered" if covered else "none_within_7d", "class_ko": "보도" if covered else "미보도",
+                "status_ko": f"보도 추정 (Google 뉴스 {rc.get('count_label') or n}건)" if covered else "미보도 추정",
+                "estimated": True, "rule": "posthoc_v3", "count": n, "count_label": rc.get("count_label"),
+                "terms": rc.get("terms"), "window_open": rc.get("window_open"), "checked_at": rc.get("checked_at")}
+    return dict(shown, status_ko=shown["status_ko"] + " · Google 뉴스 확인 전", v3_pending=True)
+
+
 def v2_judgments(prep: dict, live_root: str, now: float) -> dict:
     """{event_id: v2 result} for the prepared events (rules/live_rules_posthoc_v2.yaml). The theme
     document frequencies of the fixed idf corpus are computed once and cached in
@@ -197,11 +212,12 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
             v2 = v2_judgments(prep, live_root, now)
         except Exception as e:  # noqa: BLE001 - fall back to the v1 (name) status, recorded on the payload
             v2_error = f"{type(e).__name__}: {e}"[:300]
-    # Google News recheck: events judged uncovered by the status shown (v2 when available)
+    # Google News recheck (v3) of every card event, most overseas outlets first (the run's call and time
+    # limits go to the major events; the rest are checked on later runs)
     sources = {r["event_id"]: representative_articles(prep["event_arts"][r["event_id"]]) for r in rows}
-    shown = [{**r, "class": v2[r["event_id"]]["class"], "sources": sources[r["event_id"]]} if r["event_id"] in v2
-             else {**r, "sources": sources[r["event_id"]]} for r in rows]
-    checks = recheck.run(shown) if recheck is not None else {}
+    shown = [{**r, "sources": sources[r["event_id"]]} for r in rows]
+    shown.sort(key=lambda r: (-(r.get("outlets") or 0), -r["surge_time"], r["event_id"]))
+    checks = recheck.run(shown, all_classes=True) if recheck is not None else {}
     cards = []
     for r in rows:
         arts = prep["event_arts"][r["event_id"]]
@@ -215,16 +231,20 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
                 "korean": korean_status(r, now), "recheck": checks.get(r["event_id"]), "evidence": evidence,
                 "sources": sources[r["event_id"]]}
         x = v2.get(r["event_id"])
+        card["korean_v1"] = card["korean"]
         if x is not None:
-            card["korean_v1"] = card["korean"]
-            card["korean"] = korean_status_v2(x, r, now)
+            card["korean_v2"] = korean_status_v2(x, r, now)
+        card["korean"] = korean_status_v3(card["recheck"], card.get("korean_v2") or card["korean_v1"])
         rc = card["recheck"] or {}
         card["basis"] = {"v1_name_match": bool(r["ko_keys"]), "v1_class": r["class"], "v1_ko_keys": r["ko_keys"],
                          "v2_place_theme_articles": x["match"]["window_by_v2_rule"] if x else None,
                          "v2_name_articles": x["match"]["window_by_v1_names"] if x else None,
                          "v2_signature": x["signature"] if x else None,
+                         "v2_class": x["class"] if x else None,
+                         "v2_status_ko": card["korean_v2"]["status_ko"] if x else None,
+                         "v1_status_ko": card["korean_v1"]["status_ko"],
                          "recheck_count": rc.get("count") if rc.get("status") == "ok" else None,
-                         "recheck_status": rc.get("status")}
+                         "recheck_status": rc.get("status"), "recheck_term_source": rc.get("term_source")}
         card["summary_offline"] = offline_summary(card)
         cards.append(card)
     cards.sort(key=lambda c: (c["korean"]["class"] != "none_within_7d", -c["surge_time"], c["event_id"]))
@@ -234,7 +254,8 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
         card["summary"] = "\n".join([x["title"], *x["lines"]]) if x else card["summary_offline"]
     return {"built_utc": iso(now), "cards": cards, "events": len(cards),
             "llm": llm.public() if llm is not None else None,
-            "korean_rule": "posthoc_v2 (estimate)" if v2 else "v1 names", "v2_error": v2_error,
+            "korean_rule": "posthoc_v3 (LLM terms + Google News)",
+            "fallback_rule": "posthoc_v2 (estimate)" if v2 else "v1 names", "v2_error": v2_error,  # fallback: shown until the v3 check
             "summary": gkg_gap.summarize(rows), "seconds": round(time.time() - t0, 1)}
 
 
@@ -298,20 +319,26 @@ def demo_payload(now: float | None = None) -> tuple[dict, dict]:
              "evidence": ex, "summary_llm": None}
         v2 = {"class": cls, "gap_hours": gap, "baseline_b": 0.0, "threshold": 1, "bin_counts": [0] * 8,
               "first_covered_time": None if gap is None else now - hours_ago * H + gap * H}
-        c["korean_v1"], c["korean"] = c["korean"], korean_status_v2(v2, r, now)
+        c["korean_v1"], c["korean_v2"] = c["korean"], korean_status_v2(v2, r, now)
+        c["korean"] = korean_status_v3(recheck, c["korean_v2"])
         c["basis"] = {"v1_name_match": bool(r["ko_keys"]), "v1_class": "none_within_7d", "v1_ko_keys": r["ko_keys"],
+                      "v1_status_ko": c["korean_v1"]["status_ko"], "v2_class": cls, "v2_status_ko": c["korean_v2"]["status_ko"],
+                      "recheck_term_source": (recheck or {}).get("term_source"),
                       "v2_place_theme_articles": 0 if cls == "none_within_7d" else 4, "v2_name_articles": 0,
                       "v2_signature": {"places": ["city:4|demo city|XX"], "themes": ["DEMO_THEME"], "country_only": False},
                       "recheck_count": (recheck or {}).get("count"), "recheck_status": (recheck or {}).get("status")}
         c["summary"] = offline_summary(c)
         return c
 
-    rc_ok = {"status": "ok", "term": "예시 검색어", "count": 3, "count_label": "3", "articles": []}
+    rc_ok = {"status": "ok", "term": "예시 검색어", "terms": ["예시 검색어"], "term_source": "llm", "count": 3,
+             "count_label": "3", "articles": []}
+    rc_zero = {"status": "ok", "term": "데모 검색어", "terms": ["데모 검색어"], "term_source": "llm", "count": 0,
+               "count_label": "0", "articles": []}
     cards = [card("E0001", ["L:demo city, demo country", "O:demo relief agency"], 30, "none_within_7d", None, True, 64,
                   120, rc_ok),
              card("E0002", ["P:demo person"], 10, "none_within_7d", None, False, 12, 35,
                   {"status": "check_failed", "term": "demo person"}),
-             card("E0003", ["O:demo company"], 50, "6h-7d", 20.5, False, 9, 28, None),
+             card("E0003", ["O:demo company"], 50, "6h-7d", 20.5, False, 9, 28, rc_zero),
              card("E0004", ["P:demo minister"], 70, "0-6h", 2.0, False, 15, 40, None),
              card("E0005", ["L:demo island"], 26, "korea_first", -3.0, True, 7, 22, None)]
     cards.sort(key=lambda c: (c["korean"]["class"] != "none_within_7d", -c["surge_time"]))

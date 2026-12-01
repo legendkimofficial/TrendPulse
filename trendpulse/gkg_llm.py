@@ -64,11 +64,19 @@ EVENT_PAUSE = 1.0
 TERMS_MAX_TOKENS = 800
 SUMMARY_MAX_TOKENS = 1200
 N_TITLES = 5
-TERMS_VERSION = "terms-2"        # 2026-12-01: event-centred Korean terms, terms with Latin letters dropped
+# terms-2 (2026-12-01): event-centred Korean terms, terms with Latin letters dropped. L3h (v3) was scored with it.
+# terms-3 (2026-12-01, POST-HOC service change after the L3h scoring): upper-case acronyms of 2-5 letters
+#   (BBC, FBI, NASA) are allowed; a one-word term or a term made only of generic words is dropped.
+TERMS_VERSION = "terms-3"
 SUMMARY_VERSION = "summary-2"    # 2026-12-01: names passed as '관련 이름'; an answer using the word '키' is rewritten once
 PROVIDER_LABEL = "Solar"
 HANGUL = re.compile(r"[가-힣]")
 LATIN = re.compile(r"[A-Za-z]")
+LATIN_RUN = re.compile(r"[A-Za-z]+")
+ACRONYM = re.compile(r"[A-Z]{2,5}")
+# words that say nothing about which event it is; a term made only of these is dropped
+GENERIC_WORDS = frozenset("""티케팅 티켓 예매 뉴스 소식 속보 사건 사고 이슈 논란 화제 발표 공개 업데이트 영상 사진 인터뷰
+기자회견 회견 회의 보도 결과 경기 하이라이트 공연 콘서트 방송 출연 근황 반응 정보 정리 현황 상황 최신 오늘 어제 이번 관련""".split())
 CITE = re.compile(r"\[(\d+)\]")
 # the word 키 alone or with a particle (not 키이우, 터키, 키르기스스탄 ...)
 KEY_WORD = re.compile(r"(?<![가-힣])키(?:은|는|이|가|을|를|의|와|과|로|도|만|에)?(?![가-힣])")
@@ -79,7 +87,9 @@ TERMS_SYSTEM = """너는 해외 사건이 한국 언론에 보도됐는지 찾�
 1. 인물 이름 중심이 아니라 사건 자체를, 한국 언론이 기사 제목에 쓸 법한 한국어로 쓴다. 검색어 1~3개.
 2. 각 검색어는 2~5 단어. 외국 인명·지명은 한국 언론의 한글 표기로 쓰고, 사건 종류(예: 총기난사, 산불, 운항 중단, 파업)를 넣는다.
    예: "미국 전역 항공 운항 중단", "폴란드 크라쿠프 총기난사"
-3. 영어 단어와 알파벳은 쓰지 않는다. 제목에 없는 사실은 넣지 않는다. 가장 구체적인 검색어를 먼저 쓴다.
+3. 영어 단어는 쓰지 않는다. 다만 한국 언론도 그대로 쓰는 대문자 약어(예: BBC, FBI, NASA)는 써도 된다.
+   한 단어짜리 검색어나 '티케팅', '소식'처럼 어느 사건인지 알 수 없는 일반어만으로 된 검색어는 쓰지 않는다.
+   제목에 없는 사실은 넣지 않는다. 가장 구체적인 검색어를 먼저 쓴다.
 4. 출력은 JSON 하나만: {"terms": ["검색어1", "검색어2"]}"""
 
 SUMMARY_SYSTEM = """너는 해외 뉴스 카드를 한국어로 요약한다. 근거는 번호가 붙은 영어 기사 제목뿐이다.
@@ -375,8 +385,17 @@ def extract_json(text: str):
     return obj
 
 
+def term_ok(t: str) -> bool:
+    """terms-3: Hangul, at most 40 characters, at least 2 words, Latin letters only as upper-case acronyms of
+    2-5 letters, and not made only of GENERIC_WORDS."""
+    words = t.split()
+    return (bool(t) and len(t) <= 40 and bool(HANGUL.search(t)) and len(words) >= 2
+            and all(ACRONYM.fullmatch(x) for x in LATIN_RUN.findall(t))
+            and not all(w in GENERIC_WORDS for w in words))
+
+
 def parse_terms(text: str) -> list[str]:
-    """1-3 Korean terms; terms with a Latin letter are dropped. ValueError when the answer has none."""
+    """1-3 Korean terms that pass term_ok (terms-3). ValueError when the answer has none."""
     obj = extract_json(text)
     raw = obj.get("terms")
     if isinstance(raw, str):
@@ -388,10 +407,10 @@ def parse_terms(text: str) -> list[str]:
         if not isinstance(t, str):
             continue
         t = " ".join(t.replace('"', " ").split())
-        if t and len(t) <= 40 and HANGUL.search(t) and not LATIN.search(t) and t not in out:
+        if term_ok(t) and t not in out:
             out.append(t)
     if not out:
-        raise ValueError("no Korean search term in 'terms'")
+        raise ValueError("no usable Korean search term in 'terms' (terms-3 rules)")
     return out[:3]
 
 

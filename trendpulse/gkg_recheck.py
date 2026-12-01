@@ -121,6 +121,8 @@ class _Http:
 RETRY_WAITS = (2.0, 4.0, 8.0)
 RETRY_AFTER_MAX = 20.0      # a longer Retry-After is not waited for (the lookup fails, retried next run)
 BUDGET_SECONDS = 180.0      # all rechecks of one run
+ZERO_REFRESH_SECONDS = 6 * 3600   # a cached LLM-term count of 0 whose window was still open is searched again
+                                  # after this (the card status is v3: 0 -> 미보도 추정 must not freeze)
 
 
 def retry_after(err) -> float | None:
@@ -292,7 +294,7 @@ class Rechecker:
         the LLM Korean terms are used first; without valid LLM terms, the Wikidata term (as before)."""
         ck, lt = self._llm_key(row, call=True)
         if ck is not None:
-            got = self.cache.get(ck)
+            got = self._fresh(self.cache.get(ck))
             if got is not None:
                 return dict(got, cached=True)
             res = {"key": key, "english": english_name(key), "term": " / ".join(lt["terms"]), "terms": lt["terms"],
@@ -313,6 +315,15 @@ class Rechecker:
             self.cache.set(ck, res)
         return dict(res, cached=False, llm_fallback=llm_note)
 
+    def _fresh(self, got: dict | None) -> dict | None:
+        """``got`` unless it is a zero count checked while the window was open, more than
+        ZERO_REFRESH_SECONDS ago (then None: search again)."""
+        if got is None or got.get("count") or not got.get("window_open"):
+            return got
+        if self.clock() - (got.get("checked_at") or 0) > ZERO_REFRESH_SECONDS:
+            return None
+        return got
+
     def _done(self, r: dict) -> dict | None:
         """The cached result this event would show without new work, or None if work is needed. With an
         LLM, an event whose LLM terms were never asked needs work even if a Wikidata result is cached."""
@@ -322,13 +333,14 @@ class Rechecker:
             return wiki
         ck, lt = self._llm_key(r, call=False)
         if ck is not None:
-            return self.cache.get(ck)
+            return self._fresh(self.cache.get(ck))
         if lt is not None and lt.get("status") == "invalid":     # LLM answered, no usable term: Wikidata
             return wiki
         return None
 
-    def run(self, rows: list[dict]) -> dict:
-        """{event_id: result} for none_within_7d rows (rows are not modified). All HTTP work of the run
+    def run(self, rows: list[dict], all_classes: bool = False) -> dict:
+        """{event_id: result} for none_within_7d rows, or every row with ``all_classes`` (the v3 card
+        status; rows are checked in the given order and not modified). All HTTP work of the run
         shares one time budget (budget_seconds); once it is used up, events without a cached result get
         status "not_checked_time" (shown as "다음 실행에서 확인") and are checked on a later run."""
         out, done = {}, 0
@@ -336,7 +348,7 @@ class Rechecker:
         out_of_time = False
         try:
             for r in rows:
-                if r.get("class") != "none_within_7d" or not r.get("keys"):
+                if (not all_classes and r.get("class") != "none_within_7d") or not r.get("keys"):
                     continue
                 key = r["keys"][0]
                 cached = self._done(r) is not None

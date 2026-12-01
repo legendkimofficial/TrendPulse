@@ -66,6 +66,7 @@
     .kind { background: var(--chip); color: var(--muted); border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
     .badge { border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; display: inline-block; }
     .b-disaster { background: var(--demo-bg); color: var(--danger); }
+    .b-covered { background: var(--ok-bg); color: var(--ok); }
     .b-none_within_7d { background: var(--none-bg); color: var(--none); }
     .b-0-6h { background: var(--ok-bg); color: var(--ok); }
     .b-6h-7d { background: var(--late-bg); color: var(--late); }
@@ -145,7 +146,7 @@
 <main class="wrap">
   <section class="status" id="status" aria-label="수집 상태" aria-live="polite"></section>
   <div class="err" id="statusErr"></div>
-  <p class="hint accuracy-note" id="accuracyNote">자동 판정은 사람 확인 표본에서 재현율 69%, 특이도 56%입니다(docs/LIVE_RESULTS.md).</p>
+  <p class="hint accuracy-note" id="accuracyNote">한국 보도 판정(v3: LLM 한국어 검색어 + Google 뉴스 기간 검색)은 사람만 판정한 표본(L3h, n=29)에서 재현율 89%, 특이도 73%입니다. 사후 분석이며 표본이 작습니다(docs/LIVE_RESULTS.md).</p>
   <nav class="tabs" role="tablist" aria-label="카드 목록">
     <button class="tab" role="tab" id="tabUncovered" data-filter="uncovered" aria-selected="true">한국 미보도<span class="n" id="nUncovered"></span></button>
     <button class="tab" role="tab" id="tabAll" data-filter="all" aria-selected="false">전체 사건<span class="n" id="nAll"></span></button>

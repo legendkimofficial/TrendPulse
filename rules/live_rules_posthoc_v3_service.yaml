@@ -1,0 +1,26 @@
+# Trend Pulse live — service changes made AFTER the post-hoc v3 scoring (not pre-registered, not scored)
+# Branch: live. Written 2026-12-01 (UTC), after eval_v3_2026-12-01 (L3h, scored once with prompt terms-2).
+# rules/live_rules_posthoc_v3.yaml is left unchanged so that its sha256 in eval_v3_2026-12-01.json still
+# matches. Nothing below has been scored; the L3h numbers describe terms-2, not terms-3.
+
+version: 1
+created_utc: "2026-12-01"
+status: post_hoc_service
+scored_with: "eval_v3_2026-12-01.json: prompt terms-2 (trendpulse/gkg_llm.py at commit 35ca714)"
+
+display:
+  # replaces posthoc_v3 "display" ("the card's Korean class stays the v2 estimate")
+  korean_status: "v3: Google News Korea period search with the LLM Korean terms; >= 1 article -> 보도 추정 (Google 뉴스 N건), 0 -> 미보도 추정"
+  before_v3_check: "the v2 estimate (v1 names without v2) is shown with ' · Google 뉴스 확인 전' until the event has an LLM-term search"
+  basis: "v2 and v1 results stay in 판정 근거"
+  recheck_scope: "every card event, most overseas outlets first (was: only events uncovered by v2)"
+  zero_refresh: "a cached count of 0 found while the window was open is searched again after 6 hours"
+  accuracy_note: "L3h (human only, n=29): v3 recall 89%, specificity 73% — measured with terms-2"
+
+terms_3:
+  reason: >-
+    L3h에서 v3가 놓친 2건(E0051 BBC, E0178 FBI)과 검색어가 없어진 2건(E0114 BAFTA, E0156 GTA)은 terms-2의
+    '알파벳이 들어간 검색어는 버림' 규칙 때문이었고, 오탐 E0073은 '티케팅'·'테디' 같은 한 단어 일반어 검색어였다.
+  allowed_latin: "upper-case acronyms of 2-5 letters only (regex [A-Z]{2,5} for every Latin run): BBC, FBI, NASA"
+  dropped: "a term of one word; a term made only of generic words (gkg_llm.GENERIC_WORDS, e.g. 티케팅, 소식, 속보)"
+  prompt_version: "terms-3 (new cache entries; terms-2 entries are not reused)"
