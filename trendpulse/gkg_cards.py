@@ -85,9 +85,18 @@ def offline_summary(card: dict) -> str:
     return ". ".join(parts) + "."
 
 
-def llm_summary(card: dict) -> str | None:
-    """Place for a language-model summary (not connected yet): return None to show the offline one."""
-    return None
+def llm_summary(card: dict, llm=None) -> dict | None:
+    """Solar summary of the card (trendpulse/gkg_llm.py): {"provider", "model", "title", "lines", "cited"}
+    built from card["sources"], or None (no LLM, failed call, broken JSON or a cited number that is not
+    one of the sources) -> the offline summary is shown. The attempt's status is kept in summary_llm_status."""
+    if llm is None:
+        return None
+    r = llm.card_summary(card["keys"], card["surge_time"], card.get("sources") or [])
+    card["summary_llm_status"] = {k: r.get(k) for k in ("status", "error", "cached") if r.get(k) is not None}
+    if r.get("status") != "ok":
+        return None
+    return {"provider": "Solar", "model": r.get("model"), "title": r["title"], "lines": r["lines"],
+            "cited": r["cited"], "label": "LLM 요약(Solar)"}
 
 
 def korean_status(row: dict, now: float) -> dict:
@@ -169,8 +178,10 @@ def prepare_events(en_engine, ko_engine, live_root: str, events: list[dict], now
 
 
 def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, *, recheck=None,
-                card_days: float = CARD_DAYS, use_v2: bool = True) -> dict:
-    """Cards for recent new-issue events. ``recheck``: a gkg_recheck.Rechecker or None (skip)."""
+                card_days: float = CARD_DAYS, use_v2: bool = True, llm=None) -> dict:
+    """Cards for recent new-issue events. ``recheck``: a gkg_recheck.Rechecker or None (skip).
+    ``llm``: a gkg_llm.CardLlm or None (offline summaries; the recheck uses its own ``llm``)."""
+    from trendpulse.gkg_llm import representative_articles
     now = time.time() if now is None else now
     t0 = time.time()
     recent = [ev for ev in en_engine.new_events if ev.get("kind") == "first" and ev["t"] >= now - card_days * D]
@@ -186,7 +197,9 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
         except Exception as e:  # noqa: BLE001 - fall back to the v1 (name) status, recorded on the payload
             v2_error = f"{type(e).__name__}: {e}"[:300]
     # Google News recheck: events judged uncovered by the status shown (v2 when available)
-    shown = [{**r, "class": v2[r["event_id"]]["class"]} if r["event_id"] in v2 else r for r in rows]
+    sources = {r["event_id"]: representative_articles(prep["event_arts"][r["event_id"]]) for r in rows}
+    shown = [{**r, "class": v2[r["event_id"]]["class"], "sources": sources[r["event_id"]]} if r["event_id"] in v2
+             else {**r, "sources": sources[r["event_id"]]} for r in rows]
     checks = recheck.run(shown) if recheck is not None else {}
     cards = []
     for r in rows:
@@ -198,7 +211,8 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
                 "surge_time": r["surge_time"], "surge_utc": r["surge_time_utc"],
                 "disaster": share >= truth_rules["share_min"], "disaster_share": share,
                 "articles": len(arts), "outlets": len({a[4] for a in arts if a[4]}),
-                "korean": korean_status(r, now), "recheck": checks.get(r["event_id"]), "evidence": evidence}
+                "korean": korean_status(r, now), "recheck": checks.get(r["event_id"]), "evidence": evidence,
+                "sources": sources[r["event_id"]]}
         x = v2.get(r["event_id"])
         if x is not None:
             card["korean_v1"] = card["korean"]
@@ -210,11 +224,15 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
                          "v2_signature": x["signature"] if x else None,
                          "recheck_count": rc.get("count") if rc.get("status") == "ok" else None,
                          "recheck_status": rc.get("status")}
-        card["summary_llm"] = llm_summary(card)
-        card["summary"] = card["summary_llm"] or offline_summary(card)
+        card["summary_offline"] = offline_summary(card)
         cards.append(card)
     cards.sort(key=lambda c: (c["korean"]["class"] != "none_within_7d", -c["surge_time"], c["event_id"]))
+    for card in cards:                    # display order: the per-run LLM call limit goes to the top cards first
+        card["summary_llm"] = llm_summary(card, llm)
+        x = card["summary_llm"]
+        card["summary"] = "\n".join([x["title"], *x["lines"]]) if x else card["summary_offline"]
     return {"built_utc": iso(now), "cards": cards, "events": len(cards),
+            "llm": llm.public() if llm is not None else None,
             "korean_rule": "posthoc_v2 (estimate)" if v2 else "v1 names", "v2_error": v2_error,
             "summary": gkg_gap.summarize(rows), "seconds": round(time.time() - t0, 1)}
 

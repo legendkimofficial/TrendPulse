@@ -65,7 +65,9 @@
 
   function recheckText(rc, cls) {
     if (!rc) return cls === "none_within_7d" ? "확인 안 함" : "해당 없음 (보도 추정)";
-    if (rc.status === "ok") return "Google 뉴스 " + (rc.count_label || rc.count) + "건 · 검색어 “" + rc.term + "”";
+    const src = rc.term_source === "llm" ? " (LLM 한국어 검색어)" : rc.term_source ? " (Wikidata)" : "";
+    const wait = rc.waiting ? " · LLM 검색어로 재확인 대기" : "";
+    if (rc.status === "ok") return "Google 뉴스 " + (rc.count_label || rc.count) + "건 · 검색어 “" + rc.term + "”" + src + wait;
     if (rc.status === "check_failed") return "확인 실패" + (rc.term ? " · 검색어 “" + rc.term + "”" : "");
     if (rc.status === "not_checked_limit") return "확인 대기 (한 번에 50건 제한)";
     if (rc.status === "not_checked_time") return "다음 실행에서 확인 (이번 실행의 3분 한도 초과)";
@@ -96,13 +98,21 @@
       el("dt", { text: "판정 근거" }), el("dd", { text: basisText(c.basis) + (k.threshold ? " · 보도 인정 기준 하루 " + num(Math.ceil(k.threshold)) + "건 이상" : "") }),
       el("dt", { text: "재확인" }), el("dd", { text: recheckText(c.recheck, k["class"]) }));
     const ev = el("ol", { class: "evidence" });
-    for (const a of c.evidence || []) {
+    const llm = c.summary_llm;
+    let summary;
+    if (llm) {          // numbered sources [1]..[n] are the titles the model was given
+      summary = el("div", { class: "summary" },
+        el("span", { class: "kind", text: llm.label || "LLM 요약(Solar)" }), " ",
+        el("strong", { text: llm.title }), ...llm.lines.map((x) => el("div", { text: x })));
+    } else {
+      summary = el("div", { class: "summary", text: c.summary });
+    }
+    for (const a of (llm ? c.sources : c.evidence) || []) {
       const u = safeUrl(a.url);
       ev.append(el("li", {}, u ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: a.title || u }) : el("span", { text: a.title }),
         el("span", { class: "dom", text: " · " + a.domain })));
     }
-    return el("article", { class: "card", "data-class": k["class"] }, names, meta,
-      el("div", { class: "summary", text: c.summary }), ev);
+    return el("article", { class: "card", "data-class": k["class"] }, names, meta, summary, ev);
   }
 
   function renderCards(d) {

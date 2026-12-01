@@ -1,0 +1,517 @@
+{
+ "command": "python.exe scripts/gkg_l3h_sample.py",
+ "run_at_utc": "2026-12-01T06:40:11Z",
+ "seed": 20261201,
+ "major_N": 50,
+ "draw": "random.Random(seed): 15 of major (sorted by id), then 15 of others",
+ "rules_v3": {
+  "file": "rules/live_rules_posthoc_v3.yaml",
+  "sha256": "d6e94b430831542cda91e9c33f20fa7b3efae092a070f58d44e4dc3fa7a17685"
+ },
+ "inputs": {
+  "eval": {
+   "file": "experiments/results/gkg/live/eval_2026-11-30.json",
+   "sha256": "a34c21a703c192485fdc4b10621dd76d9dbeea5590d7df93c81da68da6afd8c3"
+  },
+  "L3_final": {
+   "file": "experiments/results/gkg/live/judge/L3_final.csv",
+   "sha256": "cdbc2c99f6f910e29b895dddeccbad990a9756e5485c24fa9b0488a1997e33d7",
+   "rows": 47
+  },
+  "posthoc_v1": {
+   "file": "rules/live_rules_posthoc_v1.yaml",
+   "sha256": "e59bea898603cbc15812ce451164388d36b077c195837dc5f5b08a04419f9e4c"
+  }
+ },
+ "population": {
+  "closed_not_in_L3": 146,
+  "major": 87,
+  "others": 59,
+  "v1_classes": {
+   "none_within_7d": 133,
+   "0-6h": 2,
+   "6h-7d": 4,
+   "korea_first": 7
+  }
+ },
+ "csv": {
+  "file": "judge/L3h.csv",
+  "sha256": "35fd5bc8afd17502a7862698190d01b22831302141c028df9eb6762164e1f666",
+  "rows": 30,
+  "columns": [
+   "구분",
+   "사건_id",
+   "surge_날짜(KST)",
+   "en_제목1",
+   "en_제목2",
+   "en_제목3",
+   "판정_기간(KST)",
+   "판정(보도 있음/없음)",
+   "메모"
+  ],
+  "note": "no keys, search terms, classes or LLM output; judged by a person on Naver"
+ },
+ "events": [
+  {
+   "event_id": "E0013",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:yamandu orsi matilde campodonico"
+   ],
+   "surge_time_utc": "2026-11-07T17:00:00Z",
+   "outlets": 66,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Pope urges faithful in Uruguay to build bridges at first Mass in South America"
+   ]
+  },
+  {
+   "event_id": "E0014",
+   "label": "나머지",
+   "keys": [
+    "P:jacinto vera"
+   ],
+   "surge_time_utc": "2026-11-07T19:00:00Z",
+   "outlets": 24,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Pope urges Uruguayans to build bridges, hails maté tea",
+    "Pope urges faithful in Uruguay to build bridges at first Mass in South America",
+    "'Peace is possible and we are called to build it' Pope Leo XIV says in Uruguay"
+   ]
+  },
+  {
+   "event_id": "E0023",
+   "label": "주요(N=50)",
+   "keys": [
+    "L:fermanagh, fermanagh, united kingdom",
+    "O:co fermanagh"
+   ],
+   "surge_time_utc": "2026-11-08T16:00:00Z",
+   "outlets": 84,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Taoiseach and Northern Ireland Secretary attend Enniskillen commemoration",
+    "King leads nation in silence to honour war dead on Remembrance Sunday",
+    "King leads nation in honouring the fallen at Cenotaph on Remembrance Sunday"
+   ]
+  },
+  {
+   "event_id": "E0028",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:alice huang"
+   ],
+   "surge_time_utc": "2026-11-09T03:00:00Z",
+   "outlets": 768,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Nvidia probes whether CEO Huang was target of foreign spying as he admits affair",
+    "Nvidia investigates whether CEO Jensen Huang was targeted by Chinese spy with whom he had an affair",
+    "Nvidia's CEO Admits an Affair With an Alleged Chinese Spy. The Board Is Investigating. Congress Is Watching. – The Cherry Creek News"
+   ]
+  },
+  {
+   "event_id": "E0033",
+   "label": "나머지",
+   "keys": [
+    "L:marion county, florida, united states"
+   ],
+   "surge_time_utc": "2026-11-09T19:00:00Z",
+   "outlets": 6,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Woman Loses Her Arm Following Alligator Attack In Florida",
+    "Woman Loses Her Arm Following Alligator Attack In Florida | Newsradio WOOD 1300 and 106.9 FM",
+    "Woman Loses Her Arm Following Alligator Attack In Florida | Sunny 102.3 FM"
+   ]
+  },
+  {
+   "event_id": "E0039",
+   "label": "주요(N=50)",
+   "keys": [
+    "L:big bend, texas, united states"
+   ],
+   "surge_time_utc": "2026-11-10T01:00:00Z",
+   "outlets": 184,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "SCOTUS Allows Trump Border Wall Construction In Texas",
+    "Trump's Big Bend border wall construction can resume after U.S. Supreme Court ruling",
+    "Supreme Court clears the way for border wall construction in Texas's Big Bend to resume"
+   ]
+  },
+  {
+   "event_id": "E0043",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:david walliams",
+    "O:harpercollins",
+    "P:matt lucas",
+    "P:sheridan smith"
+   ],
+   "surge_time_utc": "2026-11-10T15:00:00Z",
+   "outlets": 448,
+   "v1_class": "6h-7d",
+   "titles": [
+    "Russell Brand and David Walliams joked about gay 'smokescreen' tactic that 'works well' years before scandals",
+    "David Walliams: Star's relationship history and net worth as comedian accused of sexual misconduct",
+    "Famous man in failed injunction bid named as David Walliams"
+   ]
+  },
+  {
+   "event_id": "E0044",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:vladimir medinsky",
+    "P:rustem umerov"
+   ],
+   "surge_time_utc": "2026-11-10T16:00:00Z",
+   "outlets": 498,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Russia, Ukraine and US meet for Abu Dhabi talks as Trump says war can 'end soon'",
+    "U.S., Ukraine And Russia Hold Peace Talks In Abu Dhabi",
+    "U.S., Ukraine And Russia Hold Peace Talks In Abu Dhabi | News Radio 920 AM & 104.7 FM"
+   ]
+  },
+  {
+   "event_id": "E0051",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:jeffrey kuntz"
+   ],
+   "surge_time_utc": "2026-11-11T17:00:00Z",
+   "outlets": 92,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Judge Allows Trump To Proceed With BBC Defamation Suit",
+    "Judge Allows Trump To Proceed With BBC Defamation Suit | NewsRadio WKCY",
+    "Judge to BBC: Trump Has a Defamation Case, You Know"
+   ]
+  },
+  {
+   "event_id": "E0052",
+   "label": "주요(N=50)",
+   "keys": [
+    "L:north hollywood, california, united states"
+   ],
+   "surge_time_utc": "2026-11-11T18:00:00Z",
+   "outlets": 53,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Los Angeles police arrest DUI driver on murder charges",
+    "Minivan crashes into people at Los Angeles metro station, killing 3",
+    "Driver in deadly Los Angeles metro station crash is arrested on DUI and murder counts"
+   ]
+  },
+  {
+   "event_id": "E0054",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:stacy keach"
+   ],
+   "surge_time_utc": "2026-11-11T19:00:00Z",
+   "outlets": 188,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Stacy Keach, star of 'Mike Hammer' and 'Blue Bloods,' dead at 85",
+    "Latest Articles",
+    "AP Entertainment SummaryBrief at 8:42 p.m. EST"
+   ]
+  },
+  {
+   "event_id": "E0057",
+   "label": "나머지",
+   "keys": [
+    "P:jonathan roberts"
+   ],
+   "surge_time_utc": "2026-11-12T00:00:00Z",
+   "outlets": 26,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Joint memorandum on drone technology being explored by Ireland and Ukraine"
+   ]
+  },
+  {
+   "event_id": "E0067",
+   "label": "주요(N=50)",
+   "keys": [
+    "L:flatbush, new york, united states"
+   ],
+   "surge_time_utc": "2026-11-12T15:00:00Z",
+   "outlets": 228,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Six Dead After Building Collapse In Brooklyn",
+    "Brooklyn building collapse: Live updates as desperate search underway",
+    "NYC found violations at construction site for Brooklyn building earlier this year before it collapsed"
+   ]
+  },
+  {
+   "event_id": "E0069",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:colette kress"
+   ],
+   "surge_time_utc": "2026-11-12T16:00:00Z",
+   "outlets": 907,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Nvidia CEO Jensen Huang resigns amid alleged affair with suspected Chinese spy",
+    "Nvidia CEO Jensen Huang resigns amid alleged affair with suspected spy",
+    "Nvidia stock sinks after CEO Jensen Huang resigns"
+   ]
+  },
+  {
+   "event_id": "E0073",
+   "label": "나머지",
+   "keys": [
+    "P:bruno mars"
+   ],
+   "surge_time_utc": "2026-11-12T20:00:00Z",
+   "outlets": 9,
+   "v1_class": "korea_first",
+   "titles": [
+    "iHeartRewind 2026: Check Out iHeartRadio's Top Artists & Songs Of The Year",
+    "Ticketmaster, Venues NSW Celebrate First Year Success Of Groundbreaking Deal",
+    "CL Signs With THEBLACKLABEL, Joining Longtime Producer Teddy"
+   ]
+  },
+  {
+   "event_id": "E0078",
+   "label": "나머지",
+   "keys": [
+    "O:convention centre dublin european political community"
+   ],
+   "surge_time_utc": "2026-11-13T03:00:00Z",
+   "outlets": 24,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Zelensky hails 'real result' as prisoner exchange with Russia secured",
+    "Zelensky hails 'real result' as prisoner exchange with Russia secured | Richmond and Twickenham Times",
+    "Zelensky hails 'real result' as prisoner exchange with Russia secured | Darlington and Stockton Times"
+   ]
+  },
+  {
+   "event_id": "E0087",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:sam hartman"
+   ],
+   "surge_time_utc": "2026-11-13T22:00:00Z",
+   "outlets": 97,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "'The Bachelor' season 30 to feature NFL quarterback Sam Hartman – 98KUPD – Arizona's Rock Station",
+    "NFL Quarterback Sam Hartman Trades Touchdowns for Roses as ABC Names Him the Next 'Bachelor'",
+    "'The Bachelor' names NFL Quarterback Sam Hartman for season 30"
+   ]
+  },
+  {
+   "event_id": "E0093",
+   "label": "나머지",
+   "keys": [
+    "P:spacex kiko dontchev"
+   ],
+   "surge_time_utc": "2026-11-14T04:00:00Z",
+   "outlets": 46,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "SpaceX's Starship soars into orbit after booster explosion prevents an unprecedented double catch | National News",
+    "SpaceX's bid for Starship double catch thwarted as booster ends up in Gulf",
+    "SpaceX's Starship soars into orbit after double catch thwarted by booster's water landing"
+   ]
+  },
+  {
+   "event_id": "E0114",
+   "label": "나머지",
+   "keys": [
+    "O:actor television",
+    "O:actress television"
+   ],
+   "surge_time_utc": "2026-11-16T03:00:00Z",
+   "outlets": 24,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Outlander series and biopic film I Swear win at Scottish Baftas",
+    "BAFTA Scotland: 'I Swear' Leads Winners",
+    "Deadline"
+   ]
+  },
+  {
+   "event_id": "E0120",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:barbara broccoli",
+    "P:david heyman",
+    "P:michael g wilson",
+    "P:daniel craig",
+    "P:george lazenby",
+    "P:sean connery",
+    "P:timothy dalton"
+   ],
+   "surge_time_utc": "2026-11-16T18:00:00Z",
+   "outlets": 792,
+   "v1_class": "0-6h",
+   "titles": [
+    "Robert Pattinson Officially Named New James Bond — What To Know",
+    "Robert Pattinson is named the 7th James Bond, taking over the role from Daniel Craig",
+    "Robert Pattinson chosen as the next James Bond"
+   ]
+  },
+  {
+   "event_id": "E0123",
+   "label": "나머지",
+   "keys": [
+    "P:mick neville"
+   ],
+   "surge_time_utc": "2026-11-17T02:00:00Z",
+   "outlets": 1,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Russell Brand Declares Innocence From Prison",
+    "Russell Brand Declares Innocence From Prison | News Radio 94.3 WSC",
+    "Russell Brand Declares Innocence From Prison | Newsradio 970 KFBX-AM"
+   ]
+  },
+  {
+   "event_id": "E0129",
+   "label": "나머지",
+   "keys": [
+    "P:reba mcentire"
+   ],
+   "surge_time_utc": "2026-11-17T21:00:00Z",
+   "outlets": 29,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Reba McEntire Says It's 'An Honor' To Receive Grammy Nomination With Late Legend Dolly Parton",
+    "Miley Cyrus Honors Late Godmother Dolly Parton After Sharing Grammy Nomination",
+    "Dolly Parton Earns Three Posthumous Grammy Nominations—and Will Compete Against Herself"
+   ]
+  },
+  {
+   "event_id": "E0143",
+   "label": "나머지",
+   "keys": [
+    "P:adam shulman"
+   ],
+   "surge_time_utc": "2026-11-18T21:00:00Z",
+   "outlets": 22,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Anne Hathaway Welcomes Baby No. 3 With Husband Adam Shulman",
+    "Anne Hathaway Welcomes Baby No. 3 With Husband Adam Shulman | News Radio 103.1 and 810 WGY",
+    "Sex of Anne Hathaway's 3rd Baby Revealed by Costume Designer"
+   ]
+  },
+  {
+   "event_id": "E0147",
+   "label": "나머지",
+   "keys": [
+    "O:television studios",
+    "P:channing dungey",
+    "P:matt thunell"
+   ],
+   "surge_time_utc": "2026-11-19T01:00:00Z",
+   "outlets": 38,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "David Ellison Confirms Musk's $1B Investment In Skydance",
+    "David Ellison Confirms Musk's $1B Investment In Skydance | Buckeye Country 103.7 'CKY",
+    "David Ellison Confirms Musk's $1B Investment In Skydance | The Bay's Greatest Hits 103.7"
+   ]
+  },
+  {
+   "event_id": "E0156",
+   "label": "나머지",
+   "keys": [
+    "P:al yankovic"
+   ],
+   "surge_time_utc": "2026-11-20T03:00:00Z",
+   "outlets": 45,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "'GTA VI' finally reveals the actors, voices and familiar names behind Vice City",
+    "GTA 6 Has A Radio Station Hosted By 'Weird Al' Yankovic",
+    "GTA 6 Has A Radio Station Hosted By 'Weird Al' Yankovic | News Radio 1410 AM & 100.9 FM"
+   ]
+  },
+  {
+   "event_id": "E0164",
+   "label": "나머지",
+   "keys": [
+    "L:atlantic beach, florida, united states",
+    "L:duval county, florida, united states"
+   ],
+   "surge_time_utc": "2026-11-20T20:00:00Z",
+   "outlets": 4,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Florida Election Decided By Coin Toss After Candidates Tied Following Recounts",
+    "Florida Election Decided By Coin Toss After Candidates Tied Following Recounts | Rock 105.1",
+    "Florida Election Decided By Coin Toss After Candidates Tied Following Recounts | Sunny 102.3 FM"
+   ]
+  },
+  {
+   "event_id": "E0168",
+   "label": "나머지",
+   "keys": [
+    "L:nelson county, kentucky, united states"
+   ],
+   "surge_time_utc": "2026-11-20T23:00:00Z",
+   "outlets": 2,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Wife Of Kentucky Cop Faces Incest Charges For Alleged Abuse Of 11-Year-Old Son",
+    "Wife Of Kentucky Cop Faces Incest Charges For Alleged Abuse Of 11-Year-Old Son | Magic 107.7",
+    "Wife Of Kentucky Cop Faces Incest Charges For Alleged Abuse Of 11-Year-Old Son | Newstalk 1400, 104.5, and 105.9 WJMX"
+   ]
+  },
+  {
+   "event_id": "E0169",
+   "label": "나머지",
+   "keys": [
+    "L:bardstown, kentucky, united states"
+   ],
+   "surge_time_utc": "2026-11-21T00:00:00Z",
+   "outlets": 2,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Wife Of Kentucky Cop Faces Incest Charges For Alleged Abuse Of 11-Year-Old Son",
+    "Blitz Recap Week 14: Best games, performances in Greater Cincinnati"
+   ]
+  },
+  {
+   "event_id": "E0178",
+   "label": "주요(N=50)",
+   "keys": [
+    "O:national crime information center"
+   ],
+   "surge_time_utc": "2026-11-21T23:00:00Z",
+   "outlets": 125,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "FBI investigating hack of a key criminal justice information database",
+    "FBI investigating apparent hack of its database, source",
+    "FBI investigating apparent hack of its key national criminal justice database, AP source says"
+   ]
+  },
+  {
+   "event_id": "E0189",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:maxx morando"
+   ],
+   "surge_time_utc": "2026-11-23T10:00:00Z",
+   "outlets": 218,
+   "v1_class": "none_within_7d",
+   "titles": [
+    "Pop star Miley Cyrus weds drummer Maxx Morando in California",
+    "Miley Cyrus marries Maxx Morando in California ceremony",
+    "Miley Cyrus marries Maxx Morando in California ceremony - The Ghanaian Chronicle"
+   ]
+  }
+ ],
+ "seconds": 67.8
+}
