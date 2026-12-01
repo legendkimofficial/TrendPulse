@@ -1,3 +1,84 @@
+# Trend Pulse 실시간 — 해외 급부상 사건과 한국 보도
+
+GDELT 영어 기사 흐름을 15분마다 읽어 감쇠 창으로 해외에서 갑자기 뜬 사건을 찾는다. 그 사건을 한국 언론이 보도했는지는
+LLM 한국어 검색어로 Google 뉴스 한국판을 기간 검색해 추정한다.
+
+### 바로 켜기 (고정 스냅샷, 네트워크·키 불필요)
+
+```bash
+python -m venv .venv            # Python 3.11 이상
+.venv\Scripts\activate         # Mac·Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python app_gkg.py --frozen      # → http://127.0.0.1:5002
+```
+
+Windows PowerShell에서는 실행 정책 때문에 `activate`가 막힐 수 있다. 그럴 때는 활성화하지 말고 가상환경의 python을 직접 부른다.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python app_gkg.py --frozen
+```
+
+저장소에 커밋된 `data/frozen/`의 결과 파일을 그대로 보여 준다. 상단에 "고정 스냅샷 (생성 시각) · 실시간 아님" 배너가 붙는다.
+
+### 실시간으로 켜기
+
+```bash
+python scripts/gkg_backfill.py                          # 최근 30일 백필 + 엔진 시작 (처음 한 번)
+python scripts/gkg_live_update.py                       # 갱신 1회 (이후 15분마다)
+python app_gkg.py                                       # → http://127.0.0.1:5002 (data/gdelt_live 를 읽음)
+```
+
+- **백필**: 30일 기준 약 44분 걸렸다(내려받기 28분 + 엔진 16분). 디스크는 `data/gdelt_live` 약 1.2GB를 쓴다
+  (영어 slim 0.9GB, 엔진 상태 약 215MB). 번역 GKG 원본은 하루 약 540MB인데, 받아서 거른 뒤 지운다.
+- **갱신 1회**: 약 1~3분. 백필 없이 짧게 해 보려면 `python scripts/gkg_live_update.py --init-start <오늘 UTC 날짜> --no-llm`.
+  상태가 없으면 그날 0시(UTC)부터 지금까지 따라잡는다(새 환경에서 약 30초, 약 30MB). 신규 이슈는 준비 기간이 7일, 반짝·꾸준은 21일이라
+  이렇게 짧게 돌리면 카드와 탭이 비어 있는 것이 정상이다. 채워진 화면은 백필하거나 `--frozen`으로 본다.
+- **LLM 키는 선택**이다. `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL`(OpenAI 호환) 또는 `UPSTAGE_API_KEY`(Solar)는 환경변수로만 읽는다.
+  키가 없으면 검색어는 Wikidata 한국어 표기로, 카드 요약은 오프라인 요약으로 대신한다.
+- **15분 예약 실행은 Windows 전용 선택 사항**이다: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register_live_task.ps1`
+  (작업 `TrendPulseLive`, 로그 `data\gdelt_live\logs\`).
+- `python app_gkg.py --demo`는 화면 확인용 가짜 데이터다(DEMO 배너).
+- `python app_gkg.py --archive-2024`는 이전 검증 화면이다. 2024 원본 데이터(`data/gdelt/slim/`, 2024-09-15 ~ 2024-11-14)가 필요하다.
+  저장소에는 이 데이터가 없으므로 먼저 `python scripts/gdelt_download.py --start 2024-09-15 --end 2024-11-14`로 받아야 한다.
+
+| 파일 | 하는 일 |
+|---|---|
+| `app_gkg.py` | 화면(Flask). 기본은 실시간, `--frozen` 고정 스냅샷, `--demo`, `--archive-2024` |
+| `scripts/gkg_live_update.py` | 갱신 1회: 15분 슬롯 수집 → 엔진 → 카드·탭 결과 파일 세 개 |
+| `scripts/gkg_backfill.py` | 30일 백필, 엔진 따라잡기, 평가용 정답 |
+| `scripts/gkg_streams.py` | GDELT 파일을 en / ko slim 스트림으로 거름 |
+| `trendpulse/gkg_engine.py` | 감쇠 창(반감기 72·168·720h), 신규 이슈, 반짝·꾸준 |
+| `trendpulse/gkg_live.py` | 슬롯 읽기, 엔진 상태 저장·불러오기 |
+| `trendpulse/gkg_gap.py` | 급부상 시각, 사건 묶기 |
+| `trendpulse/gkg_llm.py` | LLM 한국어 검색어, 카드 요약 |
+| `trendpulse/gkg_recheck.py` | Google 뉴스 한국판 기간 검색, Wikidata 검색어 |
+| `trendpulse/gkg_cards.py` | 카드·수집 상태 (`cards.json`, `status.json`) |
+| `trendpulse/gkg_live_snapshot.py` | 신규 이슈·반짝·꾸준 탭 (`snapshot.json`) |
+| `scripts/freeze_snapshot.py` | `data/gdelt_live` → `data/frozen` 복사 (고정 스냅샷) |
+| `scripts/gkg_eval_v3.py` | v3 채점, `rescore`로 커밋된 파일만으로 재현 |
+| `rules/*.yaml` | 사전 등록·사후 분석 규칙(기준값) |
+
+작동 방식: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) · 결과와 한계: [docs/LIVE_RESULTS.md](docs/LIVE_RESULTS.md)
+
+### 다른 환경에서 실행할 때
+
+- **GDELT는 키가 필요 없다.** `python scripts/gkg_backfill.py --start 2026-10-31 --end 2026-11-29`처럼 `--start`/`--end`를 주면
+  같은 기간의 파일을 받을 수 있다. 다만 엔진은 그 뒤 서버의 최신 슬롯까지 계속 따라잡는다.
+- **LLM 키가 없으면** 검색어는 Wikidata 한국어 표기로, 요약은 오프라인 요약으로 동작한다. Wikidata에 한국어 표기가 없는
+  사건은 판정하지 않으므로 많은 카드가 '확인 중'으로 남는다. 채점한 v3는 Solar `solar-mini4` 모델과 terms-2 검색어 기준이다
+  (현재 서비스는 terms-3이며 terms-3은 채점하지 않았다).
+- **다른 OpenAI 호환 서비스**는 `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL` 세 개를 모두 설정하면 쓸 수 있다. 검증한 것은 Solar뿐이다.
+  z.ai는 코딩 플랜 주소가 아니라 일반 API 주소 `https://api.z.ai/api/paas/v4`를 써야 한다.
+- **Google 뉴스 RSS는 비공식 경로**라 같은 검색도 시점마다 결과가 다를 수 있다. 한 번에 최대 100건까지만 보인다.
+  저장된 검색 결과로 채점을 재현하는 방법은 HOW_IT_WORKS.md 7절에 있다: `python scripts/gkg_eval_v3.py rescore`.
+- **15분 예약 실행은 Windows 작업 스케줄러 전용**이다. Mac·Linux에서는 `python scripts/gkg_live_update.py`를 직접 실행하거나
+  cron에 등록한다(예: `*/15 * * * * cd <저장소> && .venv/bin/python scripts/gkg_live_update.py`). cron 방식은 검증하지 않았다 [미확인].
+  겹쳐 실행되면 잠금 파일 때문에 나중 실행이 종료 코드 3으로 끝난다.
+
+---
+
 # Trend Pulse — 실시간 화제 키워드
 
 > 빅데이터개론 그룹 프로젝트 · Team **cloudnine** · 프로토타입 v0.4
@@ -8,6 +89,36 @@
 저장소: [legendkimofficial/TrendPulse](https://github.com/legendkimofficial/TrendPulse)
 
 ![dashboard](docs/img/dashboard.png)
+
+## GKG 브랜치 (`gdelt-gkg`)
+
+키워드 목록 없이 **GDELT GKG 2.1 영어 기사 흐름**(2024-09-15 ~ 2024-11-14, 하루 약 16만 건)에서
+인물·기관·장소 키로 **7일 주요 이슈 / 72시간 신규 이슈 / 30일 반짝·꾸준**을 시간 감쇠 윈도우(반감기
+72·168·720시간)로 찾고, 낮은 점수 삭제(θ)의 영향을 측정한다. 기존 HuffPost 코드(`app.py` 등)는 그대로다.
+
+| 단계 | 명령 | 결과 |
+|---|---|---|
+| 내려받기 | `python scripts/gdelt_download.py --start 2024-09-15 --end 2024-11-14` | `data/gdelt/slim/` (원본, 읽기 전용) |
+| 입력 점검 | `python scripts/gkg_build.py --start 2024-10-01 --end 2024-10-01` | `experiments/results/gkg/input_manifest.json` |
+| 엔진 재생 | `python scripts/gkg_run.py --start 2024-10-01 --end 2024-10-01` | `experiments/results/gkg/engine_*.json` |
+| 대시보드 | `python app_gkg.py --archive-2024` → http://127.0.0.1:5002 | 캐시가 없거나 입력이 바뀌면 전체 재생 → `data/gdelt/processed/gkg_cache.sqlite` |
+| 캐시 기록 | `python scripts/gkg_app_cache.py --start … --end …` | `experiments/results/gkg/app_cache_*.json` |
+| 테스트 | `python -m unittest discover -s tests` | |
+
+- 코드: `trendpulse/gkg.py`(스트림·키), `gkg_engine.py`(감쇠 창·판별), `gkg_evidence.py`(근거 sqlite),
+  `gkg_cache.py`(대시보드 캐시), `gkg_agent.py`(질문 답변), `app_gkg.py`, `web/templates/gkg.html`,
+  `web/static/gkg.js`, `web/static/gkg.css`(v0.4 `style.css` 위에 추가).
+- 대시보드(gkg-0.4): HuffPost v0.4 화면과 같은 레이아웃·카드·색·아이콘. 6시간 스냅샷 재생(재생/일시정지/한 칸/속도/처음으로),
+  사건 프리셋(`experiments/gkg_events.json`)·날짜 선택·사건 장면, 일별 기사 수 타임라인(빠진 슬롯·사건 표시, 클릭 이동),
+  KPI 5개, 탭 3개 × 키 종류 필터, 보기 3종(순위표 / 순위 흐름 / 선택 키 보도율 비교)과 CSV, 급상승(72시간 신규 상위),
+  신규 Top 10 진입 기록, 메모리 절약의 대가(실험 E1 결과), 나라 언급, 상세 드로어(키 검색·보도율 추이·근거 기사·
+  함께 등장한 키·DGIM), 설정(Top K·근거 얇음 기준·θ 캐시 선택), 도움말, 테마, 링크 공유, v0.4 단축키,
+  에이전트 질문(모델: `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL`이 모두 있으면 그 OpenAI 호환 API, 아니면 `UPSTAGE_API_KEY`로 Solar,
+  둘 다 없으면 오프라인 요약; 키는 환경변수로만). θ 변형은
+  `python scripts/gkg_app_cache.py --start … --end … --theta 0.5`로 캐시를 만들면 설정에서 고를 수 있다.
+  기능 대응표: `experiments/results/gkg/summary.md`의 "대시보드 v0.4 기능 대응".
+- 재현 명령·데이터·결과·한계: [docs/GKG_SUBMISSION.md](docs/GKG_SUBMISSION.md),
+  수치와 설계 변경 기록: [experiments/results/gkg/summary.md](experiments/results/gkg/summary.md).
 
 ## v0.4에서 달라진 점 (UI 중심 스프린트)
 

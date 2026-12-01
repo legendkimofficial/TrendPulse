@@ -1,0 +1,62 @@
+# Trend Pulse live — POST-HOC analysis v2 (not pre-registered)
+# Branch: live. Written 2026-11-30 (UTC) after the L3 human judgments were seen and BEFORE v2 was scored.
+# This file is committed before any v2 result is computed; the parameters below are used once, unchanged.
+# rules/live_rules_v1.yaml (v1.3) stays the primary result. rules/live_rules_posthoc_v1.yaml (major events) is unchanged.
+
+version: 2
+created_utc: "2026-11-30T14:40:00Z"
+status: post_hoc
+base_rules: "rules/live_rules_v1.yaml version 1.3 (unchanged): surge_time, event grouping, event.articles, korean_coverage"
+
+reason: >-
+  L3 사람 판정(judge/L3_final.csv, Claude 판정 + 사람 검토 10건)에서 이름 기반 '미보도' 47건 중 29건이 실제로는
+  보도됨(주요 사건 20건 중 17건). 사건 키가 주변 인물·지역 이름이라 한국 기사와 이름이 겹치지 않음.
+
+already_seen:
+  judgments_file: "experiments/results/gkg/live/judge/L3_final.csv"
+  judgment_column: "판정(보도 있음/없음)"   # final verdict per row (human review results are already applied to it)
+  counts: {rows: 47, covered: 29, not_covered: 18, major_sample_rows: 20, major_sample_covered: 17}
+  file_note: "the file has 7 rows with 사람 검토 대상/결과 filled in (the reason text above says 10; kept as written)"
+  v1_results: "experiments/results/gkg/live/eval_2026-11-30.md (L2 v1, major N tables)"
+  not_seen: "no v2 match, coverage or score had been computed when this file was written"
+
+signature:                           # from the event's articles: rules v1 event.articles, [surge_time, surge_time + 24h]
+  places:
+    count: 3                         # the 3 places mentioned by the most event articles (an article counts a place once)
+    identity:
+      city: "GKG place type 3 or 4: (type, name, country code); matched by coordinates; a city without coordinates is not used"
+      state: "type 2 or 5: name (lower-case, spaces collapsed) + country code"
+      country: "type 1: country code"
+    ties: "more articles first, then identity text in ascending order"
+  themes:
+    count: 5
+    score: "tf * idf; tf = share of the event's articles carrying the theme; idf = ln(N / df)"
+    idf_corpus: "every en slim article of the 30 UTC days 2026-10-31 .. 2026-11-29 (the backfill download range)"
+    N: "number of those articles"
+    df: "number of those articles carrying the theme; df = 0 (theme first seen after the corpus) counts as 1"
+    ties: "higher score first, then theme name in ascending order"
+
+korean_match:                        # a ko article matches the event
+  evaluated_on: "every ko slim article in [surge_time - 8d, surge_time + 7d) (the baseline interval needs it too)"
+  place: "(a) the article has a place matching at least one signature place"
+  place_city: "a ko place of type 3 or 4 with coordinates within 50 km (haversine) of the signature city"
+  place_city_km: 50
+  place_state: "a ko place of type 2 or 5 with the same normalized name and country code"
+  place_country: "a ko place of any type with the same country code"
+  themes: "(b) at least 2 of the 5 signature themes are among the article's themes"
+  themes_min: 2
+  themes_min_country_only: 3        # when every signature place is a country
+  rule: "(a) AND (b)"
+  no_signature_place: "no ko article matches through (a)/(b)"
+  union_with_v1: "ko articles of the event's v1 name-matched ko keys are included as well (union, one per URL)"
+
+coverage: "rules v1 korean_coverage applied unchanged to the matched articles: 24 h bins from surge_time - 24h, baseline b over [surge_time - 8d, surge_time - 1d), covered day if count >= 1 (b < 0.5) else >= max(2, 2b); classes as v1 gap_classes"
+
+scoring:
+  verdict_v2: "보도 있음 if the v2 class is not none_within_7d, else 보도 없음"
+  reference: "judge/L3_final.csv 판정 column (human-checked)"
+  report: "confusion matrix (보도 있음 / 없음), recall = v2 있음 among human 있음, specificity = v2 없음 among human 없음; all 47 rows and the major sample (rows labelled 주요 표본 or 전체 표본+주요 표본)"
+  events: "event keys and surge times as listed in experiments/results/gkg/live/eval_2026-11-30.json (the run the L3 sample came from)"
+  runs: "scored once with these parameters; no parameter is changed after scoring"
+
+l2: "L2 recomputed with v2 coverage (all events, major N = 20 / 50 / 100) next to the v1 table on the same data, labelled 사후 분석"

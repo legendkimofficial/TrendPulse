@@ -1,0 +1,8176 @@
+{
+ "command": "python.exe scripts/gkg_eval.py",
+ "run_at_utc": "2026-11-30T14:00:21Z",
+ "rules": {
+  "file": "rules\\live_rules_v1.yaml",
+  "sha256": "8d732523fb2fd68da0a377450cc5c767c4a10989d652c55a7f5d9522f1d7e0dd",
+  "version": "1.3",
+  "posthoc_file": "rules\\live_rules_posthoc_v1.yaml",
+  "posthoc_sha256": "e59bea898603cbc15812ce451164388d36b077c195837dc5f5b08a04419f9e4c",
+  "posthoc": {
+   "thresholds": [
+    20,
+    50,
+    100
+   ],
+   "default": 50,
+   "status": "post_hoc"
+  }
+ },
+ "range": {
+  "backfill_start_utc": "2026-10-31",
+  "eval_start_utc": "2026-11-07",
+  "eval_end_utc": "2026-11-30",
+  "en_data_end_utc": "2026-11-30T14:00:00Z",
+  "ko_data_end_utc": "2026-11-30T13:45:00Z",
+  "window_closed_rule": "surge_time + 7d <= ko data end"
+ },
+ "inputs": {
+  "state/en.pkl": "74869a23cdc6b3206873641a0837a9dc562c9225444dcc782b3d83249ecd4def",
+  "state/ko.pkl": "a69985375ade6a5b3de43fdd185b5065894c773aa60a76522e537404ff25f2ff",
+  "ground_truth": {
+   "file": "experiments/results/gkg/live/ground_truth_2026-10-31_2026-11-30.json",
+   "sha256": "0bdec46cf77e88a126b0889892653950b9b92d4d38c0015951215e7cdcdf678c"
+  },
+  "backfill": {
+   "file": "experiments/results/gkg/live/backfill_2026-11-30.json",
+   "sha256": "cd38d8da20fb14bab90d2b6dccd908aba12486c8c56365ecf4041c6b07eda1f3"
+  },
+  "live_update_reports": 8
+ },
+ "seeds": {
+  "L1_sampling": 20261130,
+  "L3_sampling": 20261130
+ },
+ "L2": {
+  "primary": {
+   "all": {
+    "events": 249,
+    "closed": 193,
+    "in_progress": 56,
+    "counts": {
+     "korea_first": 7,
+     "0-6h": 2,
+     "6h-7d": 4,
+     "none_within_7d": 180
+    },
+    "ratios": {
+     "korea_first": 0.03626943005181347,
+     "0-6h": 0.010362694300518135,
+     "6h-7d": 0.02072538860103627,
+     "none_within_7d": 0.9326424870466321
+    },
+    "covered": 13,
+    "delay_median_hours": -3.0,
+    "delay_median_hours_after_surge": 15.5,
+    "name_unmatched": 179,
+    "in_progress_counts": {
+     "korea_first": 2,
+     "0-6h": 1,
+     "6h-7d": 0,
+     "none_within_7d": 53
+    },
+    "in_progress_name_unmatched": 52
+   },
+   "disaster": {
+    "events": 145,
+    "closed": 112,
+    "in_progress": 33,
+    "counts": {
+     "korea_first": 4,
+     "0-6h": 0,
+     "6h-7d": 2,
+     "none_within_7d": 106
+    },
+    "ratios": {
+     "korea_first": 0.03571428571428571,
+     "0-6h": 0.0,
+     "6h-7d": 0.017857142857142856,
+     "none_within_7d": 0.9464285714285714
+    },
+    "covered": 6,
+    "delay_median_hours": -3.625,
+    "delay_median_hours_after_surge": 15.5,
+    "name_unmatched": 106,
+    "in_progress_counts": {
+     "korea_first": 1,
+     "0-6h": 1,
+     "6h-7d": 0,
+     "none_within_7d": 31
+    },
+    "in_progress_name_unmatched": 30
+   },
+   "other": {
+    "events": 104,
+    "closed": 81,
+    "in_progress": 23,
+    "counts": {
+     "korea_first": 3,
+     "0-6h": 2,
+     "6h-7d": 2,
+     "none_within_7d": 74
+    },
+    "ratios": {
+     "korea_first": 0.037037037037037035,
+     "0-6h": 0.024691358024691357,
+     "6h-7d": 0.024691358024691357,
+     "none_within_7d": 0.9135802469135802
+    },
+    "covered": 7,
+    "delay_median_hours": 0.0,
+    "delay_median_hours_after_surge": 42.25,
+    "name_unmatched": 73,
+    "in_progress_counts": {
+     "korea_first": 1,
+     "0-6h": 0,
+     "6h-7d": 0,
+     "none_within_7d": 22
+    },
+    "in_progress_name_unmatched": 22
+   }
+  },
+  "major_post_hoc": {
+   "20": {
+    "post_hoc": true,
+    "N": 20,
+    "all": {
+     "events": 198,
+     "closed": 154,
+     "in_progress": 44,
+     "counts": {
+      "korea_first": 6,
+      "0-6h": 2,
+      "6h-7d": 4,
+      "none_within_7d": 142
+     },
+     "ratios": {
+      "korea_first": 0.03896103896103896,
+      "0-6h": 0.012987012987012988,
+      "6h-7d": 0.025974025974025976,
+      "none_within_7d": 0.922077922077922
+     },
+     "covered": 12,
+     "delay_median_hours": -1.5,
+     "delay_median_hours_after_surge": 15.5,
+     "name_unmatched": 141,
+     "in_progress_counts": {
+      "korea_first": 2,
+      "0-6h": 1,
+      "6h-7d": 0,
+      "none_within_7d": 41
+     },
+     "in_progress_name_unmatched": 40
+    },
+    "disaster": {
+     "events": 121,
+     "closed": 94,
+     "in_progress": 27,
+     "counts": {
+      "korea_first": 4,
+      "0-6h": 0,
+      "6h-7d": 2,
+      "none_within_7d": 88
+     },
+     "ratios": {
+      "korea_first": 0.0425531914893617,
+      "0-6h": 0.0,
+      "6h-7d": 0.02127659574468085,
+      "none_within_7d": 0.9361702127659575
+     },
+     "covered": 6,
+     "delay_median_hours": -3.625,
+     "delay_median_hours_after_surge": 15.5,
+     "name_unmatched": 88,
+     "in_progress_counts": {
+      "korea_first": 1,
+      "0-6h": 1,
+      "6h-7d": 0,
+      "none_within_7d": 25
+     },
+     "in_progress_name_unmatched": 24
+    },
+    "other": {
+     "events": 77,
+     "closed": 60,
+     "in_progress": 17,
+     "counts": {
+      "korea_first": 2,
+      "0-6h": 2,
+      "6h-7d": 2,
+      "none_within_7d": 54
+     },
+     "ratios": {
+      "korea_first": 0.03333333333333333,
+      "0-6h": 0.03333333333333333,
+      "6h-7d": 0.03333333333333333,
+      "none_within_7d": 0.9
+     },
+     "covered": 6,
+     "delay_median_hours": 2.625,
+     "delay_median_hours_after_surge": 42.25,
+     "name_unmatched": 53,
+     "in_progress_counts": {
+      "korea_first": 1,
+      "0-6h": 0,
+      "6h-7d": 0,
+      "none_within_7d": 16
+     },
+     "in_progress_name_unmatched": 16
+    }
+   },
+   "50": {
+    "post_hoc": true,
+    "N": 50,
+    "all": {
+     "events": 159,
+     "closed": 122,
+     "in_progress": 37,
+     "counts": {
+      "korea_first": 6,
+      "0-6h": 2,
+      "6h-7d": 3,
+      "none_within_7d": 111
+     },
+     "ratios": {
+      "korea_first": 0.04918032786885246,
+      "0-6h": 0.01639344262295082,
+      "6h-7d": 0.02459016393442623,
+      "none_within_7d": 0.9098360655737705
+     },
+     "covered": 11,
+     "delay_median_hours": -3.0,
+     "delay_median_hours_after_surge": 23.75,
+     "name_unmatched": 110,
+     "in_progress_counts": {
+      "korea_first": 1,
+      "0-6h": 1,
+      "6h-7d": 0,
+      "none_within_7d": 35
+     },
+     "in_progress_name_unmatched": 34
+    },
+    "disaster": {
+     "events": 99,
+     "closed": 78,
+     "in_progress": 21,
+     "counts": {
+      "korea_first": 4,
+      "0-6h": 0,
+      "6h-7d": 1,
+      "none_within_7d": 73
+     },
+     "ratios": {
+      "korea_first": 0.05128205128205128,
+      "0-6h": 0.0,
+      "6h-7d": 0.01282051282051282,
+      "none_within_7d": 0.9358974358974359
+     },
+     "covered": 5,
+     "delay_median_hours": -4.25,
+     "delay_median_hours_after_surge": 23.75,
+     "name_unmatched": 73,
+     "in_progress_counts": {
+      "korea_first": 1,
+      "0-6h": 1,
+      "6h-7d": 0,
+      "none_within_7d": 19
+     },
+     "in_progress_name_unmatched": 18
+    },
+    "other": {
+     "events": 60,
+     "closed": 44,
+     "in_progress": 16,
+     "counts": {
+      "korea_first": 2,
+      "0-6h": 2,
+      "6h-7d": 2,
+      "none_within_7d": 38
+     },
+     "ratios": {
+      "korea_first": 0.045454545454545456,
+      "0-6h": 0.045454545454545456,
+      "6h-7d": 0.045454545454545456,
+      "none_within_7d": 0.8636363636363636
+     },
+     "covered": 6,
+     "delay_median_hours": 2.625,
+     "delay_median_hours_after_surge": 42.25,
+     "name_unmatched": 37,
+     "in_progress_counts": {
+      "korea_first": 0,
+      "0-6h": 0,
+      "6h-7d": 0,
+      "none_within_7d": 16
+     },
+     "in_progress_name_unmatched": 16
+    }
+   },
+   "100": {
+    "post_hoc": true,
+    "N": 100,
+    "all": {
+     "events": 120,
+     "closed": 97,
+     "in_progress": 23,
+     "counts": {
+      "korea_first": 5,
+      "0-6h": 2,
+      "6h-7d": 3,
+      "none_within_7d": 87
+     },
+     "ratios": {
+      "korea_first": 0.05154639175257732,
+      "0-6h": 0.020618556701030927,
+      "6h-7d": 0.030927835051546393,
+      "none_within_7d": 0.8969072164948454
+     },
+     "covered": 10,
+     "delay_median_hours": -1.5,
+     "delay_median_hours_after_surge": 23.75,
+     "name_unmatched": 86,
+     "in_progress_counts": {
+      "korea_first": 1,
+      "0-6h": 1,
+      "6h-7d": 0,
+      "none_within_7d": 21
+     },
+     "in_progress_name_unmatched": 21
+    },
+    "disaster": {
+     "events": 79,
+     "closed": 64,
+     "in_progress": 15,
+     "counts": {
+      "korea_first": 3,
+      "0-6h": 0,
+      "6h-7d": 1,
+      "none_within_7d": 60
+     },
+     "ratios": {
+      "korea_first": 0.046875,
+      "0-6h": 0.0,
+      "6h-7d": 0.015625,
+      "none_within_7d": 0.9375
+     },
+     "covered": 4,
+     "delay_median_hours": -3.625,
+     "delay_median_hours_after_surge": 23.75,
+     "name_unmatched": 60,
+     "in_progress_counts": {
+      "korea_first": 1,
+      "0-6h": 1,
+      "6h-7d": 0,
+      "none_within_7d": 13
+     },
+     "in_progress_name_unmatched": 13
+    },
+    "other": {
+     "events": 41,
+     "closed": 33,
+     "in_progress": 8,
+     "counts": {
+      "korea_first": 2,
+      "0-6h": 2,
+      "6h-7d": 2,
+      "none_within_7d": 27
+     },
+     "ratios": {
+      "korea_first": 0.06060606060606061,
+      "0-6h": 0.06060606060606061,
+      "6h-7d": 0.06060606060606061,
+      "none_within_7d": 0.8181818181818182
+     },
+     "covered": 6,
+     "delay_median_hours": 2.625,
+     "delay_median_hours_after_surge": 42.25,
+     "name_unmatched": 26,
+     "in_progress_counts": {
+      "korea_first": 0,
+      "0-6h": 0,
+      "6h-7d": 0,
+      "none_within_7d": 8
+     },
+     "in_progress_name_unmatched": 8
+    }
+   }
+  }
+ },
+ "L4": {
+  "summary": {
+   "n_truth": 10,
+   "captured": 0,
+   "capture_rate": 0.0,
+   "detection_delay_median_hours": null,
+   "korean_covered": 0,
+   "korean_delay_median_hours": null,
+   "korean_class_counts": {
+    "korea_first": 0,
+    "0-6h": 0,
+    "6h-7d": 0,
+    "none_within_7d": 0
+   },
+   "truth_within_48h_of_data_end": 2
+  },
+  "pairs": [
+   {
+    "truth_id": "usgs:us7000tx16",
+    "type": "earthquake",
+    "occurred": 1794195299.466,
+    "occurred_utc": "2026-11-09T03:34:59Z",
+    "lat": -10.8669,
+    "lon": 165.5616,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 20,
+     "best_location_share": 0.0,
+     "in_time_and_disaster": 9,
+     "in_time_and_location": 0
+    }
+   },
+   {
+    "truth_id": "usgs:us7000tymu",
+    "type": "earthquake",
+    "occurred": 1794863480.489,
+    "occurred_utc": "2026-11-16T21:11:20Z",
+    "lat": -6.0196,
+    "lon": 131.4829,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 23,
+     "best_location_share": 0.0,
+     "in_time_and_disaster": 12,
+     "in_time_and_location": 0
+    }
+   },
+   {
+    "truth_id": "usgs:us7000tz37",
+    "type": "earthquake",
+    "occurred": 1795029263.203,
+    "occurred_utc": "2026-11-18T19:14:23Z",
+    "lat": -57.5192,
+    "lon": -146.8744,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 21,
+     "best_location_share": 0.0,
+     "in_time_and_disaster": 14,
+     "in_time_and_location": 0
+    }
+   },
+   {
+    "truth_id": "usgs:us6000ucfm",
+    "type": "earthquake",
+    "occurred": 1795219761.81,
+    "occurred_utc": "2026-11-21T00:09:21Z",
+    "lat": -10.8889,
+    "lon": -75.966,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 17,
+     "best_location_share": 0.0024630541871921183,
+     "in_time_and_disaster": 11,
+     "in_time_and_location": 0
+    }
+   },
+   {
+    "truth_id": "usgs:us6000ucij",
+    "type": "earthquake",
+    "occurred": 1795254129.12,
+    "occurred_utc": "2026-11-21T09:42:09Z",
+    "lat": -7.7324,
+    "lon": 127.5407,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 15,
+     "best_location_share": 0.02857142857142857,
+     "in_time_and_disaster": 12,
+     "in_time_and_location": 0
+    }
+   },
+   {
+    "truth_id": "usgs:us6000ucvm",
+    "type": "earthquake",
+    "occurred": 1795401658.052,
+    "occurred_utc": "2026-11-23T02:40:58Z",
+    "lat": -13.5846,
+    "lon": 172.2672,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 19,
+     "best_location_share": 0.0,
+     "in_time_and_disaster": 9,
+     "in_time_and_location": 0
+    }
+   },
+   {
+    "truth_id": "usgs:us6000ud6h",
+    "type": "earthquake",
+    "occurred": 1795518374.036,
+    "occurred_utc": "2026-11-24T11:06:14Z",
+    "lat": -17.7049,
+    "lon": 65.6995,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 18,
+     "best_location_share": 0.0,
+     "in_time_and_disaster": 10,
+     "in_time_and_location": 0
+    }
+   },
+   {
+    "truth_id": "usgs:us6000ue3p",
+    "type": "earthquake",
+    "occurred": 1795871707.475,
+    "occurred_utc": "2026-11-28T13:15:07Z",
+    "lat": 53.7048,
+    "lon": 157.9928,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 13,
+     "best_location_share": 0.0,
+     "in_time_and_disaster": 11,
+     "in_time_and_location": 0
+    }
+   },
+   {
+    "truth_id": "usgs:us6000uee5",
+    "type": "earthquake",
+    "occurred": 1796008061.48,
+    "occurred_utc": "2026-11-30T03:07:41Z",
+    "lat": 51.7693,
+    "lon": 177.1494,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 1,
+     "best_location_share": 0.0,
+     "in_time_and_disaster": 0,
+     "in_time_and_location": 0
+    }
+   },
+   {
+    "truth_id": "usgs:us6000uee7",
+    "type": "earthquake",
+    "occurred": 1796008370.907,
+    "occurred_utc": "2026-11-30T03:12:50Z",
+    "lat": 51.9239,
+    "lon": 177.1265,
+    "event_id": null,
+    "keys": [],
+    "surge_time": null,
+    "detection_delay_hours": null,
+    "korean_first_covered": null,
+    "korean_delay_hours": null,
+    "korean_class": null,
+    "other_event_ids": [],
+    "diag": {
+     "events_in_time_window": 1,
+     "best_location_share": 0.0,
+     "in_time_and_disaster": 0,
+     "in_time_and_location": 0
+    }
+   }
+  ],
+  "excluded": [
+   {
+    "id": "gdacs:DR:1023877",
+    "reason": "gdacs type DR excluded"
+   },
+   {
+    "id": "gdacs:DR:1018332",
+    "reason": "gdacs type DR excluded"
+   },
+   {
+    "id": "gdacs:DR:1027449",
+    "reason": "gdacs type DR excluded"
+   },
+   {
+    "id": "gdacs:DR:1027450",
+    "reason": "gdacs type DR excluded"
+   },
+   {
+    "id": "usgs:us7000tuku",
+    "reason": "occurred before the evaluation range start"
+   },
+   {
+    "id": "gdacs:TC:1001346",
+    "reason": "occurred before the evaluation range start"
+   },
+   {
+    "id": "usgs:us7000tupl",
+    "reason": "occurred before the evaluation range start"
+   },
+   {
+    "id": "usgs:us7000tw8r",
+    "reason": "occurred before the evaluation range start"
+   },
+   {
+    "id": "usgs:us7000twg9",
+    "reason": "occurred before the evaluation range start"
+   }
+  ],
+  "truth_file": "experiments/results/gkg/live/ground_truth_2026-10-31_2026-11-30.json"
+ },
+ "L7": {
+  "runs": 8,
+  "regular_runs": 2,
+  "backfill_runs": 6,
+  "en": {
+   "delay_minutes_median": 5.1,
+   "delay_minutes_max": 5.1,
+   "delay_n": 1,
+   "missing_404_total": 0,
+   "stopped_runs": 0,
+   "backlog_left_last": 0,
+   "state_bytes_last": 209819672,
+   "last_slot": "20261130134500"
+  },
+  "ko": {
+   "delay_minutes_median": null,
+   "delay_minutes_max": null,
+   "delay_n": 0,
+   "missing_404_total": 5,
+   "stopped_runs": 0,
+   "backlog_left_last": 0,
+   "state_bytes_last": 5142346,
+   "last_slot": "20261130133000"
+  },
+  "regular_seconds_median": 135.04999999999998,
+  "regular_seconds_max": 207.2,
+  "catch_up_ok": true,
+  "bat_runs": {
+   "runs": 2,
+   "exit_counts": {
+    "0": 2
+   },
+   "lock_busy": 0,
+   "unfinished": 0
+  },
+  "table": [
+   {
+    "run_at_utc": "2026-11-30T13:14:33Z",
+    "kind": "backfill_catch_up",
+    "seconds_total": 75.5,
+    "cards_seconds": null,
+    "en": {
+     "slots_fed": 672,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 2262,
+     "state_bytes": 84440419,
+     "last_slot": "20261106234500",
+     "latest_on_server": "20261130131500",
+     "delay_minutes": 33930.8
+    },
+    "ko": {
+     "slots_fed": 672,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 2261,
+     "state_bytes": 1886256,
+     "last_slot": "20261106234500",
+     "latest_on_server": "20261130130000",
+     "delay_minutes": 33930.8
+    }
+   },
+   {
+    "run_at_utc": "2026-11-30T13:15:49Z",
+    "kind": "backfill_catch_up",
+    "seconds_total": 95.3,
+    "cards_seconds": null,
+    "en": {
+     "slots_fed": 672,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 1590,
+     "state_bytes": 131302852,
+     "last_slot": "20261113234500",
+     "latest_on_server": "20261130131500",
+     "delay_minutes": 23852.4
+    },
+    "ko": {
+     "slots_fed": 672,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 1589,
+     "state_bytes": 2523927,
+     "last_slot": "20261113234500",
+     "latest_on_server": "20261130130000",
+     "delay_minutes": 23852.4
+    }
+   },
+   {
+    "run_at_utc": "2026-11-30T13:17:25Z",
+    "kind": "backfill_catch_up",
+    "seconds_total": 97.2,
+    "cards_seconds": null,
+    "en": {
+     "slots_fed": 672,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 918,
+     "state_bytes": 182451453,
+     "last_slot": "20261120234500",
+     "latest_on_server": "20261130131500",
+     "delay_minutes": 13774.0
+    },
+    "ko": {
+     "slots_fed": 672,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 917,
+     "state_bytes": 3576406,
+     "last_slot": "20261120234500",
+     "latest_on_server": "20261130130000",
+     "delay_minutes": 13774.0
+    }
+   },
+   {
+    "run_at_utc": "2026-11-30T13:19:02Z",
+    "kind": "backfill_catch_up",
+    "seconds_total": 96.1,
+    "cards_seconds": null,
+    "en": {
+     "slots_fed": 672,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 246,
+     "state_bytes": 207428090,
+     "last_slot": "20261127234500",
+     "latest_on_server": "20261130131500",
+     "delay_minutes": 3695.6
+    },
+    "ko": {
+     "slots_fed": 672,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 245,
+     "state_bytes": 5109172,
+     "last_slot": "20261127234500",
+     "latest_on_server": "20261130130000",
+     "delay_minutes": 3695.6
+    }
+   },
+   {
+    "run_at_utc": "2026-11-30T13:20:39Z",
+    "kind": "backfill_catch_up",
+    "seconds_total": 51.1,
+    "cards_seconds": null,
+    "en": {
+     "slots_fed": 246,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 0,
+     "state_bytes": 209470100,
+     "last_slot": "20261130131500",
+     "latest_on_server": "20261130131500",
+     "delay_minutes": 6.5
+    },
+    "ko": {
+     "slots_fed": 242,
+     "missing_404": 4,
+     "stopped": null,
+     "backlog_left": 0,
+     "state_bytes": 5142346,
+     "last_slot": "20261130131500",
+     "latest_on_server": "20261130131500",
+     "delay_minutes": 6.5
+    }
+   },
+   {
+    "run_at_utc": "2026-11-30T13:21:30Z",
+    "kind": "backfill_catch_up",
+    "seconds_total": 547.1,
+    "cards_seconds": 534.8,
+    "en": {
+     "slots_fed": 1,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 0,
+     "state_bytes": 209669563,
+     "last_slot": "20261130133000",
+     "latest_on_server": "20261130133000",
+     "delay_minutes": 0.6
+    },
+    "ko": {
+     "slots_fed": 0,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 0,
+     "state_bytes": 5142346,
+     "last_slot": "20261130131500",
+     "latest_on_server": "20261130131500",
+     "delay_minutes": null
+    }
+   },
+   {
+    "run_at_utc": "2026-11-30T13:30:58Z",
+    "kind": "regular",
+    "seconds_total": 207.2,
+    "cards_seconds": 195.2,
+    "en": {
+     "slots_fed": 0,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 0,
+     "state_bytes": 209669563,
+     "last_slot": "20261130133000",
+     "latest_on_server": "20261130133000",
+     "delay_minutes": null
+    },
+    "ko": {
+     "slots_fed": 0,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 0,
+     "state_bytes": 5142346,
+     "last_slot": "20261130131500",
+     "latest_on_server": "20261130131500",
+     "delay_minutes": null
+    }
+   },
+   {
+    "run_at_utc": "2026-11-30T13:49:02Z",
+    "kind": "regular",
+    "seconds_total": 62.9,
+    "cards_seconds": 50.1,
+    "en": {
+     "slots_fed": 1,
+     "missing_404": 0,
+     "stopped": null,
+     "backlog_left": 0,
+     "state_bytes": 209819672,
+     "last_slot": "20261130134500",
+     "latest_on_server": "20261130134500",
+     "delay_minutes": 5.1
+    },
+    "ko": {
+     "slots_fed": 0,
+     "missing_404": 1,
+     "stopped": null,
+     "backlog_left": 0,
+     "state_bytes": 5142346,
+     "last_slot": "20261130133000",
+     "latest_on_server": "20261130133000",
+     "delay_minutes": null
+    }
+   }
+  ],
+  "missing_recheck": {
+   "checked_at_utc": "2026-11-30T14:00:21Z",
+   "note": "slots marked .missing (HTTP 404 when downloaded) asked again; a .missing mark is final, so a slot that is there now was never fed",
+   "en": {
+    "checked": 0,
+    "now_available": [],
+    "still_404": [],
+    "other": []
+   },
+   "ko": {
+    "checked": 5,
+    "now_available": [
+     "20261130123000",
+     "20261130124500",
+     "20261130130000"
+    ],
+    "still_404": [
+     "20261130131500",
+     "20261130133000"
+    ],
+    "other": []
+   }
+  },
+  "backfill": {
+   "file": "experiments/results/gkg/live/backfill_2026-11-30.json",
+   "seconds_total": 2648.8,
+   "totals": {
+    "en": {
+     "articles": 2726912,
+     "missing_404": 0,
+     "not_done": 0
+    },
+    "ko": {
+     "articles": 102465,
+     "missing_404": 0,
+     "not_done": 0
+    }
+   },
+   "catch_up_runs": 6
+  }
+ },
+ "judge": {
+  "L1": {
+   "file": "judge/L1.csv",
+   "rows": 23,
+   "population": 23,
+   "seed": 20261130,
+   "methods": {
+    "exact": 21,
+    "word_set": 2
+   }
+  },
+  "L3": {
+   "file": "judge/L3.csv",
+   "rows": 47,
+   "seed": 20261130,
+   "major_N": 50,
+   "labels": {
+    "전체 표본": 27,
+    "주요 표본(N=50)": 17,
+    "전체 표본+주요 표본": 3
+   },
+   "population_all": 180,
+   "population_major": 111,
+   "term_sources": {
+    "wikidata_ko": 15,
+    "no_ko_label": 21,
+    "no_entity": 11
+   },
+   "naver_period": "KST dates surge - 1 day .. surge + 7 days, query in double quotes"
+  }
+ },
+ "events": [
+  {
+   "event_id": "E0001",
+   "keys": [
+    "L:arches national park, utah, united states",
+    "O:arches national park"
+   ],
+   "surge_time_utc": "2026-11-07T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 2,
+   "articles": 2,
+   "disaster": true,
+   "disaster_share": 0.5,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0002",
+   "keys": [
+    "O:san francisco superior court"
+   ],
+   "surge_time_utc": "2026-11-07T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 3,
+   "articles": 77,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0003",
+   "keys": [
+    "O:tarom"
+   ],
+   "surge_time_utc": "2026-11-07T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 11,
+   "articles": 11,
+   "disaster": true,
+   "disaster_share": 0.9090909090909091,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0004",
+   "keys": [
+    "P:azzi fudd",
+    "P:paige bueckers"
+   ],
+   "surge_time_utc": "2026-11-07T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 7,
+   "articles": 8,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0005",
+   "keys": [
+    "P:markle jr",
+    "P:thomas markle",
+    "P:thomas markle jr",
+    "P:patrick grandy"
+   ],
+   "surge_time_utc": "2026-11-07T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 243,
+   "articles": 484,
+   "disaster": false,
+   "disaster_share": 0.006198347107438017,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0006",
+   "keys": [
+    "P:stephen miller"
+   ],
+   "surge_time_utc": "2026-11-07T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 715,
+   "articles": 1155,
+   "disaster": true,
+   "disaster_share": 0.42943722943722945,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0007",
+   "keys": [
+    "P:john bennett"
+   ],
+   "surge_time_utc": "2026-11-07T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 2,
+   "articles": 36,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0008",
+   "keys": [
+    "P:seth macfarlane"
+   ],
+   "surge_time_utc": "2026-11-07T04:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 3,
+   "articles": 3,
+   "disaster": true,
+   "disaster_share": 0.3333333333333333,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0009",
+   "keys": [
+    "O:cornell university faculty senate"
+   ],
+   "surge_time_utc": "2026-11-07T07:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 21,
+   "articles": 24,
+   "disaster": true,
+   "disaster_share": 0.8333333333333334,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0010",
+   "keys": [
+    "O:christopher luxon national",
+    "O:auckland new zealand election opportunity party"
+   ],
+   "surge_time_utc": "2026-11-07T14:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 64,
+   "articles": 64,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0011",
+   "keys": [
+    "P:mark rowley"
+   ],
+   "surge_time_utc": "2026-11-07T14:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 40,
+   "articles": 50,
+   "disaster": false,
+   "disaster_share": 0.08,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0012",
+   "keys": [
+    "O:saratov oil refinery",
+    "P:andrey klychkov",
+    "P:roman busargin",
+    "L:belgorod, belgorodskaya oblast', russia",
+    "L:grayvoron, belgorodskaya oblast', russia",
+    "P:mykola krasnov"
+   ],
+   "surge_time_utc": "2026-11-07T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 190,
+   "articles": 227,
+   "disaster": true,
+   "disaster_share": 0.9955947136563876,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0013",
+   "keys": [
+    "P:yamandu orsi matilde campodonico"
+   ],
+   "surge_time_utc": "2026-11-07T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 66,
+   "articles": 66,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0014",
+   "keys": [
+    "P:jacinto vera"
+   ],
+   "surge_time_utc": "2026-11-07T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 24,
+   "articles": 24,
+   "disaster": true,
+   "disaster_share": 0.7916666666666666,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0015",
+   "keys": [
+    "L:mazovia, poland (general), poland"
+   ],
+   "surge_time_utc": "2026-11-07T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 365,
+   "articles": 496,
+   "disaster": true,
+   "disaster_share": 0.9616935483870968,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0016",
+   "keys": [
+    "P:tom rose"
+   ],
+   "surge_time_utc": "2026-11-07T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 39,
+   "articles": 42,
+   "disaster": true,
+   "disaster_share": 0.9761904761904762,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0017",
+   "keys": [
+    "L:katarzyna, kujawsko-pomorskie, poland"
+   ],
+   "surge_time_utc": "2026-11-08T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 155,
+   "articles": 164,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0018",
+   "keys": [
+    "P:dana white",
+    "P:amanda nunes",
+    "P:justin gaethje",
+    "P:khabib nurmagomedov",
+    "P:daniel cormier",
+    "P:kayla harris",
+    "P:islam makhachev"
+   ],
+   "surge_time_utc": "2026-11-08T00:00:00Z",
+   "class": "0-6h",
+   "gap_hours": 0.0,
+   "ko_keys": [
+    "P:dana white",
+    "P:daniel cormier"
+   ],
+   "outlets": 514,
+   "articles": 770,
+   "disaster": false,
+   "disaster_share": 0.04935064935064935,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-08T00:00:00Z",
+   "baseline_b": 0.5714285714285714,
+   "threshold": 2.0,
+   "bin_counts": [
+    1,
+    19,
+    10,
+    7,
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0019",
+   "keys": [
+    "P:katarzyna cislo"
+   ],
+   "surge_time_utc": "2026-11-08T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 32,
+   "articles": 38,
+   "disaster": true,
+   "disaster_share": 0.868421052631579,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0020",
+   "keys": [
+    "P:marcin kierwinski",
+    "P:wladyslaw kosiniak-kamysz"
+   ],
+   "surge_time_utc": "2026-11-08T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 235,
+   "articles": 700,
+   "disaster": true,
+   "disaster_share": 0.6157142857142858,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0021",
+   "keys": [
+    "P:lukasz gibala",
+    "P:jonathan balshaw"
+   ],
+   "surge_time_utc": "2026-11-08T13:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 112,
+   "articles": 152,
+   "disaster": true,
+   "disaster_share": 0.743421052631579,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0022",
+   "keys": [
+    "P:jakub kulik",
+    "L:ostrowiec swietokrzyski, swietokrzyskie, poland"
+   ],
+   "surge_time_utc": "2026-11-08T14:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 221,
+   "articles": 383,
+   "disaster": true,
+   "disaster_share": 0.5404699738903395,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0023",
+   "keys": [
+    "L:fermanagh, fermanagh, united kingdom",
+    "O:co fermanagh"
+   ],
+   "surge_time_utc": "2026-11-08T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 84,
+   "articles": 124,
+   "disaster": false,
+   "disaster_share": 0.28225806451612906,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0024",
+   "keys": [
+    "O:armed service",
+    "P:george square"
+   ],
+   "surge_time_utc": "2026-11-08T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 37,
+   "articles": 42,
+   "disaster": true,
+   "disaster_share": 0.8571428571428571,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0025",
+   "keys": [
+    "L:enniskillen, fermanagh, united kingdom"
+   ],
+   "surge_time_utc": "2026-11-08T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 95,
+   "articles": 115,
+   "disaster": false,
+   "disaster_share": 0.05217391304347826,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0026",
+   "keys": [
+    "P:neil thaxton"
+   ],
+   "surge_time_utc": "2026-11-08T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 75,
+   "articles": 78,
+   "disaster": true,
+   "disaster_share": 0.9743589743589743,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0027",
+   "keys": [
+    "L:al-ayyat, al jizah, egypt",
+    "L:giza, al jizah, egypt",
+    "P:abdel-fattah el-sissi",
+    "L:fayyoum, al fayyum, egypt",
+    "L:kafr girza, al jizah, egypt",
+    "P:ayman gamal"
+   ],
+   "surge_time_utc": "2026-11-08T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 151,
+   "articles": 202,
+   "disaster": true,
+   "disaster_share": 0.9702970297029703,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0028",
+   "keys": [
+    "P:alice huang"
+   ],
+   "surge_time_utc": "2026-11-09T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 768,
+   "articles": 1847,
+   "disaster": false,
+   "disaster_share": 0.21007038440714673,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0029",
+   "keys": [
+    "P:niamh murray"
+   ],
+   "surge_time_utc": "2026-11-09T05:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 68,
+   "articles": 76,
+   "disaster": true,
+   "disaster_share": 0.9078947368421053,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0030",
+   "keys": [
+    "P:jensen huang"
+   ],
+   "surge_time_utc": "2026-11-09T10:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 926,
+   "articles": 2400,
+   "disaster": false,
+   "disaster_share": 0.20958333333333334,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0031",
+   "keys": [
+    "L:ostrowiec, swietokrzyskie, poland"
+   ],
+   "surge_time_utc": "2026-11-09T12:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 81,
+   "articles": 172,
+   "disaster": true,
+   "disaster_share": 0.877906976744186,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0032",
+   "keys": [
+    "O:celebrity fit club",
+    "P:alan titchmarsh",
+    "P:charlie dimmock",
+    "P:debbie schiesser"
+   ],
+   "surge_time_utc": "2026-11-09T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 90,
+   "articles": 141,
+   "disaster": false,
+   "disaster_share": 0.07801418439716312,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0033",
+   "keys": [
+    "L:marion county, florida, united states"
+   ],
+   "surge_time_utc": "2026-11-09T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 6,
+   "articles": 315,
+   "disaster": false,
+   "disaster_share": 0.0031746031746031746,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0034",
+   "keys": [
+    "O:megaspeed international"
+   ],
+   "surge_time_utc": "2026-11-09T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 350,
+   "articles": 525,
+   "disaster": false,
+   "disaster_share": 0.15428571428571428,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0035",
+   "keys": [
+    "P:ross douthat"
+   ],
+   "surge_time_utc": "2026-11-09T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 114,
+   "articles": 175,
+   "disaster": true,
+   "disaster_share": 0.3028571428571429,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0036",
+   "keys": [
+    "P:ron brand"
+   ],
+   "surge_time_utc": "2026-11-09T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 40,
+   "articles": 47,
+   "disaster": false,
+   "disaster_share": 0.1276595744680851,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0037",
+   "keys": [
+    "L:texas city, texas, united states",
+    "O:port of galveston police department",
+    "O:texas city resident agency"
+   ],
+   "surge_time_utc": "2026-11-09T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 37,
+   "articles": 376,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0038",
+   "keys": [
+    "L:barrot, auvergne, france"
+   ],
+   "surge_time_utc": "2026-11-10T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 176,
+   "articles": 200,
+   "disaster": true,
+   "disaster_share": 0.605,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0039",
+   "keys": [
+    "L:big bend, texas, united states"
+   ],
+   "surge_time_utc": "2026-11-10T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 184,
+   "articles": 222,
+   "disaster": false,
+   "disaster_share": 0.1036036036036036,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0040",
+   "keys": [
+    "P:tyler robinson",
+    "P:erika kirk"
+   ],
+   "surge_time_utc": "2026-11-10T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 205,
+   "articles": 281,
+   "disaster": false,
+   "disaster_share": 0.1494661921708185,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0041",
+   "keys": [
+    "L:cherry hill, new jersey, united states"
+   ],
+   "surge_time_utc": "2026-11-10T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 7,
+   "articles": 122,
+   "disaster": false,
+   "disaster_share": 0.00819672131147541,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0042",
+   "keys": [
+    "P:michelle dyson"
+   ],
+   "surge_time_utc": "2026-11-10T12:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 1,
+   "articles": 1,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0043",
+   "keys": [
+    "P:david walliams",
+    "O:harpercollins",
+    "P:matt lucas",
+    "P:sheridan smith"
+   ],
+   "surge_time_utc": "2026-11-10T15:00:00Z",
+   "class": "6h-7d",
+   "gap_hours": 79.25,
+   "ko_keys": [
+    "P:david walliams"
+   ],
+   "outlets": 448,
+   "articles": 1320,
+   "disaster": false,
+   "disaster_share": 0.21363636363636362,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-13T22:15:00Z",
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0044",
+   "keys": [
+    "P:vladimir medinsky",
+    "P:rustem umerov"
+   ],
+   "surge_time_utc": "2026-11-10T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 498,
+   "articles": 722,
+   "disaster": true,
+   "disaster_share": 0.7562326869806094,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0045",
+   "keys": [
+    "O:port authority of new york",
+    "O:port authority"
+   ],
+   "surge_time_utc": "2026-11-10T19:00:00Z",
+   "class": "6h-7d",
+   "gap_hours": 7.25,
+   "ko_keys": [
+    "O:port authority"
+   ],
+   "outlets": 31,
+   "articles": 353,
+   "disaster": true,
+   "disaster_share": 0.9801699716713881,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-11T02:15:00Z",
+   "baseline_b": 0.7142857142857143,
+   "threshold": 2.0,
+   "bin_counts": [
+    0,
+    3,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0046",
+   "keys": [
+    "P:christopher waller"
+   ],
+   "surge_time_utc": "2026-11-10T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 228,
+   "articles": 390,
+   "disaster": false,
+   "disaster_share": 0.08461538461538462,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0047",
+   "keys": [
+    "L:fairford, gloucestershire, united kingdom"
+   ],
+   "surge_time_utc": "2026-11-10T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 381,
+   "articles": 620,
+   "disaster": true,
+   "disaster_share": 0.7419354838709677,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0048",
+   "keys": [
+    "P:sean stinchon",
+    "P:vicki evans"
+   ],
+   "surge_time_utc": "2026-11-11T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 199,
+   "articles": 295,
+   "disaster": true,
+   "disaster_share": 0.6542372881355932,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0049",
+   "keys": [
+    "P:mohsen mohajeri"
+   ],
+   "surge_time_utc": "2026-11-11T12:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 125,
+   "articles": 172,
+   "disaster": true,
+   "disaster_share": 0.9709302325581395,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0050",
+   "keys": [
+    "P:paul givan"
+   ],
+   "surge_time_utc": "2026-11-11T14:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 44,
+   "articles": 46,
+   "disaster": true,
+   "disaster_share": 0.9782608695652174,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0051",
+   "keys": [
+    "P:jeffrey kuntz"
+   ],
+   "surge_time_utc": "2026-11-11T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 92,
+   "articles": 103,
+   "disaster": false,
+   "disaster_share": 0.04854368932038835,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0052",
+   "keys": [
+    "L:north hollywood, california, united states"
+   ],
+   "surge_time_utc": "2026-11-11T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 53,
+   "articles": 58,
+   "disaster": true,
+   "disaster_share": 0.9655172413793104,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0053",
+   "keys": [
+    "P:alexander drozdenko"
+   ],
+   "surge_time_utc": "2026-11-11T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 69,
+   "articles": 69,
+   "disaster": true,
+   "disaster_share": 0.9710144927536232,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0054",
+   "keys": [
+    "P:stacy keach"
+   ],
+   "surge_time_utc": "2026-11-11T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 188,
+   "articles": 199,
+   "disaster": true,
+   "disaster_share": 0.9597989949748744,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0055",
+   "keys": [
+    "P:jay koon"
+   ],
+   "surge_time_utc": "2026-11-11T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 436,
+   "articles": 531,
+   "disaster": true,
+   "disaster_share": 0.6365348399246704,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0056",
+   "keys": [
+    "P:justin kelly",
+    "O:eu council on",
+    "O:national gallery"
+   ],
+   "surge_time_utc": "2026-11-11T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [
+    "O:national gallery"
+   ],
+   "outlets": 151,
+   "articles": 231,
+   "disaster": false,
+   "disaster_share": 0.2554112554112554,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0057",
+   "keys": [
+    "P:jonathan roberts"
+   ],
+   "surge_time_utc": "2026-11-12T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 26,
+   "articles": 26,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0058",
+   "keys": [
+    "P:rex ryan"
+   ],
+   "surge_time_utc": "2026-11-12T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 41,
+   "articles": 49,
+   "disaster": false,
+   "disaster_share": 0.20408163265306123,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0059",
+   "keys": [
+    "P:justin kelly garda"
+   ],
+   "surge_time_utc": "2026-11-12T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 4,
+   "articles": 4,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0060",
+   "keys": [
+    "P:amber hammond"
+   ],
+   "surge_time_utc": "2026-11-12T04:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 103,
+   "articles": 103,
+   "disaster": true,
+   "disaster_share": 0.6893203883495146,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0061",
+   "keys": [
+    "P:frankie muniz"
+   ],
+   "surge_time_utc": "2026-11-12T05:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 112,
+   "articles": 226,
+   "disaster": true,
+   "disaster_share": 0.9557522123893806,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0062",
+   "keys": [
+    "P:kimberly powell"
+   ],
+   "surge_time_utc": "2026-11-12T06:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 301,
+   "articles": 969,
+   "disaster": false,
+   "disaster_share": 0.12796697626418987,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0063",
+   "keys": [
+    "O:york city fire department"
+   ],
+   "surge_time_utc": "2026-11-12T09:00:00Z",
+   "class": "6h-7d",
+   "gap_hours": 23.75,
+   "ko_keys": [
+    "O:york city fire department"
+   ],
+   "outlets": 232,
+   "articles": 249,
+   "disaster": true,
+   "disaster_share": 0.9839357429718876,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-13T08:45:00Z",
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0064",
+   "keys": [
+    "P:lillian bonsignore",
+    "P:ahmed tigani"
+   ],
+   "surge_time_utc": "2026-11-12T10:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 511,
+   "articles": 637,
+   "disaster": true,
+   "disaster_share": 0.9984301412872841,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0065",
+   "keys": [
+    "O:team air"
+   ],
+   "surge_time_utc": "2026-11-12T12:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 42,
+   "articles": 125,
+   "disaster": true,
+   "disaster_share": 0.992,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0066",
+   "keys": [
+    "P:anderson velez"
+   ],
+   "surge_time_utc": "2026-11-12T14:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 139,
+   "articles": 142,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0067",
+   "keys": [
+    "L:flatbush, new york, united states"
+   ],
+   "surge_time_utc": "2026-11-12T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 228,
+   "articles": 320,
+   "disaster": true,
+   "disaster_share": 0.98125,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0068",
+   "keys": [
+    "L:logan circle, district of columbia, united states"
+   ],
+   "surge_time_utc": "2026-11-12T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 508,
+   "articles": 736,
+   "disaster": true,
+   "disaster_share": 0.8342391304347826,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0069",
+   "keys": [
+    "P:colette kress"
+   ],
+   "surge_time_utc": "2026-11-12T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 907,
+   "articles": 2063,
+   "disaster": false,
+   "disaster_share": 0.2142510906446922,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0070",
+   "keys": [
+    "L:fontanka, odes'ka oblast, ukraine"
+   ],
+   "surge_time_utc": "2026-11-12T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 115,
+   "articles": 122,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0071",
+   "keys": [
+    "P:yong pong"
+   ],
+   "surge_time_utc": "2026-11-12T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 126,
+   "articles": 131,
+   "disaster": false,
+   "disaster_share": 0.05343511450381679,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0072",
+   "keys": [
+    "P:alex warren",
+    "P:leon thomas"
+   ],
+   "surge_time_utc": "2026-11-12T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 24,
+   "articles": 154,
+   "disaster": false,
+   "disaster_share": 0.012987012987012988,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0073",
+   "keys": [
+    "P:bruno mars"
+   ],
+   "surge_time_utc": "2026-11-12T20:00:00Z",
+   "class": "korea_first",
+   "gap_hours": -17.5,
+   "ko_keys": [
+    "P:bruno mars"
+   ],
+   "outlets": 9,
+   "articles": 140,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-12T02:30:00Z",
+   "baseline_b": 0.2857142857142857,
+   "threshold": 1,
+   "bin_counts": [
+    1,
+    0,
+    0,
+    1,
+    3,
+    14,
+    2,
+    1
+   ]
+  },
+  {
+   "event_id": "E0074",
+   "keys": [
+    "P:harvey c jones"
+   ],
+   "surge_time_utc": "2026-11-12T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 170,
+   "articles": 211,
+   "disaster": false,
+   "disaster_share": 0.22748815165876776,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0075",
+   "keys": [
+    "O:exchange online"
+   ],
+   "surge_time_utc": "2026-11-12T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 846,
+   "articles": 1190,
+   "disaster": false,
+   "disaster_share": 0.27899159663865547,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0076",
+   "keys": [
+    "L:vostok, tatarstan, russia",
+    "O:vostok oil"
+   ],
+   "surge_time_utc": "2026-11-12T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 86,
+   "articles": 139,
+   "disaster": false,
+   "disaster_share": 0.02877697841726619,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0077",
+   "keys": [
+    "O:rosneft"
+   ],
+   "surge_time_utc": "2026-11-13T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 31,
+   "articles": 37,
+   "disaster": false,
+   "disaster_share": 0.10810810810810811,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0078",
+   "keys": [
+    "O:convention centre dublin european political community"
+   ],
+   "surge_time_utc": "2026-11-13T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 24,
+   "articles": 24,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0079",
+   "keys": [
+    "P:charles lamanna"
+   ],
+   "surge_time_utc": "2026-11-13T11:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 208,
+   "articles": 415,
+   "disaster": true,
+   "disaster_share": 0.6313253012048192,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0080",
+   "keys": [
+    "O:national pharmacy association"
+   ],
+   "surge_time_utc": "2026-11-13T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 305,
+   "articles": 352,
+   "disaster": true,
+   "disaster_share": 0.9744318181818182,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0081",
+   "keys": [
+    "P:masanao ozaki",
+    "P:tony burke"
+   ],
+   "surge_time_utc": "2026-11-13T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 64,
+   "articles": 66,
+   "disaster": true,
+   "disaster_share": 0.8636363636363636,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0082",
+   "keys": [
+    "P:mauricio pochettino"
+   ],
+   "surge_time_utc": "2026-11-13T19:00:00Z",
+   "class": "korea_first",
+   "gap_hours": -18.5,
+   "ko_keys": [
+    "P:mauricio pochettino"
+   ],
+   "outlets": 102,
+   "articles": 150,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-13T00:30:00Z",
+   "baseline_b": 0.7142857142857143,
+   "threshold": 2.0,
+   "bin_counts": [
+    2,
+    2,
+    1,
+    0,
+    0,
+    1,
+    5,
+    2
+   ]
+  },
+  {
+   "event_id": "E0083",
+   "keys": [
+    "O:national rail"
+   ],
+   "surge_time_utc": "2026-11-13T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 114,
+   "articles": 152,
+   "disaster": true,
+   "disaster_share": 0.9802631578947368,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0084",
+   "keys": [
+    "O:philippine supreme court"
+   ],
+   "surge_time_utc": "2026-11-13T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 13,
+   "articles": 23,
+   "disaster": true,
+   "disaster_share": 0.9130434782608695,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0085",
+   "keys": [
+    "P:van hollen"
+   ],
+   "surge_time_utc": "2026-11-13T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 200,
+   "articles": 406,
+   "disaster": false,
+   "disaster_share": 0.12807881773399016,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0086",
+   "keys": [
+    "P:richard white"
+   ],
+   "surge_time_utc": "2026-11-13T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 1,
+   "articles": 384,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0087",
+   "keys": [
+    "P:sam hartman"
+   ],
+   "surge_time_utc": "2026-11-13T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 97,
+   "articles": 101,
+   "disaster": false,
+   "disaster_share": 0.019801980198019802,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0088",
+   "keys": [
+    "O:eu council"
+   ],
+   "surge_time_utc": "2026-11-13T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 30,
+   "articles": 45,
+   "disaster": true,
+   "disaster_share": 0.4222222222222222,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0089",
+   "keys": [
+    "P:marcus king"
+   ],
+   "surge_time_utc": "2026-11-13T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 4,
+   "articles": 24,
+   "disaster": true,
+   "disaster_share": 0.3333333333333333,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0090",
+   "keys": [
+    "O:route traffic control centers"
+   ],
+   "surge_time_utc": "2026-11-14T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 516,
+   "articles": 693,
+   "disaster": true,
+   "disaster_share": 0.5165945165945166,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0091",
+   "keys": [
+    "L:mississippi river, louisiana, united states",
+    "P:helena moreno"
+   ],
+   "surge_time_utc": "2026-11-14T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 339,
+   "articles": 425,
+   "disaster": true,
+   "disaster_share": 0.9952941176470588,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0092",
+   "keys": [
+    "P:sean duffy"
+   ],
+   "surge_time_utc": "2026-11-14T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 1166,
+   "articles": 3141,
+   "disaster": true,
+   "disaster_share": 0.6844953836357848,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0093",
+   "keys": [
+    "P:spacex kiko dontchev"
+   ],
+   "surge_time_utc": "2026-11-14T04:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 46,
+   "articles": 49,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0094",
+   "keys": [
+    "P:steve arroyo",
+    "O:united airlines",
+    "P:markwayne mullin"
+   ],
+   "surge_time_utc": "2026-11-14T05:00:00Z",
+   "class": "korea_first",
+   "gap_hours": -10.5,
+   "ko_keys": [
+    "O:united airlines"
+   ],
+   "outlets": 766,
+   "articles": 1639,
+   "disaster": true,
+   "disaster_share": 0.6449054301403294,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-13T18:30:00Z",
+   "baseline_b": 0.42857142857142855,
+   "threshold": 1,
+   "bin_counts": [
+    2,
+    7,
+    10,
+    1,
+    5,
+    7,
+    3,
+    3
+   ]
+  },
+  {
+   "event_id": "E0095",
+   "keys": [
+    "O:notice to air missions"
+   ],
+   "surge_time_utc": "2026-11-14T07:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 144,
+   "articles": 158,
+   "disaster": true,
+   "disaster_share": 0.9746835443037974,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0096",
+   "keys": [
+    "O:us federal aviation administration"
+   ],
+   "surge_time_utc": "2026-11-14T12:00:00Z",
+   "class": "korea_first",
+   "gap_hours": -13.25,
+   "ko_keys": [
+    "O:us federal aviation administration"
+   ],
+   "outlets": 76,
+   "articles": 101,
+   "disaster": true,
+   "disaster_share": 0.9306930693069307,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-13T22:45:00Z",
+   "baseline_b": 0.14285714285714285,
+   "threshold": 1,
+   "bin_counts": [
+    26,
+    9,
+    15,
+    9,
+    8,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "event_id": "E0097",
+   "keys": [
+    "P:darren hardman"
+   ],
+   "surge_time_utc": "2026-11-14T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 1,
+   "articles": 1,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0098",
+   "keys": [
+    "P:tim johnson"
+   ],
+   "surge_time_utc": "2026-11-14T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 116,
+   "articles": 135,
+   "disaster": true,
+   "disaster_share": 0.9481481481481482,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0099",
+   "keys": [
+    "P:bryan bedford"
+   ],
+   "surge_time_utc": "2026-11-14T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 349,
+   "articles": 552,
+   "disaster": true,
+   "disaster_share": 0.8804347826086957,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0100",
+   "keys": [
+    "P:emily brown"
+   ],
+   "surge_time_utc": "2026-11-14T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 19,
+   "articles": 19,
+   "disaster": true,
+   "disaster_share": 0.8421052631578947,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0101",
+   "keys": [
+    "P:andrew charlton"
+   ],
+   "surge_time_utc": "2026-11-15T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 58,
+   "articles": 71,
+   "disaster": false,
+   "disaster_share": 0.19718309859154928,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0102",
+   "keys": [
+    "P:melanie burnham"
+   ],
+   "surge_time_utc": "2026-11-15T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 282,
+   "articles": 288,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0103",
+   "keys": [
+    "P:dan huot"
+   ],
+   "surge_time_utc": "2026-11-15T02:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 161,
+   "articles": 176,
+   "disaster": true,
+   "disaster_share": 0.8920454545454546,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0104",
+   "keys": [
+    "P:paul coleman"
+   ],
+   "surge_time_utc": "2026-11-15T07:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 58,
+   "articles": 60,
+   "disaster": true,
+   "disaster_share": 0.9833333333333333,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0105",
+   "keys": [
+    "P:ethan douglas"
+   ],
+   "surge_time_utc": "2026-11-15T13:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 163,
+   "articles": 228,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0106",
+   "keys": [
+    "P:richard sterban"
+   ],
+   "surge_time_utc": "2026-11-15T14:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 50,
+   "articles": 53,
+   "disaster": true,
+   "disaster_share": 0.5849056603773585,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0107",
+   "keys": [
+    "P:derby alan milburn"
+   ],
+   "surge_time_utc": "2026-11-15T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 144,
+   "articles": 173,
+   "disaster": true,
+   "disaster_share": 0.4277456647398844,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0108",
+   "keys": [
+    "P:drake maye"
+   ],
+   "surge_time_utc": "2026-11-15T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 127,
+   "articles": 390,
+   "disaster": false,
+   "disaster_share": 0.007692307692307693,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0109",
+   "keys": [
+    "O:copa airlines"
+   ],
+   "surge_time_utc": "2026-11-15T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 110,
+   "articles": 123,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0110",
+   "keys": [
+    "P:danny kruger",
+    "P:helen whately"
+   ],
+   "surge_time_utc": "2026-11-15T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 179,
+   "articles": 275,
+   "disaster": true,
+   "disaster_share": 0.38181818181818183,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0111",
+   "keys": [
+    "P:john davidson",
+    "P:peter mullan",
+    "P:robert aramayo",
+    "P:edith bowman"
+   ],
+   "surge_time_utc": "2026-11-16T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 119,
+   "articles": 190,
+   "disaster": false,
+   "disaster_share": 0.031578947368421054,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0112",
+   "keys": [
+    "P:shirley henderson"
+   ],
+   "surge_time_utc": "2026-11-16T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 23,
+   "articles": 23,
+   "disaster": false,
+   "disaster_share": 0.043478260869565216,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0113",
+   "keys": [
+    "L:lviv, l'vivs'ka oblast', ukraine"
+   ],
+   "surge_time_utc": "2026-11-16T02:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 221,
+   "articles": 257,
+   "disaster": false,
+   "disaster_share": 0.12840466926070038,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0114",
+   "keys": [
+    "O:actor television",
+    "O:actress television"
+   ],
+   "surge_time_utc": "2026-11-16T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 24,
+   "articles": 25,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0115",
+   "keys": [
+    "P:kostiantyn vlasenko"
+   ],
+   "surge_time_utc": "2026-11-16T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 61,
+   "articles": 64,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0116",
+   "keys": [
+    "P:henry faure walker"
+   ],
+   "surge_time_utc": "2026-11-16T12:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 20,
+   "articles": 34,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0117",
+   "keys": [
+    "P:pat mcfadden"
+   ],
+   "surge_time_utc": "2026-11-16T12:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 166,
+   "articles": 317,
+   "disaster": false,
+   "disaster_share": 0.15772870662460567,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0118",
+   "keys": [
+    "P:tim sweeney"
+   ],
+   "surge_time_utc": "2026-11-16T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 273,
+   "articles": 412,
+   "disaster": false,
+   "disaster_share": 0.0024271844660194173,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0119",
+   "keys": [
+    "O:harris technologies inc"
+   ],
+   "surge_time_utc": "2026-11-16T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 12,
+   "articles": 12,
+   "disaster": true,
+   "disaster_share": 0.8333333333333334,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0120",
+   "keys": [
+    "P:barbara broccoli",
+    "P:david heyman",
+    "P:michael g wilson",
+    "P:daniel craig",
+    "P:george lazenby",
+    "P:sean connery",
+    "P:timothy dalton"
+   ],
+   "surge_time_utc": "2026-11-16T18:00:00Z",
+   "class": "0-6h",
+   "gap_hours": 5.25,
+   "ko_keys": [
+    "P:daniel craig",
+    "P:george lazenby",
+    "P:michael wilson",
+    "P:sean connery",
+    "P:timothy dalton"
+   ],
+   "outlets": 792,
+   "articles": 1374,
+   "disaster": false,
+   "disaster_share": 0.19723435225618632,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-16T23:15:00Z",
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    9,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0121",
+   "keys": [
+    "O:fairfax county adult detention center",
+    "P:aubrey vaughan",
+    "P:lisa vaughan"
+   ],
+   "surge_time_utc": "2026-11-16T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 20,
+   "articles": 298,
+   "disaster": false,
+   "disaster_share": 0.05704697986577181,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0122",
+   "keys": [
+    "P:joseph gerard cancellare jr",
+    "L:plantation police department, florida, united states",
+    "O:plantation police department",
+    "P:goergina sawals"
+   ],
+   "surge_time_utc": "2026-11-17T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 29,
+   "articles": 258,
+   "disaster": false,
+   "disaster_share": 0.007751937984496124,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0123",
+   "keys": [
+    "P:mick neville"
+   ],
+   "surge_time_utc": "2026-11-17T02:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 1,
+   "articles": 196,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0124",
+   "keys": [
+    "O:united express"
+   ],
+   "surge_time_utc": "2026-11-17T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 210,
+   "articles": 298,
+   "disaster": true,
+   "disaster_share": 0.5201342281879194,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0125",
+   "keys": [
+    "P:jose manuel romualdez"
+   ],
+   "surge_time_utc": "2026-11-17T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 75,
+   "articles": 101,
+   "disaster": true,
+   "disaster_share": 0.40594059405940597,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0126",
+   "keys": [
+    "P:robert pattinson"
+   ],
+   "surge_time_utc": "2026-11-17T17:00:00Z",
+   "class": "korea_first",
+   "gap_hours": -23.0,
+   "ko_keys": [
+    "P:robert pattinson"
+   ],
+   "outlets": 422,
+   "articles": 754,
+   "disaster": false,
+   "disaster_share": 0.1724137931034483,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-16T18:00:00Z",
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    15,
+    2,
+    0,
+    3,
+    0,
+    0,
+    2,
+    1
+   ]
+  },
+  {
+   "event_id": "E0127",
+   "keys": [
+    "O:country duo group performance",
+    "P:monroe carell jr"
+   ],
+   "surge_time_utc": "2026-11-17T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 71,
+   "articles": 355,
+   "disaster": true,
+   "disaster_share": 0.8112676056338028,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0128",
+   "keys": [
+    "P:rami malek"
+   ],
+   "surge_time_utc": "2026-11-17T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 257,
+   "articles": 366,
+   "disaster": false,
+   "disaster_share": 0.28688524590163933,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0129",
+   "keys": [
+    "P:reba mcentire"
+   ],
+   "surge_time_utc": "2026-11-17T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 29,
+   "articles": 66,
+   "disaster": true,
+   "disaster_share": 0.48484848484848486,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0130",
+   "keys": [
+    "P:tim teter"
+   ],
+   "surge_time_utc": "2026-11-17T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 344,
+   "articles": 412,
+   "disaster": false,
+   "disaster_share": 0.012135922330097087,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0131",
+   "keys": [
+    "P:vanderbilt monroe carell jr"
+   ],
+   "surge_time_utc": "2026-11-17T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 3,
+   "articles": 3,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0132",
+   "keys": [
+    "L:el dorado, arkansas, united states"
+   ],
+   "surge_time_utc": "2026-11-17T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 146,
+   "articles": 225,
+   "disaster": true,
+   "disaster_share": 0.92,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0133",
+   "keys": [
+    "P:sergei aksyonov"
+   ],
+   "surge_time_utc": "2026-11-17T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 114,
+   "articles": 116,
+   "disaster": true,
+   "disaster_share": 0.9913793103448276,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0134",
+   "keys": [
+    "O:israel institute for national security",
+    "P:hamidreza azizi"
+   ],
+   "surge_time_utc": "2026-11-18T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 267,
+   "articles": 292,
+   "disaster": true,
+   "disaster_share": 0.6712328767123288,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0135",
+   "keys": [
+    "O:national security agency"
+   ],
+   "surge_time_utc": "2026-11-18T00:00:00Z",
+   "class": "korea_first",
+   "gap_hours": -3.0,
+   "ko_keys": [
+    "O:national security agency"
+   ],
+   "outlets": 710,
+   "articles": 1374,
+   "disaster": true,
+   "disaster_share": 0.6426491994177583,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-17T21:00:00Z",
+   "baseline_b": 0.14285714285714285,
+   "threshold": 1,
+   "bin_counts": [
+    5,
+    9,
+    3,
+    1,
+    7,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0136",
+   "keys": [
+    "O:chase bank"
+   ],
+   "surge_time_utc": "2026-11-18T03:00:00Z",
+   "class": "korea_first",
+   "gap_hours": -4.25,
+   "ko_keys": [
+    "O:chase the bank"
+   ],
+   "outlets": 185,
+   "articles": 207,
+   "disaster": true,
+   "disaster_share": 0.782608695652174,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-17T22:45:00Z",
+   "baseline_b": 0.14285714285714285,
+   "threshold": 1,
+   "bin_counts": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0137",
+   "keys": [
+    "P:harvey jones"
+   ],
+   "surge_time_utc": "2026-11-18T06:00:00Z",
+   "class": "6h-7d",
+   "gap_hours": 129.25,
+   "ko_keys": [
+    "P:harvey jones"
+   ],
+   "outlets": 215,
+   "articles": 328,
+   "disaster": false,
+   "disaster_share": 0.22865853658536586,
+   "window_closed": true,
+   "first_covered_utc": "2026-11-23T15:15:00Z",
+   "baseline_b": 6.857142857142857,
+   "threshold": 13.714285714285714,
+   "bin_counts": [
+    5,
+    7,
+    0,
+    0,
+    1,
+    1,
+    16,
+    7
+   ]
+  },
+  {
+   "event_id": "E0138",
+   "keys": [
+    "O:recording academy"
+   ],
+   "surge_time_utc": "2026-11-18T12:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 168,
+   "articles": 228,
+   "disaster": false,
+   "disaster_share": 0.03070175438596491,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0139",
+   "keys": [
+    "O:international crisis group"
+   ],
+   "surge_time_utc": "2026-11-18T14:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 117,
+   "articles": 136,
+   "disaster": true,
+   "disaster_share": 0.9191176470588235,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0140",
+   "keys": [
+    "P:imelda marcos"
+   ],
+   "surge_time_utc": "2026-11-18T14:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 186,
+   "articles": 213,
+   "disaster": true,
+   "disaster_share": 0.6854460093896714,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0141",
+   "keys": [
+    "L:malacanang, antique, philippines"
+   ],
+   "surge_time_utc": "2026-11-18T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 39,
+   "articles": 149,
+   "disaster": false,
+   "disaster_share": 0.21476510067114093,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0142",
+   "keys": [
+    "P:jason duval",
+    "P:lucia caminos"
+   ],
+   "surge_time_utc": "2026-11-18T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 514,
+   "articles": 835,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0143",
+   "keys": [
+    "P:adam shulman"
+   ],
+   "surge_time_utc": "2026-11-18T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 22,
+   "articles": 147,
+   "disaster": false,
+   "disaster_share": 0.027210884353741496,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0144",
+   "keys": [
+    "P:ali al salem"
+   ],
+   "surge_time_utc": "2026-11-18T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 48,
+   "articles": 108,
+   "disaster": true,
+   "disaster_share": 0.48148148148148145,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0145",
+   "keys": [
+    "P:tonia antoniazzi"
+   ],
+   "surge_time_utc": "2026-11-18T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 10,
+   "articles": 10,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0146",
+   "keys": [
+    "L:baltimore county police department, maryland, united states",
+    "L:kenwood high school, maryland, united states",
+    "O:baltimore county police department",
+    "O:maryland office of the inspector",
+    "O:lawyer committee for civil rights under law"
+   ],
+   "surge_time_utc": "2026-11-19T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 16,
+   "articles": 321,
+   "disaster": true,
+   "disaster_share": 0.9937694704049844,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0147",
+   "keys": [
+    "O:television studios",
+    "P:channing dungey",
+    "P:matt thunell"
+   ],
+   "surge_time_utc": "2026-11-19T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 38,
+   "articles": 378,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0148",
+   "keys": [
+    "O:kenwood high school in baltimore"
+   ],
+   "surge_time_utc": "2026-11-19T11:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 1,
+   "articles": 1,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0149",
+   "keys": [
+    "P:daryl kimball",
+    "O:arms control association"
+   ],
+   "surge_time_utc": "2026-11-19T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 197,
+   "articles": 207,
+   "disaster": true,
+   "disaster_share": 0.3188405797101449,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0150",
+   "keys": [
+    "O:eric church",
+    "P:eric church"
+   ],
+   "surge_time_utc": "2026-11-19T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 81,
+   "articles": 313,
+   "disaster": false,
+   "disaster_share": 0.12140575079872204,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0151",
+   "keys": [
+    "L:middletown, iowa, united states",
+    "L:danville, iowa, united states",
+    "L:west burlington, iowa, united states",
+    "O:army sustainment",
+    "O:iowa army ammunition plant in middletown",
+    "P:justine barati",
+    "L:burlington, iowa, united states"
+   ],
+   "surge_time_utc": "2026-11-19T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 241,
+   "articles": 806,
+   "disaster": true,
+   "disaster_share": 0.8610421836228288,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0152",
+   "keys": [
+    "P:mike wenninger"
+   ],
+   "surge_time_utc": "2026-11-20T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 222,
+   "articles": 262,
+   "disaster": true,
+   "disaster_share": 0.7824427480916031,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0153",
+   "keys": [
+    "O:pinal county sheriff office",
+    "P:jay stewart"
+   ],
+   "surge_time_utc": "2026-11-20T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 10,
+   "articles": 218,
+   "disaster": true,
+   "disaster_share": 0.9908256880733946,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0154",
+   "keys": [
+    "P:lesley vogel",
+    "P:brian hickerson"
+   ],
+   "surge_time_utc": "2026-11-20T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 3,
+   "articles": 308,
+   "disaster": true,
+   "disaster_share": 0.9967532467532467,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0155",
+   "keys": [
+    "O:arizona department of corrections"
+   ],
+   "surge_time_utc": "2026-11-20T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 3,
+   "articles": 4,
+   "disaster": true,
+   "disaster_share": 0.5,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0156",
+   "keys": [
+    "P:al yankovic"
+   ],
+   "surge_time_utc": "2026-11-20T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 45,
+   "articles": 139,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0157",
+   "keys": [
+    "P:hayden panettiere"
+   ],
+   "surge_time_utc": "2026-11-20T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 4,
+   "articles": 46,
+   "disaster": true,
+   "disaster_share": 0.9565217391304348,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0158",
+   "keys": [
+    "P:charlamagne tha god"
+   ],
+   "surge_time_utc": "2026-11-20T04:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 10,
+   "articles": 12,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0159",
+   "keys": [
+    "P:vella campillo"
+   ],
+   "surge_time_utc": "2026-11-20T04:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 4,
+   "articles": 4,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0160",
+   "keys": [
+    "P:joanne young",
+    "P:philip young",
+    "P:connor sanderson-doyle",
+    "P:norman macksoni"
+   ],
+   "surge_time_utc": "2026-11-20T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 72,
+   "articles": 81,
+   "disaster": true,
+   "disaster_share": 0.8024691358024691,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0161",
+   "keys": [
+    "P:sean cairncross"
+   ],
+   "surge_time_utc": "2026-11-20T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 264,
+   "articles": 391,
+   "disaster": true,
+   "disaster_share": 0.42710997442455245,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0162",
+   "keys": [
+    "P:dean hamilton",
+    "P:james foster",
+    "P:mohammed hassan"
+   ],
+   "surge_time_utc": "2026-11-20T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 11,
+   "articles": 11,
+   "disaster": true,
+   "disaster_share": 0.45454545454545453,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0163",
+   "keys": [
+    "P:douglas staiger",
+    "P:tom kane",
+    "O:education policy research",
+    "O:harvard center"
+   ],
+   "surge_time_utc": "2026-11-20T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 4,
+   "articles": 272,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0164",
+   "keys": [
+    "L:atlantic beach, florida, united states",
+    "L:duval county, florida, united states"
+   ],
+   "surge_time_utc": "2026-11-20T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 4,
+   "articles": 199,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0165",
+   "keys": [
+    "P:hannah mckay"
+   ],
+   "surge_time_utc": "2026-11-20T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 147,
+   "articles": 439,
+   "disaster": false,
+   "disaster_share": 0.002277904328018223,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0166",
+   "keys": [
+    "P:jerry holland",
+    "P:lisa herrold"
+   ],
+   "surge_time_utc": "2026-11-20T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 2,
+   "articles": 8,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0167",
+   "keys": [
+    "P:brandon strickland",
+    "P:jennifer spivey",
+    "P:scott spivey",
+    "L:horry county police department, south carolina, united states",
+    "O:horry county police department",
+    "P:charles weldon boyd",
+    "P:kenneth bradley williams"
+   ],
+   "surge_time_utc": "2026-11-20T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 7,
+   "articles": 169,
+   "disaster": true,
+   "disaster_share": 0.9704142011834319,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0168",
+   "keys": [
+    "L:nelson county, kentucky, united states"
+   ],
+   "surge_time_utc": "2026-11-20T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 2,
+   "articles": 120,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0169",
+   "keys": [
+    "L:bardstown, kentucky, united states"
+   ],
+   "surge_time_utc": "2026-11-21T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 2,
+   "articles": 24,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0170",
+   "keys": [
+    "L:horry county, south carolina, united states"
+   ],
+   "surge_time_utc": "2026-11-21T01:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 5,
+   "articles": 7,
+   "disaster": false,
+   "disaster_share": 0.2857142857142857,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0171",
+   "keys": [
+    "O:flinders university"
+   ],
+   "surge_time_utc": "2026-11-21T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 2,
+   "articles": 19,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0172",
+   "keys": [
+    "P:lauren winans"
+   ],
+   "surge_time_utc": "2026-11-21T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 1,
+   "articles": 1,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0173",
+   "keys": [
+    "O:royal variety charity"
+   ],
+   "surge_time_utc": "2026-11-21T05:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 5,
+   "articles": 5,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0174",
+   "keys": [
+    "P:jonathan rinderknecht"
+   ],
+   "surge_time_utc": "2026-11-21T11:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 173,
+   "articles": 174,
+   "disaster": true,
+   "disaster_share": 0.9942528735632183,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0175",
+   "keys": [
+    "P:oleksandr vilkul"
+   ],
+   "surge_time_utc": "2026-11-21T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 77,
+   "articles": 85,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0176",
+   "keys": [
+    "P:steve haney"
+   ],
+   "surge_time_utc": "2026-11-21T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 46,
+   "articles": 47,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0177",
+   "keys": [
+    "L:guasave, sinaloa, mexico",
+    "P:el chapo isidro",
+    "P:fausto isidro meza flores",
+    "P:meza flores",
+    "L:los mayos, sinaloa, mexico",
+    "P:omar garc",
+    "P:meza flore"
+   ],
+   "surge_time_utc": "2026-11-21T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 246,
+   "articles": 298,
+   "disaster": true,
+   "disaster_share": 0.6677852348993288,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0178",
+   "keys": [
+    "O:national crime information center"
+   ],
+   "surge_time_utc": "2026-11-21T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 125,
+   "articles": 139,
+   "disaster": true,
+   "disaster_share": 0.3597122302158273,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0179",
+   "keys": [
+    "P:juan carlos navarro",
+    "P:alden meyer"
+   ],
+   "surge_time_utc": "2026-11-22T13:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 281,
+   "articles": 299,
+   "disaster": true,
+   "disaster_share": 0.802675585284281,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0180",
+   "keys": [
+    "P:daniel jarvis"
+   ],
+   "surge_time_utc": "2026-11-22T13:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 71,
+   "articles": 83,
+   "disaster": false,
+   "disaster_share": 0.03614457831325301,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0181",
+   "keys": [
+    "P:rachel cleetus",
+    "O:union of concerned scientists"
+   ],
+   "surge_time_utc": "2026-11-22T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 173,
+   "articles": 239,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0182",
+   "keys": [
+    "P:darragh obrien",
+    "P:murat kurum"
+   ],
+   "surge_time_utc": "2026-11-22T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 537,
+   "articles": 812,
+   "disaster": true,
+   "disaster_share": 0.5899014778325123,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0183",
+   "keys": [
+    "P:harjeet singh"
+   ],
+   "surge_time_utc": "2026-11-22T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 30,
+   "articles": 31,
+   "disaster": true,
+   "disaster_share": 0.7741935483870968,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0184",
+   "keys": [
+    "L:kaliningrad, kaliningradskaya oblast', russia",
+    "L:baltiysk, kaliningradskaya oblast', russia",
+    "P:mykola osadnyi",
+    "P:olena kharkavliuk"
+   ],
+   "surge_time_utc": "2026-11-22T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 256,
+   "articles": 305,
+   "disaster": true,
+   "disaster_share": 0.9540983606557377,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0185",
+   "keys": [
+    "P:hamish falconer"
+   ],
+   "surge_time_utc": "2026-11-22T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 31,
+   "articles": 35,
+   "disaster": false,
+   "disaster_share": 0.11428571428571428,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0186",
+   "keys": [
+    "L:serang, banten, indonesia",
+    "P:fonusa agung mulia",
+    "L:banten, sumatera utara, indonesia"
+   ],
+   "surge_time_utc": "2026-11-23T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 316,
+   "articles": 348,
+   "disaster": true,
+   "disaster_share": 0.9540229885057471,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0187",
+   "keys": [
+    "P:molly meldrum"
+   ],
+   "surge_time_utc": "2026-11-23T06:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 100,
+   "articles": 140,
+   "disaster": false,
+   "disaster_share": 0.1357142857142857,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0188",
+   "keys": [
+    "O:iowa environmental council"
+   ],
+   "surge_time_utc": "2026-11-23T09:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 138,
+   "articles": 312,
+   "disaster": true,
+   "disaster_share": 0.9935897435897436,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0189",
+   "keys": [
+    "P:maxx morando"
+   ],
+   "surge_time_utc": "2026-11-23T10:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 218,
+   "articles": 761,
+   "disaster": false,
+   "disaster_share": 0.013140604467805518,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0190",
+   "keys": [
+    "P:ian molly meldrum"
+   ],
+   "surge_time_utc": "2026-11-23T11:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 131,
+   "articles": 134,
+   "disaster": false,
+   "disaster_share": 0.022388059701492536,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0191",
+   "keys": [
+    "P:chuck hubbard"
+   ],
+   "surge_time_utc": "2026-11-23T12:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 107,
+   "articles": 118,
+   "disaster": true,
+   "disaster_share": 0.6101694915254238,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0192",
+   "keys": [
+    "O:benghazi naval"
+   ],
+   "surge_time_utc": "2026-11-23T13:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 179,
+   "articles": 194,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0193",
+   "keys": [
+    "P:steph parker"
+   ],
+   "surge_time_utc": "2026-11-23T13:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 241,
+   "articles": 253,
+   "disaster": true,
+   "disaster_share": 0.5691699604743083,
+   "window_closed": true,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0194",
+   "keys": [
+    "P:theresa may"
+   ],
+   "surge_time_utc": "2026-11-23T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 168,
+   "articles": 175,
+   "disaster": false,
+   "disaster_share": 0.017142857142857144,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0195",
+   "keys": [
+    "L:palm springs, california, united states",
+    "P:billy ray cyrus",
+    "P:tish cyrus"
+   ],
+   "surge_time_utc": "2026-11-23T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 125,
+   "articles": 573,
+   "disaster": false,
+   "disaster_share": 0.031413612565445025,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0196",
+   "keys": [
+    "O:confederation of british industry"
+   ],
+   "surge_time_utc": "2026-11-23T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 111,
+   "articles": 170,
+   "disaster": true,
+   "disaster_share": 0.36470588235294116,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0197",
+   "keys": [
+    "L:northlake, louisiana, united states",
+    "L:pearl river county, mississippi, united states",
+    "O:northlake nature center",
+    "P:bret ibert",
+    "P:jared schurr",
+    "P:lizeht rodriguez",
+    "P:woodrow scott",
+    "O:tammany parish sheriff office"
+   ],
+   "surge_time_utc": "2026-11-23T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 8,
+   "articles": 196,
+   "disaster": true,
+   "disaster_share": 0.9846938775510204,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0198",
+   "keys": [
+    "O:national health interview"
+   ],
+   "surge_time_utc": "2026-11-24T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 8,
+   "articles": 8,
+   "disaster": false,
+   "disaster_share": 0.125,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0199",
+   "keys": [
+    "O:national death index"
+   ],
+   "surge_time_utc": "2026-11-24T10:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 0,
+   "articles": 0,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0200",
+   "keys": [
+    "O:norfolk police",
+    "P:anmer hall",
+    "P:michael fagan",
+    "P:windsor castle"
+   ],
+   "surge_time_utc": "2026-11-24T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 462,
+   "articles": 1277,
+   "disaster": true,
+   "disaster_share": 0.7039937353171496,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0201",
+   "keys": [
+    "P:dan depodwin",
+    "P:pam crawford",
+    "P:rainnelle nagasako",
+    "P:macy herald square"
+   ],
+   "surge_time_utc": "2026-11-24T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 142,
+   "articles": 658,
+   "disaster": true,
+   "disaster_share": 0.9711246200607903,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0202",
+   "keys": [
+    "P:rodney johnson"
+   ],
+   "surge_time_utc": "2026-11-24T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 66,
+   "articles": 514,
+   "disaster": false,
+   "disaster_share": 0.1303501945525292,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0203",
+   "keys": [
+    "P:guillermo alejandro batres"
+   ],
+   "surge_time_utc": "2026-11-24T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 9,
+   "articles": 269,
+   "disaster": true,
+   "disaster_share": 0.9702602230483272,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0204",
+   "keys": [
+    "O:umatilla national forest"
+   ],
+   "surge_time_utc": "2026-11-24T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 9,
+   "articles": 88,
+   "disaster": false,
+   "disaster_share": 0.022727272727272728,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0205",
+   "keys": [
+    "O:american christmas tree association",
+    "P:leslie buckendorf",
+    "P:marsha gray"
+   ],
+   "surge_time_utc": "2026-11-24T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 5,
+   "articles": 84,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0206",
+   "keys": [
+    "L:huntington woods, michigan, united states",
+    "P:james brennan",
+    "P:jim brennan",
+    "P:logan coomes"
+   ],
+   "surge_time_utc": "2026-11-25T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 6,
+   "articles": 27,
+   "disaster": true,
+   "disaster_share": 0.9629629629629629,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0207",
+   "keys": [
+    "P:abrego garcia"
+   ],
+   "surge_time_utc": "2026-11-25T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 149,
+   "articles": 257,
+   "disaster": false,
+   "disaster_share": 0.17509727626459143,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0208",
+   "keys": [
+    "P:arilen ndoci",
+    "P:mirgen doku"
+   ],
+   "surge_time_utc": "2026-11-25T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 156,
+   "articles": 187,
+   "disaster": false,
+   "disaster_share": 0.12299465240641712,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0209",
+   "keys": [
+    "P:neil kenward"
+   ],
+   "surge_time_utc": "2026-11-25T18:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 82,
+   "articles": 88,
+   "disaster": false,
+   "disaster_share": 0.011363636363636364,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0210",
+   "keys": [
+    "P:eric shirley"
+   ],
+   "surge_time_utc": "2026-11-25T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 159,
+   "articles": 286,
+   "disaster": true,
+   "disaster_share": 0.993006993006993,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0211",
+   "keys": [
+    "P:kilmar abrego garcia",
+    "P:simon sandoval-moshenberg"
+   ],
+   "surge_time_utc": "2026-11-25T20:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 99,
+   "articles": 112,
+   "disaster": false,
+   "disaster_share": 0.21428571428571427,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0212",
+   "keys": [
+    "L:phoenix sky harbor international airport, arizona, united states",
+    "O:phoenix sky harbor international airport"
+   ],
+   "surge_time_utc": "2026-11-25T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 10,
+   "articles": 232,
+   "disaster": true,
+   "disaster_share": 0.9956896551724138,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0213",
+   "keys": [
+    "P:megan hilty",
+    "P:jack mcbrayer",
+    "P:janet mcteer",
+    "P:melissa joan hart",
+    "P:holly robinson peete"
+   ],
+   "surge_time_utc": "2026-11-25T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 54,
+   "articles": 570,
+   "disaster": true,
+   "disaster_share": 0.9719298245614035,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0214",
+   "keys": [
+    "P:andy taylor",
+    "P:duran duran",
+    "P:simon le bon"
+   ],
+   "surge_time_utc": "2026-11-26T00:00:00Z",
+   "class": "0-6h",
+   "gap_hours": 2.0,
+   "ko_keys": [
+    "P:andy taylor"
+   ],
+   "outlets": 662,
+   "articles": 1327,
+   "disaster": true,
+   "disaster_share": 0.6940467219291635,
+   "window_closed": false,
+   "first_covered_utc": "2026-11-26T02:00:00Z",
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    3,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0215",
+   "keys": [
+    "P:tracey taylor"
+   ],
+   "surge_time_utc": "2026-11-26T02:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 22,
+   "articles": 242,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0216",
+   "keys": [
+    "P:loren alikhan"
+   ],
+   "surge_time_utc": "2026-11-26T09:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 118,
+   "articles": 146,
+   "disaster": true,
+   "disaster_share": 0.6575342465753424,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0217",
+   "keys": [
+    "P:le bon"
+   ],
+   "surge_time_utc": "2026-11-26T11:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 59,
+   "articles": 61,
+   "disaster": false,
+   "disaster_share": 0.19672131147540983,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0218",
+   "keys": [
+    "L:pacifica, california, united states"
+   ],
+   "surge_time_utc": "2026-11-26T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 372,
+   "articles": 405,
+   "disaster": true,
+   "disaster_share": 0.9950617283950617,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0219",
+   "keys": [
+    "O:brexit party"
+   ],
+   "surge_time_utc": "2026-11-26T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 6,
+   "articles": 6,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0220",
+   "keys": [
+    "P:mason rudolph"
+   ],
+   "surge_time_utc": "2026-11-27T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 81,
+   "articles": 887,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0221",
+   "keys": [
+    "L:stinson beach, california, united states"
+   ],
+   "surge_time_utc": "2026-11-27T02:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 24,
+   "articles": 25,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0222",
+   "keys": [
+    "L:margate city, new jersey, united states"
+   ],
+   "surge_time_utc": "2026-11-27T06:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 43,
+   "articles": 43,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0223",
+   "keys": [
+    "P:mike mccarthy"
+   ],
+   "surge_time_utc": "2026-11-27T06:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 97,
+   "articles": 197,
+   "disaster": false,
+   "disaster_share": 0.005076142131979695,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0224",
+   "keys": [
+    "P:aaron rodgers",
+    "P:jonah coleman",
+    "P:sean payton"
+   ],
+   "surge_time_utc": "2026-11-27T10:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 107,
+   "articles": 647,
+   "disaster": false,
+   "disaster_share": 0.0015455950540958269,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0225",
+   "keys": [
+    "O:american astronomical society"
+   ],
+   "surge_time_utc": "2026-11-27T13:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 33,
+   "articles": 39,
+   "disaster": true,
+   "disaster_share": 0.41025641025641024,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0226",
+   "keys": [
+    "O:edinburgh city chambers supreme court",
+    "P:colin smyth"
+   ],
+   "surge_time_utc": "2026-11-27T15:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 1,
+   "articles": 1,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0227",
+   "keys": [
+    "P:scott j wahl",
+    "L:borough of avalon, new jersey, united states"
+   ],
+   "surge_time_utc": "2026-11-27T16:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 62,
+   "articles": 65,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0228",
+   "keys": [
+    "O:paris court"
+   ],
+   "surge_time_utc": "2026-11-27T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 2,
+   "articles": 2,
+   "disaster": false,
+   "disaster_share": 0.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0229",
+   "keys": [
+    "O:sensormatic solutions"
+   ],
+   "surge_time_utc": "2026-11-27T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 88,
+   "articles": 119,
+   "disaster": true,
+   "disaster_share": 0.773109243697479,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0230",
+   "keys": [
+    "O:national retail federation"
+   ],
+   "surge_time_utc": "2026-11-27T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 247,
+   "articles": 326,
+   "disaster": false,
+   "disaster_share": 0.29754601226993865,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0231",
+   "keys": [
+    "O:national cyber security centre"
+   ],
+   "surge_time_utc": "2026-11-27T23:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 204,
+   "articles": 822,
+   "disaster": false,
+   "disaster_share": 0.009732360097323601,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0232",
+   "keys": [
+    "O:government cyber coordination centre"
+   ],
+   "surge_time_utc": "2026-11-28T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 88,
+   "articles": 94,
+   "disaster": false,
+   "disaster_share": 0.05319148936170213,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0233",
+   "keys": [
+    "P:ceinwen giles",
+    "L:scafell pike, cumbria, united kingdom",
+    "P:james middleton"
+   ],
+   "surge_time_utc": "2026-11-28T02:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 135,
+   "articles": 155,
+   "disaster": true,
+   "disaster_share": 0.6516129032258065,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0234",
+   "keys": [
+    "P:m v pacific archer"
+   ],
+   "surge_time_utc": "2026-11-28T08:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 45,
+   "articles": 63,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0235",
+   "keys": [
+    "P:jim mccabe",
+    "O:lisa richards agency",
+    "P:barry walsh",
+    "P:jim mccabe brian"
+   ],
+   "surge_time_utc": "2026-11-28T13:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 118,
+   "articles": 179,
+   "disaster": true,
+   "disaster_share": 0.49162011173184356,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0236",
+   "keys": [
+    "P:diana johnson",
+    "P:henry gregg"
+   ],
+   "surge_time_utc": "2026-11-28T13:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 54,
+   "articles": 67,
+   "disaster": false,
+   "disaster_share": 0.07462686567164178,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0237",
+   "keys": [
+    "L:las malvinas, mendoza, argentina"
+   ],
+   "surge_time_utc": "2026-11-28T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 13,
+   "articles": 13,
+   "disaster": true,
+   "disaster_share": 0.9230769230769231,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0238",
+   "keys": [
+    "P:andar ser",
+    "P:farid dehqan",
+    "P:haq bayan"
+   ],
+   "surge_time_utc": "2026-11-28T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 122,
+   "articles": 131,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0239",
+   "keys": [
+    "O:government cyber centre"
+   ],
+   "surge_time_utc": "2026-11-28T19:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 168,
+   "articles": 646,
+   "disaster": false,
+   "disaster_share": 0.0030959752321981426,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0240",
+   "keys": [
+    "L:niddrie, western australia, australia"
+   ],
+   "surge_time_utc": "2026-11-28T21:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 83,
+   "articles": 202,
+   "disaster": true,
+   "disaster_share": 0.6089108910891089,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0241",
+   "keys": [
+    "P:gloria gaynor"
+   ],
+   "surge_time_utc": "2026-11-28T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 98,
+   "articles": 103,
+   "disaster": true,
+   "disaster_share": 0.9320388349514563,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0242",
+   "keys": [
+    "P:jo lloyd"
+   ],
+   "surge_time_utc": "2026-11-28T22:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 157,
+   "articles": 241,
+   "disaster": true,
+   "disaster_share": 0.946058091286307,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0243",
+   "keys": [
+    "P:forhad hussain"
+   ],
+   "surge_time_utc": "2026-11-29T00:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 25,
+   "articles": 25,
+   "disaster": true,
+   "disaster_share": 0.96,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0244",
+   "keys": [
+    "L:herald square, new york, united states"
+   ],
+   "surge_time_utc": "2026-11-29T02:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [
+    "L:herald square, new york, united states"
+   ],
+   "outlets": 58,
+   "articles": 58,
+   "disaster": true,
+   "disaster_share": 0.9655172413793104,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.14285714285714285,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0245",
+   "keys": [
+    "O:grosvenor gardens police",
+    "P:cllr mirza",
+    "P:mehmood mirza",
+    "O:police directorate of professional standards"
+   ],
+   "surge_time_utc": "2026-11-29T03:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 139,
+   "articles": 173,
+   "disaster": true,
+   "disaster_share": 0.3352601156069364,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0246",
+   "keys": [
+    "P:brian wilson",
+    "P:katie altman",
+    "P:mike love",
+    "P:al jardine",
+    "P:john stamos",
+    "P:carl wilson",
+    "P:dennis wilson"
+   ],
+   "surge_time_utc": "2026-11-29T08:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 815,
+   "articles": 1198,
+   "disaster": true,
+   "disaster_share": 0.6260434056761269,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0247",
+   "keys": [
+    "P:vitalii dyakivnych",
+    "L:kremenchuk, poltavs'ka oblast', ukraine"
+   ],
+   "surge_time_utc": "2026-11-29T17:00:00Z",
+   "class": "none_within_7d",
+   "gap_hours": null,
+   "ko_keys": [],
+   "outlets": 163,
+   "articles": 164,
+   "disaster": true,
+   "disaster_share": 1.0,
+   "window_closed": false,
+   "first_covered_utc": null,
+   "baseline_b": 0.0,
+   "threshold": 1,
+   "bin_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0248",
+   "keys": [
+    "P:alberto nunez feijoo",
+    "P:francisco franco",
+    "O:popular party"
+   ],
+   "surge_time_utc": "2026-11-30T00:00:00Z",
+   "class": "korea_first",
+   "gap_hours": -13.5,
+   "ko_keys": [
+    "P:francisco franco"
+   ],
+   "outlets": 507,
+   "articles": 907,
+   "disaster": true,
+   "disaster_share": 0.4597574421168688,
+   "window_closed": false,
+   "first_covered_utc": "2026-11-29T10:30:00Z",
+   "baseline_b": 0.5714285714285714,
+   "threshold": 2.0,
+   "bin_counts": [
+    10,
+    15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "event_id": "E0249",
+   "keys": [
+    "P:pedro sanchez"
+   ],
+   "surge_time_utc": "2026-11-30T12:00:00Z",
+   "class": "korea_first",
+   "gap_hours": -13.0,
+   "ko_keys": [
+    "P:pedro sanchez"
+   ],
+   "outlets": 44,
+   "articles": 51,
+   "disaster": false,
+   "disaster_share": 0.17647058823529413,
+   "window_closed": false,
+   "first_covered_utc": "2026-11-29T23:00:00Z",
+   "baseline_b": 0.14285714285714285,
+   "threshold": 1,
+   "bin_counts": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "seconds": 83.2
+}
