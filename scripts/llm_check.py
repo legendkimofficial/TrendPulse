@@ -1,5 +1,13 @@
-"""Solar connection check (step 14): which variables are set (never their values), provider and model,
-leftover LLM_* variables, and one "안녕" call (20 s timeout). Prints only success / failure.
+"""LLM connection check (step 14): provider chosen like trendpulse/gkg_agent.provider (LLM_* first, then
+UPSTAGE_*, then offline), its name, base URL and model (never the key), and one "안녕" call (timeout 20 s, Gemini 60 s):
+success, or the error message. On failure it stops there.
+
+On success, --events N (default 5): N events whose 7-day Korean window is closed, from the frozen
+experiments/results/gkg/live/eval_2026-11-30.json (most outlets first, then event id), titles rebuilt as in
+scripts/gkg_l3h_sample.py (en state surge times + en slim files, 24 h, representative_articles, up to 5).
+Korean search terms and a card summary are asked once per event (caches and LLM log in a temporary folder,
+data/gdelt_live is not written); the results are printed and saved to
+experiments/results/gkg/live/llm_check_events_<UTC time>.json. --events 0 skips this.
 
 With --cards N: also build the live cards from the saved en / ko states (read only) into a temporary
 folder, with the Solar terms + summaries and a Google News recheck of at most N events (caches and the
@@ -7,7 +15,7 @@ LLM log in that temporary folder; data/gdelt_live is not written), and save the 
 experiments/results/gkg/live/llm_check_<UTC time>.json.
 
   python scripts/llm_check.py
-  python scripts/llm_check.py --cards 5
+  python scripts/llm_check.py --events 0 --cards 5
 """
 from __future__ import annotations
 
@@ -18,7 +26,91 @@ import time
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 os.chdir(REPO)
-from trendpulse.gkg_llm import SolarClient, host_of, leftover_llm_vars, solar_config  # noqa: E402
+from trendpulse.gkg_llm import SolarClient, leftover_llm_vars, llm_config  # noqa: E402
+
+EVAL_JSON = os.path.join("experiments", "results", "gkg", "live", "eval_2026-11-30.json")
+
+
+def sha256(path: str) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def events_check(n: int, cfg: dict) -> None:
+    import json
+    import shutil
+    import tempfile
+    from datetime import datetime, timezone
+    from trendpulse import gkg_gap, gkg_truth
+    from trendpulse.gkg_l3h import parse_utc
+    from trendpulse.gkg_live import load_state
+    from trendpulse.gkg_llm import CardLlm, now_iso, representative_articles
+    t0 = time.time()
+    with open(EVAL_JSON, encoding="utf-8") as f:
+        events = json.load(f)["events"]
+    closed = [e for e in events if e.get("window_closed")]
+    picked = sorted(closed, key=lambda e: (-(e.get("outlets") or 0), e["event_id"]))[:n]
+    print(f"\n[events] 창이 닫힌 사건 {len(closed)}개 중 {len(picked)}개 (보도 매체 수 많은 순)")
+    state = os.path.join("data", "gdelt_live", "state", "en.pkl")
+    en, _, _ = load_state(state)
+    surge = gkg_gap.surge_times(en.new_events)
+    keys = sorted({k for e in picked for k in e["keys"]})
+    day = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d")  # noqa: E731
+    ts = [parse_utc(e["surge_time_utc"]) for e in picked]
+    idx = gkg_truth.index_slim_articles(os.path.join("data", "gdelt_live", "en"), day(min(ts)), day(max(ts) + 86400), keys)
+    tmp = tempfile.mkdtemp(prefix="llm_check_")
+    rows = []
+    try:
+        llm = CardLlm.from_env(tmp)
+        for e in picked:
+            st = min(surge[k] for k in e["keys"])
+            src = representative_articles(gkg_gap.event_articles(e["keys"], surge, idx, 24))
+            tr = llm.korean_terms(e["keys"], st, src)
+            sm = llm.card_summary(e["keys"], st, src)
+            rows.append({"event_id": e["event_id"], "keys": e["keys"], "surge_time_utc": e["surge_time_utc"],
+                         "surge_recomputed_utc": now_iso(st), "outlets": e.get("outlets"), "v1_class": e["class"],
+                         "titles": [s["title"] for s in src],
+                         "terms": {k: tr.get(k) for k in ("status", "terms", "error", "raw") if tr.get(k) is not None},
+                         "summary": {k: sm.get(k) for k in ("status", "title", "lines", "cited", "error", "raw")
+                                     if sm.get(k) is not None}})
+            r = rows[-1]
+            print(f"\n{e['event_id']}  {', '.join(e['keys'])}  surge {e['surge_time_utc']}  매체 {e.get('outlets')}")
+            for s in src:
+                print(f"  [{s['n']}] {s['title']}")
+            t = r["terms"]
+            print(f"  검색어: {t.get('terms') if t['status'] == 'ok' else t['status'] + ' - ' + str(t.get('error'))}")
+            m = r["summary"]
+            if m["status"] == "ok":
+                print(f"  요약 제목: {m['title']}")
+                for x in m["lines"]:
+                    print(f"    {x}")
+            else:
+                print(f"  요약: {m['status']} - {m.get('error')}" + (f"\n    원문: {m['raw'][:200]}" if m.get("raw") else ""))
+        log = []
+        lp = os.path.join(tmp, "llm", "llm_log.jsonl")
+        if os.path.exists(lp):
+            with open(lp, encoding="utf-8") as f:
+                log = [json.loads(x) for x in f]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    out = {"command": " ".join([os.path.basename(sys.executable)] + sys.argv), "run_at_utc": now_iso(),
+           "provider": cfg["name"], "base_url": cfg["base"], "model": cfg["model"],
+           "selection": "window_closed events of eval_2026-11-30.json, outlets desc then event_id, first N",
+           "inputs": {"eval": {"file": EVAL_JSON.replace(os.sep, "/"), "sha256": sha256(EVAL_JSON)},
+                      "en_state": {"file": state.replace(os.sep, "/"), "sha256": sha256(state)}},
+           "events": rows, "llm": llm.public(),
+           "llm_log": [{k: x.get(k) for k in ("utc", "purpose", "event", "model", "response_model", "status", "error",
+                                              "seconds", "usage")} for x in log],
+           "seconds": round(time.time() - t0, 1)}
+    path = os.path.join("experiments", "results", "gkg", "live",
+                        f"llm_check_events_{out['run_at_utc'].replace(':', '').replace('-', '')}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    print(f"\n[events] 검색어 {llm.stats['terms']}, 요약 {llm.stats['summary']}; saved {path} ({out['seconds']} s)")
 
 
 def cards_check(n: int, call_ok: bool, model: str | None) -> None:
@@ -74,25 +166,34 @@ def cards_check(n: int, call_ok: bool, model: str | None) -> None:
 def main() -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--cards", type=int, default=0, help="also build cards read-only with N rechecks")
+    ap.add_argument("--events", type=int, default=5, help="after a successful call: N closed events (0 = skip)")
+    ap.add_argument("--cards", type=int, default=0, help="after a successful call: build cards read-only with N rechecks")
     args = ap.parse_args()
-    for name in ("UPSTAGE_API_KEY", "UPSTAGE_MODEL", "UPSTAGE_BASE_URL"):
+    for name in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "UPSTAGE_API_KEY", "UPSTAGE_BASE_URL", "UPSTAGE_MODEL"):
         print(f"{name}: {'있음' if os.environ.get(name, '').strip() else '없음'}")
-    left = leftover_llm_vars()
-    print("LLM_* 남은 변수: " + (", ".join(left) + "  (gkg_agent.py 질문 답변은 LLM_* 를 먼저 씀)" if left else "없음"))
-    cfg = solar_config()
+    cfg = llm_config()
     if cfg is None:
-        print("provider: 없음 (UPSTAGE_API_KEY 없음) -> 오프라인")
+        left = leftover_llm_vars()
+        print("provider: 오프라인 (LLM_* 세 개 모두 또는 UPSTAGE_API_KEY 없음)" + (f"; 설정된 LLM_*: {', '.join(left)}" if left else ""))
         return 1
-    print(f"provider: solar  model: {cfg['model']}  host: {host_of(cfg['base'])}")
+    if cfg.get("note"):
+        print(f"참고: {cfg['note']}")
+    print(f"provider: {cfg['name']} ({cfg['label']})\nbase URL: {cfg['base']}\nmodel: {cfg['model']}")
     c = SolarClient(cfg, None, "connection_check", budget_seconds=None)
+    print(f"timeout: {c.timeout:g} s" + (f", reasoning_effort: {c.effort}" if c.effort else ""))
     t0 = time.time()
-    r = c.chat("check", [{"role": "user", "content": "안녕"}], max_tokens=20)
+    r = c.chat("check", [{"role": "user", "content": "안녕"}], max_tokens=400)
     ok = r["status"] == "ok" and bool(r.get("content", "").strip())
-    print(f"'안녕' 호출: {'성공' if ok else '실패'} ({time.time() - t0:.1f} s)" + ("" if ok else f" - {r.get('error')}"))
+    err = r.get("error") or ("빈 응답(content 없음)" if r["status"] == "ok" else None)
+    print(f"'안녕' 호출: {'성공' if ok else '실패'} ({time.time() - t0:.1f} s)"
+          + (f" - 응답: {r['content'].strip()[:80]!r}" if ok else f" - 오류: {err}"))
+    if not ok:
+        return 2
+    if args.events:
+        events_check(args.events, cfg)
     if args.cards:
         cards_check(args.cards, ok, cfg["model"])
-    return 0 if ok else 2
+    return 0
 
 
 if __name__ == "__main__":

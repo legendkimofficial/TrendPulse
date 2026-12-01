@@ -166,10 +166,11 @@ def ask(reader: CacheReader, question: str, t: int | None = None, key: str | Non
     return out
 
 
-def provider() -> dict:
-    """Which model API to use, from the environment: LLM_* (OpenAI-compatible), then UPSTAGE_*,
-    then offline. The returned dict holds the key for the caller; public_provider() drops it."""
-    env = os.environ
+def provider(env=None) -> dict:
+    """Which model API to use, from the environment (``env``, default os.environ): LLM_* (OpenAI-compatible),
+    then UPSTAGE_*, then offline. The returned dict holds the key for the caller; public_provider() drops it.
+    Also used by trendpulse/gkg_llm.py (live card terms and summaries)."""
+    env = os.environ if env is None else env
     llm_key = env.get("LLM_API_KEY", "").strip()
     llm_base = env.get("LLM_BASE_URL", "").strip().rstrip("/")
     llm_model = env.get("LLM_MODEL", "").strip()
@@ -181,8 +182,9 @@ def provider() -> dict:
         note = f"LLM_* 설정이 일부만 있어({', '.join(missing)} 없음) 사용하지 않았습니다."
     up_key = env.get("UPSTAGE_API_KEY", "").strip()
     if up_key:
-        return {"name": "solar", "label": "Solar", "base": env.get("UPSTAGE_BASE_URL", DEFAULT_BASE_URL).strip().rstrip("/"),
-                "model": env.get("UPSTAGE_MODEL", DEFAULT_MODEL).strip(), "key": up_key, "note": note}
+        return {"name": "solar", "label": "Solar",
+                "base": (env.get("UPSTAGE_BASE_URL", "").strip() or DEFAULT_BASE_URL).rstrip("/"),
+                "model": env.get("UPSTAGE_MODEL", "").strip() or DEFAULT_MODEL, "key": up_key, "note": note}
     return {"name": "offline", "label": "오프라인", "base": None, "model": None, "key": None, "note": note}
 
 

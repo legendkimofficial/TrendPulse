@@ -86,7 +86,7 @@ def offline_summary(card: dict) -> str:
 
 
 def llm_summary(card: dict, llm=None) -> dict | None:
-    """Solar summary of the card (trendpulse/gkg_llm.py): {"provider", "model", "title", "lines", "cited"}
+    """LLM summary of the card (trendpulse/gkg_llm.py): {"provider", "model", "title", "lines", "cited"}
     built from card["sources"], or None (no LLM, failed call, broken JSON or a cited number that is not
     one of the sources) -> the offline summary is shown. The attempt's status is kept in summary_llm_status."""
     if llm is None:
@@ -95,8 +95,9 @@ def llm_summary(card: dict, llm=None) -> dict | None:
     card["summary_llm_status"] = {k: r.get(k) for k in ("status", "error", "cached") if r.get(k) is not None}
     if r.get("status") != "ok":
         return None
-    return {"provider": "Solar", "model": r.get("model"), "title": r["title"], "lines": r["lines"],
-            "cited": r["cited"], "label": "LLM 요약(Solar)"}
+    lab = getattr(llm, "label", None) or "Solar"
+    return {"provider": lab, "model": r.get("model"), "title": r["title"], "lines": r["lines"],
+            "cited": r["cited"], "label": f"LLM 요약({lab})"}
 
 
 def korean_status(row: dict, now: float) -> dict:

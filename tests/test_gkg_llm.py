@@ -45,7 +45,7 @@ class LlmTest(unittest.TestCase):
 
     def llm(self, post, **kw):
         mk = lambda p: M.SolarClient(CFG, self.log, p, post=post, clock=lambda: 0.0, **kw)  # noqa: E731
-        return M.CardLlm(self.dir, mk("korean_terms"), mk("card_summary"))
+        return M.CardLlm(self.dir, mk("korean_terms"), mk("card_summary"), sleep=lambda s: None)
 
     def log_rows(self):
         with open(self.log, encoding="utf-8") as f:
@@ -169,6 +169,124 @@ class LlmTest(unittest.TestCase):
         self.assertEqual((x["label"], x["provider"], x["title"]), ("LLM 요약(Solar)", "Solar", "크라쿠프 총격"))
 
 
+    # ------------------------------------------------------------------ z.ai / reasoning models
+    def test_empty_content_with_reasoning_only(self):
+        body = {"choices": [{"message": {"content": "", "reasoning_content": "Let me think..."},
+                             "finish_reason": "length"}], "model": "glm-4.7-flash"}
+        post = FakePost(body, {"choices": [{"message": {"content": None}}]})
+        llm = self.llm(post)
+        r = llm.korean_terms(["L:k"], S, self.sources())
+        self.assertEqual((r["status"], r["error"]), ("empty", "empty(추론만)"))
+        self.assertIsNone(llm.cached_terms(["L:k"], S))                 # not cached: asked again later
+        self.assertEqual(llm.stats["terms"]["empty"], 1)
+        r2 = llm.card_summary(["L:k"], S, self.sources())
+        self.assertEqual((r2["status"], r2["error"]), ("empty", "empty"))
+        rows = self.log_rows()
+        self.assertEqual([x["status"] for x in rows], ["empty", "empty"])
+        self.assertEqual(rows[0]["reasoning_chars"], len("Let me think..."))
+        self.assertEqual([c["payload"]["max_tokens"] for c in post.calls], [800, 1200])
+        self.assertNotIn("thinking", post.calls[0]["payload"])          # not z.ai
+
+    def test_zai_disables_thinking(self):
+        post = FakePost('{"terms": ["크라쿠프 총격"]}')
+        c = M.SolarClient(dict(CFG, base="https://api.z.ai/api/paas/v4"), None, "x", post=post, clock=lambda: 0.0)
+        self.assertEqual(c.chat("e", [{"role": "user", "content": "hi"}])["status"], "ok")
+        self.assertEqual(post.calls[0]["payload"]["thinking"], {"type": "disabled"})
+        self.assertFalse(M.is_zai("https://api.z.ai.evil.test/v1"))
+
+    def test_gemini_reasoning_effort_timeout_and_400_fallback(self):
+        import io
+        import urllib.error
+        gem = dict(CFG, base="https://generativelanguage.googleapis.com/v1beta/openai")
+        post = FakePost('{"terms": ["크라쿠프 총격"]}')
+        c = M.SolarClient(gem, None, "x", post=post, clock=lambda: 0.0)
+        self.assertEqual(c.chat("e", [{"role": "user", "content": "hi"}])["status"], "ok")
+        self.assertEqual(post.calls[0]["payload"]["reasoning_effort"], "minimal")
+        self.assertNotIn("thinking", post.calls[0]["payload"])
+        self.assertEqual((c.timeout, post.calls[0]["timeout"]), (60.0, 60.0))
+        self.assertFalse(M.is_gemini("https://generativelanguage.googleapis.com.evil.test/v1"))
+        # not Gemini: no reasoning_effort, 20 s
+        post2 = FakePost("ok")
+        c2 = M.SolarClient(CFG, None, "x", post=post2, clock=lambda: 0.0)
+        c2.chat("e", [])
+        self.assertNotIn("reasoning_effort", post2.calls[0]["payload"])
+        self.assertEqual(c2.timeout, 20.0)
+        # 400 on "minimal" -> once more with "low" (no wait), kept for the next call
+        def http(code):
+            return urllib.error.HTTPError("u", code, "x", {}, io.BytesIO(b'{"error": {"message": "bad effort"}}'))
+        slept = []
+        post3 = FakePost(http(400), "first", "second")
+        c3 = M.SolarClient(gem, self.log, "x", post=post3, clock=lambda: 0.0, sleep=slept.append)
+        self.assertEqual(c3.chat("e", [])["content"], "first")
+        self.assertEqual(c3.chat("e", [])["content"], "second")
+        self.assertEqual([x["payload"]["reasoning_effort"] for x in post3.calls], ["minimal", "low", "low"])
+        self.assertEqual((slept, c3.calls, c3.errors), ([], 2, 0))
+        rows = self.log_rows()
+        self.assertEqual(rows[0]["retry_with"], {"reasoning_effort": "low"})
+        self.assertEqual([r["reasoning_effort"] for r in rows], ["minimal", "low", "low"])
+        # 400 again with "low": not retried a second time
+        post4 = FakePost(http(400), http(400), "unused")
+        c4 = M.SolarClient(gem, None, "x", post=post4, clock=lambda: 0.0, sleep=slept.append)
+        self.assertEqual(c4.chat("e", [])["error"], "HTTPError 400: bad effort")
+        self.assertEqual(len(post4.calls), 2)
+        # 400 for a non-Gemini host: no fallback
+        post5 = FakePost(http(400), "unused")
+        c5 = M.SolarClient(CFG, None, "x", post=post5, clock=lambda: 0.0)
+        self.assertEqual(c5.chat("e", [])["status"], "error")
+        self.assertEqual(len(post5.calls), 1)
+
+    def test_json_in_code_block_think_and_prose(self):
+        cases = ['설명입니다.\n```json\n{"terms": ["크라쿠프 총격"]}\n```\n끝 {참고}',
+                 '<think>{"terms": ["생각 중"]} hmm</think>\n{"terms": ["크라쿠프 총격"]}',
+                 'reasoning without open tag</think>답: {"terms": ["크라쿠프 총격"]} 이상입니다 }',
+                 'Here you go: {"terms": ["크라쿠프 총격"]}. Also {"x": 1}']
+        for txt in cases:
+            self.assertEqual(M.parse_terms(txt), ["크라쿠프 총격"], txt)
+        txt = '```\n{"title": "크라쿠프 총격", "summary": ["3명 사망 [1]", "용의자 체포 [2]"]}\n```'
+        self.assertEqual(M.parse_summary(txt, 5)["cited"], [1, 2])
+        with self.assertRaises(ValueError):
+            M.extract_json("no {json here")
+
+    def test_429_then_success_with_backoff(self):
+        import io
+        import urllib.error
+        def http(code):
+            return urllib.error.HTTPError("u", code, "x", {}, io.BytesIO(b'{"error": {"message": "busy"}}'))
+        slept = []
+        post = FakePost(http(429), http(503), '{"terms": ["크라쿠프 총격"]}')
+        c = M.SolarClient(CFG, self.log, "korean_terms", post=post, clock=lambda: 0.0, sleep=slept.append)
+        llm = M.CardLlm(self.dir, c, None, sleep=slept.append)
+        r = llm.korean_terms(["L:k"], S, self.sources())
+        self.assertEqual((r["status"], r["terms"]), ("ok", ["크라쿠프 총격"]))
+        self.assertEqual(slept, [2.0, 4.0])
+        self.assertEqual((c.calls, c.errors, c.failures_in_row), (1, 0, 0))
+        self.assertEqual([(x["attempt"], x["status"]) for x in self.log_rows()], [(1, "error"), (2, "error"), (3, "ok")])
+        # 4 retryable errors in a row: 3 retries (2, 4, 8 s), then give up; 400 is not retried
+        slept.clear()
+        c2 = M.SolarClient(CFG, None, "x", post=FakePost(*[http(500)] * 4), clock=lambda: 0.0, sleep=slept.append)
+        self.assertEqual(c2.chat("e", [])["status"], "error")
+        self.assertEqual((slept, c2.failures_in_row), ([2.0, 4.0, 8.0], 1))
+        c3 = M.SolarClient(CFG, None, "x", post=FakePost(http(400)), clock=lambda: 0.0, sleep=slept.append)
+        self.assertEqual(c3.chat("e", [])["error"], "HTTPError 400: busy")
+        # a retry that would pass the time budget is not made
+        slept.clear()
+        c4 = M.SolarClient(CFG, None, "x", post=FakePost(http(429)), clock=lambda: 0.0, sleep=slept.append,
+                           budget_seconds=3)
+        c4.chat("e", [])
+        self.assertEqual(slept, [2.0])
+
+    def test_pause_between_events(self):
+        slept = []
+        ans = ['{"terms": ["가나"]}', '{"title": "제목", "summary": ["a [1]", "b [2]"]}'] * 2
+        mk = lambda p, post: M.SolarClient(CFG, None, p, post=post, clock=lambda: 0.0)  # noqa: E731
+        post = FakePost(*ans)
+        llm = M.CardLlm(self.dir, mk("t", post), mk("s", post), sleep=slept.append)
+        for k in ("L:a", "L:b"):
+            llm.korean_terms([k], S, self.sources())
+            llm.card_summary([k], S, self.sources())
+        self.assertEqual(slept, [1.0])
+
+
 class RecheckWithLlmTest(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -182,7 +300,7 @@ class RecheckWithLlmTest(unittest.TestCase):
 
     def llm(self, *answers):
         c = M.SolarClient(CFG, None, "korean_terms", post=FakePost(*answers), clock=lambda: 0.0)
-        return M.CardLlm(self.dir, c, None)
+        return M.CardLlm(self.dir, c, None, sleep=lambda s: None)
 
     def rc(self, web, llm):
         return R.Rechecker(self.dir, fetch=web, sleep=lambda s: None, clock=lambda: NOW, llm=llm)
