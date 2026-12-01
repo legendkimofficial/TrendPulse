@@ -104,6 +104,34 @@ class ConsumeRawTest(unittest.TestCase):
         self.assertFalse(os.path.exists(self.manifest))
 
 
+class DoSlotFreshDirTest(unittest.TestCase):
+    """A fresh clone has no data/gdelt_live/_raw: the ko slot must create it, not fail with 'error'."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def test_ko_slot_creates_raw_dir(self):
+        from datetime import datetime
+        from unittest import mock
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("x.csv", row(gid="1"))
+        stream = gs.Stream("ko", os.path.join(self.dir, "live"))
+        raw_dir = os.path.join(self.dir, "live", "_raw")
+        self.assertFalse(os.path.exists(raw_dir))
+        try:
+            with mock.patch.object(gs.gd, "fetch", return_value=buf.getvalue()):
+                r = gs.do_slot(stream, datetime(2026, 11, 29), "https://example.invalid/", raw_dir)
+        finally:
+            stream.close()
+        self.assertEqual(r["status"], "ok", r.get("error"))
+        self.assertTrue(os.path.isdir(raw_dir))
+        self.assertEqual(os.listdir(raw_dir), [])            # zip hashed and deleted
+
+
 class SlimReadableTest(unittest.TestCase):
     def test_iter_articles_reads_stream_output(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))

@@ -141,6 +141,22 @@ class LateSlotTest(unittest.TestCase):
         self.assertEqual(r["missing_retry"]["errors"], 1)
         self.assertTrue(os.path.exists(os.path.join(self.slim, "0215.missing")))
 
+    def test_first_run_without_any_fed_slot_resumes_without_init_start(self):
+        """Fresh clone: the first slot fails, so no state is saved; the next plain run must not crash."""
+        def broken(stream, t):
+            return {"file": U.stamp_of(t), "status": "error", "error": "no such dir"}
+        r1 = U.update_stream("ko", self.out, at(3), init_start=at(0), downloader=broken)
+        self.assertEqual((r1["slots_fed"], r1["last_slot"]), (0, None))
+        init = os.path.join(self.out, "state", "ko.pkl.init")
+        with open(init, encoding="utf-8") as f:
+            self.assertEqual(f.read().strip(), U.stamp_of(at(0)))
+        r2 = U.update_stream("ko", self.out, at(3), downloader=FakeServer())
+        self.assertEqual((r2["from"], r2["slots_fed"]), (U.stamp_of(at(0)), 4))
+        self.assertFalse(os.path.exists(init))
+        self.assertEqual(self.state()[2]["last_slot"], U.stamp_of(at(3)))
+        with self.assertRaises(RuntimeError):       # no state and no .init: still asks for --init-start
+            U.update_stream("en", self.out, at(3), downloader=FakeServer())
+
 
 if __name__ == "__main__":
     unittest.main()

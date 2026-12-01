@@ -254,6 +254,7 @@ def do_slot(stream: Stream, t: datetime, base: str, raw_dir: str) -> dict:
                                                   "sha256": hashlib.sha256(raw).hexdigest(),
                                                   "raw_deleted": False, **st})
             else:
+                os.makedirs(raw_dir, exist_ok=True)      # a fresh clone has no data/gdelt_live/_raw yet
                 raw_path = os.path.join(raw_dir, url.rsplit("/", 1)[-1])
                 tmp = raw_path + ".part"
                 with open(tmp, "wb") as f:

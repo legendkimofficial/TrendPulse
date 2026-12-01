@@ -261,11 +261,17 @@ def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime
     t0 = time.time()
     stream = gs.Stream(name, out)
     state_path = os.path.join(out, "state", f"{name}.pkl")
+    # A first run that feeds no slot (its first download failed) saves no state; <state>.init keeps its start
+    # slot so the next run (without --init-start, e.g. the scheduled task) continues from there.
+    init_path = state_path + ".init"
     try:
         if os.path.exists(state_path):
             eng, reader, meta = load_state(state_path)
             next_t = parse_stamp(meta["last_slot"]) + SLOT
         else:
+            if init_start is None and os.path.exists(init_path):
+                with open(init_path, encoding="utf-8") as f:
+                    init_start = parse_stamp(f.read().strip())
             if init_start is None:
                 raise RuntimeError(f"no state at {state_path}; pass --init-start for the first run")
             eng, reader = GkgEngine(engine_config or GkgEngineConfig()), SlotReader()
@@ -313,7 +319,16 @@ def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime
         meta["slots_fed"] += fed
         meta["slots_missing"] += missing
         meta["updated_utc"] = _now()
-        size = save_state(state_path, eng, reader, meta) if meta["last_slot"] else 0
+        size = 0
+        if meta["last_slot"]:
+            size = save_state(state_path, eng, reader, meta)
+            if os.path.exists(init_path):
+                os.remove(init_path)
+        elif not os.path.exists(state_path):
+            os.makedirs(os.path.dirname(init_path), exist_ok=True)
+            with open(init_path + ".tmp", "w", encoding="utf-8") as f:
+                f.write(stamp_of(next_t) + "\n")
+            os.replace(init_path + ".tmp", init_path)
         return {"stream": name, "from": stamp_of(next_t), "to": stamp_of(end) if slots else None,
                 "latest_on_server": stamp_of(latest), "slots_in_range": len(slots),
                 "downloaded": len(need), "slots_fed": fed, "slots_missing_404": missing,
