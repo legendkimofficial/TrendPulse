@@ -60,10 +60,11 @@
       const st = (s.streams || {})[name];
       if (!st) continue;
       const label = name === "en" ? "해외(en)" : "한국(ko)";
+      const evalOnly = name === "ko" ? " (평가용, 카드 판정에 쓰지 않음)" : "";
       const cov = st.coverage || {};
-      box.append(stat(label + " 누적 기사", num(st.articles_total),
+      box.append(stat(label + " 누적 기사" + evalOnly, num(st.articles_total),
         "마지막 슬롯 " + kst(st.last_slot_utc)));
-      box.append(stat(label + " 빠진 슬롯", num(st.slots_missing_404) + " / " + num(st.slots_processed) + " (" + pct(st.missing_ratio_404) + ")",
+      box.append(stat(label + " 빠진 슬롯" + evalOnly, num(st.slots_missing_404) + " / " + num(st.slots_processed) + " (" + pct(st.missing_ratio_404) + ")",
         "서버 404 기준 · 파일은 있으나 기사 0건인 슬롯 " + num(st.empty_slots) + "개 (별도)", st.missing_ratio_404 > 0.05 ? "live-held" : ""));
     }
     const held = s.held_by_5pct_rule || [];
@@ -73,20 +74,8 @@
   }
 
   // 재확인 row: what the Google News check did this run (limits, waiting, errors)
-  function recheckText(rc) {
-    if (!rc) return "아직 확인하지 않음";
-    const src = rc.term_source === "llm" ? " (LLM 한국어 검색어)" : rc.term_source === "wikidata_ko" ? " (Wikidata)"
-      : rc.term_source ? " (영어 이름 검색, 판정에 쓰지 않음)" : "";
-    const wait = rc.waiting ? " · LLM 검색어로 재확인 대기" : "";
-    if (rc.status === "ok") return "Google 뉴스 " + (rc.count_label || rc.count) + "건 · 검색어 “" + rc.term + "”" + src + wait;
-    if (rc.status === "check_failed") return "확인 실패" + (rc.term ? " · 검색어 “" + rc.term + "”" : "") + (rc.error ? " · " + rc.error : "");
-    if (rc.status === "not_checked_limit") return "확인 대기 (한 번에 50건 제한)";
-    if (rc.status === "not_checked_time") return "다음 실행에서 확인 (이번 실행의 3분 한도 초과)";
-    return rc.status;
-  }
-
-  // 판정 근거: the Google News recheck count and the search terms (LLM terms; Wikidata term only when
-  // the event has no valid LLM term). v1 names / v2 place + theme are no longer part of the service.
+  // 판정 근거 (one line; the former 재확인 row is merged in): the Google News count, the search terms
+  // (LLM terms; Wikidata term only when the event has no valid LLM term) and this run's check state.
   function recheckLead(c) {
     const rc = c.recheck, b = c.basis || {};
     let lead;
@@ -104,13 +93,19 @@
     } else if (rc && rc.term) {
       terms = "영어 이름 “" + rc.term + "”로만 검색됨 (판정에 쓰지 않음)";
     }
-    return { lead: lead, terms: terms };
+    let note = "";
+    if (rc && rc.waiting) note = "LLM 검색어로 재확인 대기";
+    else if (rc && rc.status === "not_checked_limit") note = "한 번에 50건 제한, 다음 실행에서 확인";
+    else if (rc && rc.status === "not_checked_time") note = "이번 실행의 3분 한도 초과, 다음 실행에서 확인";
+    else if (rc && rc.status === "check_failed" && rc.error) note = rc.error;
+    return { lead: lead, terms: terms, note: note };
   }
 
   function basisEl(c) {
     const top = recheckLead(c);
     return el("dd", { class: "live-basis" },
-      el("div", { class: "live-basis-top" }, el("strong", { text: top.lead }), top.terms ? " · " + top.terms : null));
+      el("div", { class: "live-basis-top" }, el("strong", { text: top.lead }), top.terms ? " · " + top.terms : null,
+        top.note ? el("span", { class: "live-time", text: " · " + top.note }) : null));
   }
 
   // Korean status (Google News) -> .badge variant of style.css (plus .live-none / .live-bad roles)
@@ -128,8 +123,7 @@
       el("dt", { text: "해외 급부상" }), el("dd", { text: kst(c.surge_utc) + " · 해외 매체 " + num(c.outlets) + "곳 · 기사 " + num(c.articles) + "건" }),
       el("dt", { text: "한국 보도 (추정)" }), el("dd", {}, el("span", { class: badgeClass(k["class"]), text: k.status_ko }),
         k.time_ko ? el("span", { class: "live-time", text: " " + k.time_ko }) : null),
-      el("dt", { text: "판정 근거" }), basisEl(c),
-      el("dt", { text: "재확인" }), el("dd", { text: recheckText(c.recheck) }));
+      el("dt", { text: "판정 근거" }), basisEl(c));
     const ev = el("ol", { class: "live-evidence" });
     const llm = c.summary_llm;
     let summary;

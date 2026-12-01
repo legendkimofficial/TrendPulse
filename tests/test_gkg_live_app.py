@@ -150,6 +150,12 @@ class LiveApiTest(unittest.TestCase):
         for gone in ("v1 이름 일치", "v1_name_match", "v2 장소·테마", "disaster", "재난", "korea_first", "6h-7d", "0-6h"):
             self.assertNotIn(gone, js)
         self.assertIn("k.time_ko", js)
+        # screen review (2026-12-01): one 판정 근거 row (no separate 재확인 row), terms-2 note, ko marked eval-only
+        self.assertNotIn('text: "재확인"', js)
+        self.assertNotIn("recheckText", js)
+        self.assertIn("한 번에 50건 제한, 다음 실행에서 확인", js)
+        self.assertIn("(평가용, 카드 판정에 쓰지 않음)", js)
+        self.assertIn("재현율 89%, 특이도 73%입니다(검색어 규칙 terms-2로 측정, 현재 화면의 terms-3은 미측정)", html)
 
     def test_v04_design(self):
         """Same head, icon sprite and appbar as main v0.4 (index.html); new CSS only .live- with style.css colors."""
