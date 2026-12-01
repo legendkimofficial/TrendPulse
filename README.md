@@ -12,6 +12,14 @@ pip install -r requirements.txt
 python app_gkg.py --frozen      # → http://127.0.0.1:5002
 ```
 
+Windows PowerShell에서는 실행 정책 때문에 `activate`가 막힐 수 있다. 그럴 때는 활성화하지 말고 가상환경의 python을 직접 부른다.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python app_gkg.py --frozen
+```
+
 저장소에 커밋된 `data/frozen/`의 결과 파일을 그대로 보여 준다. 상단에 "고정 스냅샷 (생성 시각) · 실시간 아님" 배너가 붙는다.
 
 ### 실시간으로 켜기
