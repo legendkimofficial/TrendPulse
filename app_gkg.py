@@ -395,7 +395,7 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
             return jsonify({"status": "waiting", "demo": demo, "cards": [], "total": 0, "filter": flt,
                             "major": major, "major_n": major_n})
         allc = cards.get("cards", [])
-        shown = allc if flt == "all" else [c for c in allc if c["korean"]["class"] == "none_within_7d"]
+        shown = allc if flt == "all" else [c for c in allc if c["korean"]["class"] == "uncovered"]
         hidden = 0
         if flt == "uncovered":
             # post-hoc analysis (rules/live_rules_posthoc_v1.yaml): major events only, most outlets first
@@ -405,7 +405,7 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
                 shown = kept
             shown = sorted(shown, key=lambda c: (-(c.get("outlets") or 0), -c["surge_time"], c["event_id"]))
         return jsonify({"status": "ok", "demo": demo, "filter": flt, "built_utc": cards.get("built_utc"),
-                        "total": len(allc), "uncovered": sum(c["korean"]["class"] == "none_within_7d" for c in allc),
+                        "total": len(allc), "uncovered": sum(c["korean"]["class"] == "uncovered" for c in allc),
                         "major": major and flt == "uncovered", "major_n": major_n, "hidden": hidden,
                         "cards": shown, "note": cards.get("note")})
 

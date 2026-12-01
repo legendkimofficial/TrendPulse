@@ -9,6 +9,24 @@
 
 ![dashboard](docs/img/dashboard.png)
 
+## live 브랜치: 실시간 해외 급부상 사건과 한국 보도
+
+GDELT GKG 영어 기사를 15분마다 받아 해외에서 급부상한 사건을 찾고, 한국 언론이 보도했는지를
+Google 뉴스 한국판 기간 검색(LLM 한국어 검색어)으로 추정한다. 결과와 한계: [docs/LIVE_RESULTS.md](docs/LIVE_RESULTS.md).
+
+```bash
+python app_gkg.py                  # 실시간 화면 (기본) → http://127.0.0.1:5002, data/gdelt_live 의 결과 파일만 읽음
+python app_gkg.py --demo           # 화면 확인용 가짜 데이터 (상단 DEMO 배너)
+python app_gkg.py --archive-2024   # 이전 검증: 2024 고정 데이터(2024-09-15 ~ 2024-11-14) 재생, 재현용
+```
+
+- 수집: Windows 작업 스케줄러 작업 `TrendPulseLive`가 15분마다 `run_live_update_hidden.vbs`를 창 없이 실행하고,
+  이 파일이 `run_live_update.bat` → `scripts/gkg_live_update.py`를 부른다(제한 10분, 겹치면 건너뜀).
+  등록·재등록: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register_live_task.ps1`,
+  확인: `Get-ScheduledTaskInfo TrendPulseLive`, 로그: `data\gdelt_live\logs\live_update_<UTC 날짜>.log`.
+- LLM(검색어·카드 요약): `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL` 또는 `UPSTAGE_API_KEY`(환경변수로만). 없으면 Wikidata 검색어와 오프라인 요약.
+- `python`에 Flask가 없으면 `.venv\Scripts\python.exe`로 실행한다.
+
 ## GKG 브랜치 (`gdelt-gkg`)
 
 키워드 목록 없이 **GDELT GKG 2.1 영어 기사 흐름**(2024-09-15 ~ 2024-11-14, 하루 약 16만 건)에서
@@ -20,7 +38,7 @@
 | 내려받기 | `python scripts/gdelt_download.py --start 2024-09-15 --end 2024-11-14` | `data/gdelt/slim/` (원본, 읽기 전용) |
 | 입력 점검 | `python scripts/gkg_build.py --start 2024-10-01 --end 2024-10-01` | `experiments/results/gkg/input_manifest.json` |
 | 엔진 재생 | `python scripts/gkg_run.py --start 2024-10-01 --end 2024-10-01` | `experiments/results/gkg/engine_*.json` |
-| 대시보드 | `python app_gkg.py` → http://127.0.0.1:5002 | 시작 시 전체 재생 → `data/gdelt/processed/gkg_cache.sqlite` |
+| 대시보드 | `python app_gkg.py --archive-2024` → http://127.0.0.1:5002 | 캐시가 없거나 입력이 바뀌면 전체 재생 → `data/gdelt/processed/gkg_cache.sqlite` |
 | 캐시 기록 | `python scripts/gkg_app_cache.py --start … --end …` | `experiments/results/gkg/app_cache_*.json` |
 | 테스트 | `python -m unittest discover -s tests` | |
 

@@ -31,55 +31,14 @@ import unicodedata
 from collections import Counter
 from typing import Mapping
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RULES_PATH = os.path.join(REPO_ROOT, "rules", "live_rules_v1.yaml")
+# rules-file reader and paths live in trendpulse/gkg_io.py (shared with the live service); re-exported here
+from trendpulse.gkg_io import REPO_ROOT, RULES_PATH, read_rule_block  # noqa: E402,F401
 MINHASH_SEED = 20261130
 LSH_BANDS = 32
 _P = (1 << 61) - 1
 
 
 # --------------------------------------------------------------------------- rules
-def read_rule_block(path: str, block: str) -> dict:
-    """Scalars of one top-level block of the rules file. "key: value" lines indented 2 spaces
-    give "key"; lines indented 4 spaces under a "parent:" line with no value give "parent.key".
-    List items and comments are skipped. Minimal reader for this file only (no YAML package
-    in the standard library)."""
-    out, inside, parent = {}, False, None
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            if re.match(r"^\S", line):
-                inside = line.split(":", 1)[0].strip() == block
-                parent = None
-                continue
-            m = re.match(r"^( {2}| {4})(\w+):\s*(.*?)\s*$", line) if inside else None
-            if not m:
-                continue
-            indent, name, val = len(m.group(1)), m.group(2), m.group(3)
-            if indent == 2:
-                if val == "" or val.startswith("#"):
-                    parent = name
-                    continue
-                parent = None
-            elif parent is None:
-                continue
-            else:
-                name = f"{parent}.{name}"
-            if val.startswith('"'):
-                val = val[1:val.index('"', 1)]
-            else:
-                val = val.split("#", 1)[0].strip()
-                for cast in (int, float):
-                    try:
-                        val = cast(val)
-                        break
-                    except ValueError:
-                        pass
-            out[name] = val
-    if not out:
-        raise ValueError(f"block {block!r} not found in {path}")
-    return out
-
-
 REQUIRED = ("place_rule", "person_org_rule", "word_min_chars", "stopwords")
 
 

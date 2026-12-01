@@ -18,13 +18,22 @@ H, D = 3600, 86400
 NOW = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc).timestamp()
 
 
-def fake_card(eid, cls, hours_ago, gap=None, ko_keys=("P:x",)):
-    r = {"surge_time": NOW - hours_ago * H, "class": cls, "gap_hours": gap, "first_covered_utc": None,
-         "ko_keys": list(ko_keys), "baseline_b": 0.0, "threshold": 1, "bin_counts": [0] * 8}
-    c = {"event_id": eid, "keys": ["P:alpha"], "names": [C.key_name("P:alpha")], "surge_time": r["surge_time"],
-         "surge_utc": C.iso(r["surge_time"]), "disaster": False, "disaster_share": 0.0, "articles": 5, "outlets": 3,
-         "korean": C.korean_status(r, NOW), "recheck": None,
-         "evidence": [{"title": "<b>t</b>", "domain": "a.com", "url": "https://a.com/1", "utc": C.iso(NOW)}]}
+def google(count, surge, first_h=None, term_source="llm", term="알파 사건"):
+    """A Google News recheck result as gkg_recheck gives it (first article first_h hours after the surge)."""
+    arts = [] if not count else [{"title": f"k{i}", "link": f"https://k.kr/{i}", "source": "k",
+                                  "pub_ts": surge + first_h * H + i * 600} for i in range(count)]
+    return {"status": "ok", "term": term, "terms": [term], "term_source": term_source, "count": count,
+            "count_label": str(count), "articles": arts, "window_open": True, "checked_at": NOW}
+
+
+def fake_card(eid, state, hours_ago, first_h=2.0):
+    """state: covered (first Korean article first_h hours after the surge), uncovered, failed or checking."""
+    surge = NOW - hours_ago * H
+    rc = {"covered": google(3, surge, first_h), "uncovered": google(0, surge),
+          "failed": {"status": "check_failed", "term": "알파 사건"}, "checking": None}[state]
+    c = {"event_id": eid, "keys": ["P:alpha"], "names": [C.key_name("P:alpha")], "surge_time": surge,
+         "surge_utc": C.iso(surge), "articles": 5, "outlets": 3, "korean": C.korean_status(rc, surge, NOW),
+         "recheck": rc, "evidence": [{"title": "<b>t</b>", "domain": "a.com", "url": "https://a.com/1", "utc": C.iso(NOW)}]}
     c["summary"] = C.offline_summary(c)
     return c
 
@@ -42,8 +51,8 @@ class LiveApiTest(unittest.TestCase):
         return app_gkg.create_live_app(self.cards, self.status, demo=demo).test_client()
 
     def write(self):
-        cards = [fake_card("E0001", "none_within_7d", 30), fake_card("E0002", "0-6h", 50, 2.0),
-                 fake_card("E0003", "none_within_7d", 200, ko_keys=())]
+        cards = [fake_card("E0001", "uncovered", 30), fake_card("E0002", "covered", 50, 2.0),
+                 fake_card("E0003", "uncovered", 200)]
         C.write_json_atomic(self.cards, {"built_utc": C.iso(NOW), "cards": cards, "events": 3, "seconds": 1.0})
         C.write_json_atomic(self.status, {"updated_utc": C.iso(NOW), "next_expected_utc": C.iso(NOW + 900),
                                           "streams": {}, "held_by_5pct_rule": []})
@@ -62,15 +71,15 @@ class LiveApiTest(unittest.TestCase):
         d = c.get("/api/live/cards?major=0").get_json()          # step 12: the default is major events only
         self.assertEqual((d["filter"], d["total"], d["uncovered"]), ("uncovered", 3, 2))
         self.assertEqual([x["event_id"] for x in d["cards"]], ["E0001", "E0003"])
-        self.assertEqual(d["cards"][0]["korean"]["status_ko"], "미보도 30시간째")
-        self.assertEqual(d["cards"][1]["korean"]["status_ko"], "7일 안에 없음")         # window closed
-        self.assertTrue(d["cards"][1]["korean"]["name_unmatched"])
+        k0, k1 = d["cards"][0]["korean"], d["cards"][1]["korean"]
+        self.assertEqual((k0["status_ko"], k0["time_ko"]), ("미보도 추정", "급부상 후 30시간 경과"))
+        self.assertEqual((k1["status_ko"], k1["time_ko"]), ("미보도 추정", "7일 안에 없음"))     # window closed
         self.assertEqual(len(c.get("/api/live/cards?filter=all").get_json()["cards"]), 3)
         self.assertEqual(c.get("/api/live/cards?filter=x").status_code, 400)
 
     def test_major_toggle_hides_small_events_and_sorts_by_outlets(self):
-        cards = [fake_card("E0001", "none_within_7d", 30), fake_card("E0002", "none_within_7d", 20),
-                 fake_card("E0003", "none_within_7d", 10), fake_card("E0004", "0-6h", 5, 1.0)]
+        cards = [fake_card("E0001", "uncovered", 30), fake_card("E0002", "uncovered", 20),
+                 fake_card("E0003", "uncovered", 10), fake_card("E0004", "covered", 5, 1.0)]
         for c, n in zip(cards, (60, 49, 120, 300)):
             c["outlets"] = n
         C.write_json_atomic(self.cards, {"built_utc": C.iso(NOW), "cards": cards, "events": 4, "seconds": 1.0})
@@ -99,13 +108,20 @@ class LiveApiTest(unittest.TestCase):
         self.assertIn("DEMO 데이터", html)
         d = c.get("/api/live/cards?filter=all").get_json()
         self.assertTrue(d["demo"])
-        self.assertEqual(d["total"], 5)
-        self.assertEqual({x["korean"]["class"] for x in d["cards"]}, {"covered", "none_within_7d", "0-6h", "korea_first"})
+        self.assertEqual(d["total"], 6)
+        self.assertEqual({x["korean"]["class"] for x in d["cards"]}, {"covered", "uncovered", "check_failed", "checking"})
         self.assertTrue(all(x["korean"]["estimated"] and "basis" in x for x in d["cards"]))
+        for x in d["cards"]:                                  # service trim: no disaster, v1, v2 or CLASS_KO fields
+            self.assertFalse({"disaster", "disaster_share", "korean_v1", "korean_v2"} & set(x))
+            self.assertFalse({"v1_name_match", "v2_class", "v2_status_ko"} & set(x["basis"]))
         by = {x["event_id"]: x["korean"] for x in d["cards"]}
-        self.assertEqual((by["E0001"]["status_ko"], by["E0001"]["rule"]), ("보도 추정 (Google 뉴스 3건)", "posthoc_v3"))
-        self.assertEqual(by["E0003"]["status_ko"], "미보도 추정")                     # v3 overrides v2 6h-7d
-        self.assertTrue(by["E0002"]["v3_pending"])                                    # search failed: v2 kept
+        self.assertEqual((by["E0001"]["status_ko"], by["E0001"]["time_ko"]),
+                         ("보도 추정 (Google 뉴스 3건)", "급부상 후 5시간 뒤 첫 한국 기사"))
+        self.assertEqual(by["E0005"]["time_ko"], "급부상 3시간 전 첫 한국 기사")
+        self.assertEqual((by["E0003"]["status_ko"], by["E0003"]["time_ko"]), ("미보도 추정", "급부상 후 50시간 경과"))
+        self.assertEqual((by["E0006"]["status_ko"], by["E0006"]["time_ko"]), ("미보도 추정", "7일 안에 없음"))
+        self.assertEqual(by["E0002"]["status_ko"], "확인 실패")
+        self.assertEqual(by["E0004"]["status_ko"], "확인 중")
         self.assertIn("재현율 89%, 특이도 73%", html)
         self.assertIn("n=29", html)
         self.assertTrue(c.get("/api/live/status").get_json()["demo"])
@@ -129,7 +145,11 @@ class LiveApiTest(unittest.TestCase):
         # 판정 근거 starts with the Google News recheck count and the LLM search terms
         self.assertIn('"Google 뉴스 재확인 " + (rc.count_label', js)
         self.assertIn('"LLM 검색어 "', js)
-        self.assertLess(js.index("basis-top"), js.index("basisText(c.basis)"))
+        self.assertIn("live-basis-top", js)
+        # service trim (2026-12-01): no v1 name line, no v2 line, no disaster badge, no CLASS_KO classes
+        for gone in ("v1 이름 일치", "v1_name_match", "v2 장소·테마", "disaster", "재난", "korea_first", "6h-7d", "0-6h"):
+            self.assertNotIn(gone, js)
+        self.assertIn("k.time_ko", js)
 
     def test_v04_design(self):
         """Same head, icon sprite and appbar as main v0.4 (index.html); new CSS only .live- with style.css colors."""
@@ -186,35 +206,42 @@ class LiveApiTest(unittest.TestCase):
 
 
 class CardTextTest(unittest.TestCase):
-    def test_korean_status(self):
-        base = {"surge_time": NOW - 5 * H, "gap_hours": None, "first_covered_utc": None, "ko_keys": [],
-                "baseline_b": 0, "threshold": 1, "bin_counts": []}
-        self.assertEqual(C.korean_status({**base, "class": "none_within_7d"}, NOW)["status_ko"], "미보도 5시간째")
-        s = C.korean_status({**base, "class": "6h-7d", "gap_hours": 20.25, "ko_keys": ["P:a"]}, NOW)
-        self.assertEqual((s["status_ko"], s["name_unmatched"]), ("6시간~7일 (+20.2시간)", False))
-        self.assertEqual(C.korean_status({**base, "class": "korea_first", "gap_hours": -3}, NOW)["status_ko"],
-                         "한국 먼저 (-3.0시간)")
+    S = NOW - 30 * H
 
-    def test_v2_status_labels(self):
-        row = {"surge_time": NOW - 9.5 * H, "ko_keys": [], "class": "none_within_7d"}
-        v2 = {"class": "none_within_7d", "gap_hours": None, "first_covered_time": None, "baseline_b": 0.0,
-              "threshold": 1, "bin_counts": [0] * 8}
-        k = C.korean_status_v2(v2, row, NOW)
-        self.assertEqual((k["status_ko"], k["estimated"], k["name_unmatched"]), ("미보도 추정 9시간째", True, True))
-        old = {**row, "surge_time": NOW - 8 * D}
-        self.assertEqual(C.korean_status_v2(v2, old, NOW)["status_ko"], "7일 안에 없음 (추정)")
-        cov = {**v2, "class": "0-6h", "gap_hours": 2.0, "first_covered_time": NOW - 7.5 * H}
-        k = C.korean_status_v2(cov, row, NOW)
-        self.assertEqual(k["status_ko"], "보도 추정 · 6시간 안 (+2.0시간)")
-        self.assertEqual(k["first_covered_utc"], C.iso(NOW - 7.5 * H))
-        c = fake_card("E9", "none_within_7d", 3)
-        c["korean"] = C.korean_status_v2(v2, {**row, "surge_time": NOW - 3 * H}, NOW)
-        self.assertIn("한국 미보도 추정 3시간째", C.offline_summary(c))
+    def k(self, rc, surge=None):
+        return C.korean_status(rc, self.S if surge is None else surge, NOW)
+
+    def test_covered_time_from_first_google_article(self):
+        k = self.k(google(3, self.S, 5.6))
+        self.assertEqual((k["class"], k["status_ko"]), ("covered", "보도 추정 (Google 뉴스 3건)"))
+        self.assertEqual((k["time_ko"], round(k["first_article_hours"], 1)), ("급부상 후 5시간 뒤 첫 한국 기사", 5.6))
+        self.assertEqual(k["first_article_utc"], C.iso(self.S + 5.6 * H))
+        self.assertEqual(self.k(google(1, self.S, 0.4))["time_ko"], "급부상 후 1시간 안에 첫 한국 기사")
+        # the search starts 1 day before the surge: the first article can come first
+        self.assertEqual(self.k(google(2, self.S, -7.2))["time_ko"], "급부상 7시간 전 첫 한국 기사")
+        self.assertEqual(self.k(google(2, self.S, -0.5))["time_ko"], "급부상 전 1시간 안에 첫 한국 기사")
+
+    def test_uncovered_failed_checking(self):
+        k = self.k(google(0, self.S))
+        self.assertEqual((k["class"], k["status_ko"], k["time_ko"]), ("uncovered", "미보도 추정", "급부상 후 30시간 경과"))
+        closed = self.k(google(0, NOW - 8 * D), surge=NOW - 8 * D)
+        self.assertEqual((closed["time_ko"], closed["window_open"]), ("7일 안에 없음", False))
+        f = self.k({"status": "check_failed", "error": "HTTP Error 429"})
+        self.assertEqual((f["class"], f["status_ko"], f["time_ko"]), ("check_failed", "확인 실패", None))
+        for rc in (None, {"key": "P:a", "status": "not_checked_limit"}, {"key": "P:a", "status": "not_checked_time"}):
+            c = self.k(rc)
+            self.assertEqual((c["class"], c["status_ko"], c["time_ko"]), ("checking", "확인 중", None))
+
+    def test_wikidata_term_result_is_used_and_labelled(self):
+        k = self.k(google(2, self.S, 3.0, term_source="wikidata_ko", term="알파"))
+        self.assertEqual((k["class"], k["term_source"]), ("covered", "wikidata_ko"))
 
     def test_offline_summary_and_llm_slot(self):
-        c = fake_card("E1", "none_within_7d", 3)
+        c = fake_card("E1", "uncovered", 3)
         self.assertIn("alpha: 해외 3개 매체 5건", c["summary"])
-        self.assertIn("미보도 3시간째", c["summary"])
+        self.assertIn("한국 미보도 추정, 급부상 후 3시간 경과", c["summary"])
+        self.assertNotIn("재난", c["summary"])
+        self.assertIn("한국 보도 추정 (Google 뉴스 3건), 급부상 후 2시간 뒤 첫 한국 기사", fake_card("E2", "covered", 9)["summary"])
         self.assertIsNone(C.llm_summary(c))
 
 
@@ -258,40 +285,46 @@ class BuildCardsTest(unittest.TestCase):
             en_eng = FakeEngine(["P:storm alpha"], [{"t": S, "key": "P:storm alpha", "kind": "first"},
                                                      {"t": S - 30 * D, "key": "P:old", "kind": "first"}])
             ko_eng = FakeEngine(["P:storm-alpha"])
-            # without the idf corpus (2026-10-31 .. 11-29 is not in this folder) v2 fails and v1 is shown
-            bare = C.build_cards(en_eng, ko_eng, root, NOW)
-            self.assertEqual((bare["korean_rule"], bare["fallback_rule"]), ("posthoc_v3 (LLM terms + Google News)", "v1 names"))
-            self.assertIn("idf corpus", bare["v2_error"])
-            with open(os.path.join(root, "theme_df_2026-10-31_2026-11-29.json"), "w", encoding="utf-8") as f:
-                json.dump({"range": ["2026-10-31", "2026-11-29"], "articles": 1000,
-                           "df": {"NATURAL_DISASTER_EARTHQUAKE": 10}}, f)
-            out = C.build_cards(en_eng, ko_eng, root, NOW)
+            # the service path calls none of the evaluation steps (v1 names, v2, disaster, GDELT-Korean classes)
+            from unittest import mock
+            from trendpulse import gkg_gap, gkg_gap_v2, gkg_match, gkg_truth
+
+            def boom(*a, **k):
+                raise AssertionError("evaluation module called from the service path")
+            patches = [mock.patch.object(gkg_match, "match_keys", boom), mock.patch.object(gkg_truth, "load_rules", boom),
+                       mock.patch.object(gkg_truth, "disaster_share", boom), mock.patch.object(gkg_gap, "compute_gaps", boom),
+                       mock.patch.object(gkg_gap_v2, "load_rules", boom), mock.patch.object(gkg_gap_v2, "event_coverage", boom)]
+            for p in patches:
+                p.start()
+            try:
+                bare = C.build_cards(en_eng, None, root, NOW)                # no recheck: 확인 중; no ko state needed
+                calls = []
+
+                class FakeRecheck:
+                    def run(self, rows, all_classes=False):
+                        calls.append((all_classes, [r["event_id"] for r in rows], rows[0]["sources"][0]["title"]))
+                        return {"E0001": google(2, S, 1.5)}
+                out = C.build_cards(en_eng, ko_eng, root, NOW, recheck=FakeRecheck())
+            finally:
+                for p in patches:
+                    p.stop()
+            self.assertEqual(bare["korean_rule"].split(" ")[0], "posthoc_v3")
+            self.assertEqual(bare["cards"][0]["korean"]["status_ko"], "확인 중")
             self.assertEqual(out["events"], 1)                       # the 30-day-old event gets no card
             card = out["cards"][0]
-            self.assertEqual((card["keys"], card["articles"], card["outlets"]), (["P:storm alpha"], 5, 5))
-            self.assertEqual((card["disaster"], round(card["disaster_share"], 2)), (True, 0.6))
-            self.assertEqual(card["korean"]["class"], "0-6h")
-            self.assertEqual(card["korean"]["ko_keys"], ["P:storm-alpha"])
-            self.assertEqual(card["korean"]["gap_hours"], 2.0)
+            self.assertEqual((card["event_id"], card["keys"], card["articles"], card["outlets"]),
+                             ("E0001", ["P:storm alpha"], 5, 5))
             self.assertEqual(len(card["evidence"]), 3)
-            self.assertIsNone(card["recheck"])
-            # step 13 follow-up: the card shows the post-hoc v2 estimate; v1 and the basis are kept
-            self.assertEqual(out["fallback_rule"], "posthoc_v2 (estimate)")
-            self.assertIsNone(out["v2_error"])
-            self.assertTrue(card["korean"]["estimated"])
-            self.assertEqual(card["korean"]["class"], "0-6h")               # no places: v1 name matches only
-            self.assertTrue(card["korean"]["status_ko"].startswith("보도 추정"))
-            self.assertTrue(card["korean"]["v3_pending"])                   # no recheck: v2 shown, marked
-            self.assertTrue(card["korean"]["status_ko"].endswith("Google 뉴스 확인 전"))
-            self.assertEqual(card["korean_v2"]["class"], "0-6h")
-            self.assertEqual(card["korean_v1"]["class"], "0-6h")
-            b = card["basis"]
-            self.assertEqual((b["v1_name_match"], b["v2_place_theme_articles"], b["v2_name_articles"],
-                              b["recheck_count"]), (True, 0, 1, None))
-            self.assertTrue(os.path.exists(os.path.join(root, "theme_df_2026-10-31_2026-11-29.json")))
-            v1only = C.build_cards(en_eng, ko_eng, root, NOW, use_v2=False)
-            self.assertEqual(v1only["fallback_rule"], "v1 names")
-            self.assertNotIn("estimated", v1only["cards"][0]["korean"])
+            self.assertEqual(calls, [(True, ["E0001"], "Quake 0")])
+            self.assertEqual((card["korean"]["class"], card["korean"]["time_ko"]), ("covered", "급부상 후 1시간 뒤 첫 한국 기사"))
+            self.assertFalse({"disaster", "disaster_share", "korean_v1", "korean_v2"} & set(card))
+            self.assertEqual(card["basis"], {"recheck_count": 2, "recheck_status": "ok", "recheck_term_source": "llm",
+                                             "recheck_terms": ["알파 사건"]})
+            self.assertEqual(out["summary"], {"uncovered": 0, "checking": 0, "check_failed": 0, "covered": 1})
+            # evaluation scripts still get the GDELT-Korean class and disaster share from prepare_events
+            prep = C.prepare_events(en_eng, ko_eng, root, [e for e in en_eng.new_events if e["t"] >= S], NOW)
+            r = prep["rows"][0]
+            self.assertEqual((r["event_id"], r["class"], r["gap_hours"], r["disaster"]), ("E0001", "0-6h", 2.0, True))
         finally:
             shutil.rmtree(root)
 

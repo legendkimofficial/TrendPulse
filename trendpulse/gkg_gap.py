@@ -33,7 +33,7 @@ import os
 from collections import defaultdict
 from datetime import datetime, timezone
 
-from trendpulse.gkg_match import RULES_PATH, read_rule_block
+from trendpulse.gkg_io import RULES_PATH, read_rule_block
 
 H = 3600
 D = 86400

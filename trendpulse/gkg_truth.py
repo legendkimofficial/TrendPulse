@@ -32,7 +32,7 @@ from __future__ import annotations
 import math
 from datetime import datetime, timezone
 
-from trendpulse.gkg_match import RULES_PATH, read_rule_block
+from trendpulse.gkg_io import RULES_PATH, index_slim_articles, read_rule_block  # noqa: F401 (re-export)
 
 H = 3600
 EARTH_KM = 6371.0088
@@ -233,28 +233,5 @@ def match_ground_truth(truth: list[dict], events: list[dict], event_arts: dict, 
 
 
 # --------------------------------------------------------------------------- reading slim files
-def index_slim_articles(root: str, start: str, end: str, keys) -> dict:
-    """{key: [(ts, url, themes, places, domain, title), ...]} for the given keys, read from slim files
-    (themes and places are not carried by GkgArticle). Same key rules as iter_articles
-    (gkg.make_keys, default GkgConfig); URLs are not de-duplicated here (event_articles does)."""
-    import gzip
-    import json
-    import os
-    from trendpulse.gkg import GkgConfig, list_days, make_keys, ts_to_epoch, FILE_RE
-    want, cfg = set(keys), GkgConfig()
-    out = {k: [] for k in want}
-    for day in list_days(root, start, end):
-        d = os.path.join(root, "slim", day)
-        for name in sorted(n for n in os.listdir(d) if FILE_RE.match(n)):
-            with gzip.open(os.path.join(d, name), "rt", encoding="utf-8") as fh:
-                for line in fh:
-                    if not line.strip():
-                        continue
-                    rec = json.loads(line)
-                    ks = [k for k in make_keys(rec, cfg)[0] if k in want]
-                    if ks:
-                        a = (ts_to_epoch(rec["ts"]), (rec.get("url") or "").strip(), rec.get("themes") or [],
-                             rec.get("places") or [], rec.get("domain") or "", rec.get("title") or "")
-                        for k in ks:
-                            out[k].append(a)
-    return out
+# index_slim_articles moved to trendpulse/gkg_io.py (the live service reads slim files without this
+# evaluation module); re-exported below for the evaluation scripts.

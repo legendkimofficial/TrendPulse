@@ -24,3 +24,10 @@ terms_3:
   allowed_latin: "upper-case acronyms of 2-5 letters only (regex [A-Z]{2,5} for every Latin run): BBC, FBI, NASA"
   dropped: "a term of one word; a term made only of generic words (gkg_llm.GENERIC_WORDS, e.g. 티케팅, 소식, 속보)"
   prompt_version: "terms-3 (new cache entries; terms-2 entries are not reused)"
+
+service_trim_2026_12_01:
+  # later the same day (after the L3h scoring, not scored): the service path stops calling the evaluation modules
+  before_check: "확인 중 (was: the v2 estimate with ' · Google 뉴스 확인 전')"
+  removed_from_cards: "v1 name match and v2 lines in 판정 근거, disaster badge and share, GDELT-Korean time classes (CLASS_KO)"
+  time: "from the first Google News article pubDate: 급부상 후 N시간 뒤 / 급부상 N시간 전 첫 한국 기사; 미보도: 급부상 후 N시간 경과 / 7일 안에 없음; 확인 실패"
+  wikidata: "unchanged: used only when the event has no valid LLM term; its count is shown with (Wikidata) in 판정 근거"

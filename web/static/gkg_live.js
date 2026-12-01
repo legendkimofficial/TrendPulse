@@ -72,26 +72,27 @@
     if (s.cards_error) err.textContent = "카드 계산 오류: " + s.cards_error;
   }
 
-  function recheckText(rc, cls) {
-    if (!rc) return cls === "none_within_7d" ? "확인 안 함" : "해당 없음 (보도 추정)";
+  // 재확인 row: what the Google News check did this run (limits, waiting, errors)
+  function recheckText(rc) {
+    if (!rc) return "아직 확인하지 않음";
     const src = rc.term_source === "llm" ? " (LLM 한국어 검색어)" : rc.term_source ? " (Wikidata)" : "";
     const wait = rc.waiting ? " · LLM 검색어로 재확인 대기" : "";
     if (rc.status === "ok") return "Google 뉴스 " + (rc.count_label || rc.count) + "건 · 검색어 “" + rc.term + "”" + src + wait;
-    if (rc.status === "check_failed") return "확인 실패" + (rc.term ? " · 검색어 “" + rc.term + "”" : "");
+    if (rc.status === "check_failed") return "확인 실패" + (rc.term ? " · 검색어 “" + rc.term + "”" : "") + (rc.error ? " · " + rc.error : "");
     if (rc.status === "not_checked_limit") return "확인 대기 (한 번에 50건 제한)";
     if (rc.status === "not_checked_time") return "다음 실행에서 확인 (이번 실행의 3분 한도 초과)";
     return rc.status;
   }
 
-  // 판정 근거: the Google News recheck count and the search terms come first (the strongest evidence),
-  // then the v1 name match and the v2 place + theme count.
+  // 판정 근거: the Google News recheck count and the search terms (LLM terms; Wikidata term only when
+  // the event has no valid LLM term). v1 names / v2 place + theme are no longer part of the service.
   function recheckLead(c) {
     const rc = c.recheck, b = c.basis || {};
     let lead;
     if (rc && rc.status === "ok") lead = "Google 뉴스 재확인 " + (rc.count_label || num(rc.count)) + "건";
     else if (b.recheck_count !== null && b.recheck_count !== undefined) lead = "Google 뉴스 재확인 " + num(b.recheck_count) + "건";
     else if (rc && rc.status === "check_failed") lead = "Google 뉴스 재확인 실패";
-    else lead = "Google 뉴스 재확인 없음";
+    else lead = "Google 뉴스 확인 중";
     let terms = "";
     if (rc && rc.term_source === "llm" && (rc.terms || rc.term)) {
       terms = "LLM 검색어 " + (rc.terms || [rc.term]).map((t) => "“" + t + "”").join(", ");
@@ -101,28 +102,14 @@
     return { lead: lead, terms: terms };
   }
 
-  // v2 and v1 results stay in 판정 근거 (the status shown is v3 once the Google News check has run)
-  function basisText(b) {
-    if (!b) return "—";
-    const parts = [];
-    if (b.v2_status_ko) {
-      let v2 = "v2 장소·테마: " + b.v2_status_ko;
-      if (b.v2_place_theme_articles !== null && b.v2_place_theme_articles !== undefined) v2 += " (한국 기사 " + num(b.v2_place_theme_articles) + "건)";
-      parts.push(v2);
-    }
-    parts.push("v1 이름 일치: " + (b.v1_name_match ? "예" : "아니오") + (b.v1_status_ko ? " (" + b.v1_status_ko + ")" : ""));
-    return parts.join(" · ");
-  }
-
   function basisEl(c) {
-    const k = c.korean, top = recheckLead(c);
+    const top = recheckLead(c);
     return el("dd", { class: "live-basis" },
-      el("div", { class: "live-basis-top" }, el("strong", { text: top.lead }), top.terms ? " · " + top.terms : null),
-      el("div", { text: basisText(c.basis) + (k.threshold ? " · 보도 인정 기준 하루 " + num(Math.ceil(k.threshold)) + "건 이상" : "") }));
+      el("div", { class: "live-basis-top" }, el("strong", { text: top.lead }), top.terms ? " · " + top.terms : null));
   }
 
-  // Korean coverage class -> .badge variant of style.css (plus .live-none / .live-bad roles)
-  const BADGE = { covered: "good", "0-6h": "good", "6h-7d": "warn", korea_first: "", none_within_7d: "live-none" };
+  // Korean status (Google News) -> .badge variant of style.css (plus .live-none / .live-bad roles)
+  const BADGE = { covered: "good", uncovered: "live-none", check_failed: "live-bad", checking: "soft" };
   const badgeClass = (cls) => "badge " + (BADGE[cls] === undefined ? "soft" : BADGE[cls]);
 
   function renderCard(c) {
@@ -132,12 +119,12 @@
       if (i) names.append(el("span", { class: "live-plus", text: "+" }));
       names.append(el("span", { class: "live-name", text: n.name }), el("span", { class: "badge soft", text: n.kind_ko }));
     });
-    if (c.disaster) names.append(el("span", { class: "badge live-bad", text: "재난 " + pct(c.disaster_share) }));
     const meta = el("dl", { class: "live-meta" },
       el("dt", { text: "해외 급부상" }), el("dd", { text: kst(c.surge_utc) + " · 해외 매체 " + num(c.outlets) + "곳 · 기사 " + num(c.articles) + "건" }),
-      el("dt", { text: k.rule === "posthoc_v3" ? "한국 보도 (v3 추정)" : k.estimated ? "한국 보도 (추정)" : "한국 보도" }), el("dd", {}, el("span", { class: badgeClass(k["class"]), text: k.status_ko })),
+      el("dt", { text: "한국 보도 (추정)" }), el("dd", {}, el("span", { class: badgeClass(k["class"]), text: k.status_ko }),
+        k.time_ko ? el("span", { class: "live-time", text: " " + k.time_ko }) : null),
       el("dt", { text: "판정 근거" }), basisEl(c),
-      el("dt", { text: "재확인" }), el("dd", { text: recheckText(c.recheck, k["class"]) }));
+      el("dt", { text: "재확인" }), el("dd", { text: recheckText(c.recheck) }));
     const ev = el("ol", { class: "live-evidence" });
     const llm = c.summary_llm;
     let summary;

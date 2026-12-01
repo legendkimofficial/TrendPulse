@@ -429,20 +429,6 @@ class RecheckWithLlmTest(unittest.TestCase):
         self.assertEqual(web8.calls, [])                                                 # count >= 1 is kept
 
 
-class V3StatusTest(unittest.TestCase):
-    def test_card_status_from_llm_recheck_else_fallback(self):
-        v2 = {"class": "6h-7d", "status_ko": "보도 추정 · 6시간~7일 (+9.0시간)", "estimated": True}
-        k = C.korean_status_v3({"status": "ok", "term_source": "llm", "count": 4, "count_label": "4",
-                                "terms": ["a b"]}, v2)
-        self.assertEqual((k["class"], k["status_ko"], k["rule"]), ("covered", "보도 추정 (Google 뉴스 4건)", "posthoc_v3"))
-        k0 = C.korean_status_v3({"status": "ok", "term_source": "llm", "count": 0, "count_label": "0"}, v2)
-        self.assertEqual((k0["class"], k0["status_ko"]), ("none_within_7d", "미보도 추정"))
-        for rc in (None, {"status": "check_failed"}, {"status": "ok", "term_source": "wikidata_ko", "count": 5}):
-            f = C.korean_status_v3(rc, v2)
-            self.assertEqual((f["class"], f["v3_pending"]), ("6h-7d", True))
-            self.assertEqual(f["status_ko"], v2["status_ko"] + " · Google 뉴스 확인 전")
-
-
 class L3hSampleTest(unittest.TestCase):
     def events(self):
         out = []

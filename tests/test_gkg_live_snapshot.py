@@ -254,7 +254,8 @@ class WriteCardsSnapshotTest(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(out, "snapshot.json.tmp")))
             status = read_json(os.path.join(out, "status.json"))
             self.assertEqual(status["snapshot"]["new_status"], "ok")
-            self.assertIsNotNone(status["cards_error"])          # no ko state: cards fail, snapshot still written
+            self.assertIsNone(status["cards_error"])             # cards need only the en state (2026-12-01)
+            self.assertTrue(os.path.exists(os.path.join(out, "cards.json")))
             # second run carries the rate history over
             res = U.write_cards(out, {}, recheck_max=0, now=START + SLOTS * 900)
             self.assertIsNone(res["snapshot_error"])

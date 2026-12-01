@@ -30,13 +30,14 @@ from a crash and replaced.
   python scripts/gkg_live_update.py                              # every later run
 
 Writes experiments/results/gkg/live/live_update_<UTC time>.json. At the end (unless --no-cards)
-the en / ko states are turned into dashboard cards (trendpulse/gkg_cards.py: event grouping,
-gap classes, disaster judgment, Google News recheck of at most --recheck-max events; with
+the en state is turned into dashboard cards (trendpulse/gkg_cards.py: event grouping, Google News
+Korea period search of at most --recheck-max events -> 보도 추정 / 미보도 추정; the ko stream is
+collected for reproducing the evaluation only and is not used by the cards; with
 UPSTAGE_API_KEY set and no --no-llm, Solar Korean search terms for the recheck and Korean card
 summaries, trendpulse/gkg_llm.py, at most 50 calls each per run), the en state
 into the 신규 이슈 / 반짝·꾸준 tab snapshot with evidence, hourly counts and rate history
 (trendpulse/gkg_live_snapshot.py), and data/gdelt_live/cards.json, snapshot.json and status.json
-are written atomically (python app_gkg.py --live reads only these files).
+are written atomically (python app_gkg.py reads only these files).
 """
 from __future__ import annotations
 
@@ -341,10 +342,10 @@ def write_cards(out: str, reports: dict, recheck_max: int = 50, now: float | Non
             engines[name], _, metas[name] = load_state(path)
     cards = None
     try:
-        if set(engines) != {"en", "ko"}:
-            raise RuntimeError("both en and ko states are needed for cards")
+        if "en" not in engines:          # the ko stream is collected for the evaluation only; cards use en
+            raise RuntimeError("the en state is needed for cards")
         rc = Rechecker(os.path.join(out, "recheck"), max_events=recheck_max, llm=llm) if recheck_max > 0 else None
-        cards = gkg_cards.build_cards(engines["en"], engines["ko"], out, now, recheck=rc, llm=llm)
+        cards = gkg_cards.build_cards(engines["en"], engines.get("ko"), out, now, recheck=rc, llm=llm)
         gkg_cards.write_json_atomic(os.path.join(out, "cards.json"), cards)
         error = None
     except Exception as e:  # noqa: BLE001 - keep the update; show the error on the status bar
