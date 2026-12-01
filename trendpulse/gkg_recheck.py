@@ -24,7 +24,9 @@ Recheck (Rechecker)
   "when:7d", which counts back from the time of the request and could not see older windows.
   Only events of class none_within_7d, the event's first key (keys are ordered by surge time),
   at most max_events per run, pause seconds between HTTP calls. Results are cached per
-  (event id, key, surge_time); a failure gives status "check_failed" (not cached).
+  (key, surge_time) - not per event or card number, which can change between runs (entries made
+  with the old "version|event id|key|surge" form are found once and copied, see _wiki_cached);
+  a failure gives status "check_failed" (not cached).
   The feed returns at most 100 items: count_label is "100+" when the count reaches 100 and
   "<n>+" when the feed was full (more items may exist).
 
@@ -201,8 +203,10 @@ def llm_cache_key(key: str, surge_time: float, terms: list[str]) -> str:
     return f"{LLM_QUERY_VERSION}|{key}|{surge_time}|" + " / ".join(terms)
 
 
-def rss_cache_key(event_id: str, key: str, surge_time: float) -> str:
-    return f"{RSS_QUERY_VERSION}|{event_id}|{key}|{surge_time}"
+def rss_cache_key(key: str, surge_time: float) -> str:
+    """Wikidata-term search cache key: the key name and its surge time only (2026-12-01; was
+    version|event id|key|surge, and event ids were renumbered at every card build)."""
+    return f"{RSS_QUERY_VERSION}|{key}|{surge_time}"
 
 
 def count_label(count: int, feed_items: int) -> str:
@@ -289,9 +293,23 @@ class Rechecker:
             return llm_cache_key(row["keys"][0], row["surge_time"], lt["terms"]), lt
         return None, lt
 
-    def check_key(self, key: str, surge_time: float, cache_id: str, row: dict | None = None) -> dict:
+    def _wiki_cached(self, key: str, surge_time: float) -> dict | None:
+        """The cached Wikidata-term result of (key, surge_time). An entry stored under the old key form
+        (version|event id|key|surge) is copied to the new key the first time it is looked up."""
+        got = self.cache.get(rss_cache_key(key, surge_time))
+        if got is not None:
+            return got
+        head, tail = f"{RSS_QUERY_VERSION}|", f"|{key}|{surge_time}"
+        for k, v in list(self.cache.data.items()):
+            if k.startswith(head) and k.endswith(tail) and k.count("|") == 3 + key.count("|"):
+                self.cache.set(rss_cache_key(key, surge_time), v)
+                return v
+        return None
+
+    def check_key(self, key: str, surge_time: float, row_id: str | None = None, row: dict | None = None) -> dict:
         """Google News count for the event. With an LLM and the event ``row`` (keys, surge_time, sources),
-        the LLM Korean terms are used first; without valid LLM terms, the Wikidata term (as before)."""
+        the LLM Korean terms are used first; without valid LLM terms, the Wikidata term (as before).
+        ``row_id`` is not part of any cache key (kept for callers)."""
         ck, lt = self._llm_key(row, call=True)
         if ck is not None:
             got = self._fresh(self.cache.get(ck))
@@ -304,8 +322,8 @@ class Rechecker:
                 self.cache.set(ck, res)
             return dict(res, cached=False)
         llm_note = None if lt is None else {"status": lt.get("status"), "error": lt.get("error")}
-        ck = rss_cache_key(cache_id, key, surge_time)
-        got = self.cache.get(ck)
+        ck = rss_cache_key(key, surge_time)
+        got = self._wiki_cached(key, surge_time)
         if got is not None:
             return dict(got, cached=True, llm_fallback=llm_note)
         t = self.terms.term(english_name(key))
@@ -328,7 +346,7 @@ class Rechecker:
         """The cached result this event would show without new work, or None if work is needed. With an
         LLM, an event whose LLM terms were never asked needs work even if a Wikidata result is cached."""
         key = r["keys"][0]
-        wiki = self.cache.get(rss_cache_key(r["event_id"], key, r["surge_time"]))
+        wiki = self._wiki_cached(key, r["surge_time"])
         if self.llm is None:
             return wiki
         ck, lt = self._llm_key(r, call=False)
@@ -353,7 +371,7 @@ class Rechecker:
                 key = r["keys"][0]
                 cached = self._done(r) is not None
                 # an event still waiting for its LLM terms keeps showing its Wikidata result, if any
-                wiki = self.cache.get(rss_cache_key(r["event_id"], key, r["surge_time"]))
+                wiki = self._wiki_cached(key, r["surge_time"])
                 wait = (lambda st: dict(wiki, cached=True, waiting=st) if wiki is not None
                         else {"key": key, "status": st})
                 if not cached and out_of_time:

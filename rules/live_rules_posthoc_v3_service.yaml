@@ -34,3 +34,5 @@ service_trim_2026_12_01:
   time_before_surge: "a first Google News article before the surge is shown as '급부상 전부터 관련 기사 있음' (no number); window and rule unchanged"
   english_name_searches: "term_source other than llm / wikidata_ko (no_ko_label, no_entity, lookup_failed) is not judged: 확인 중"
   observation: "2026-12-01 11:26 UTC cards: first Google News article before the surge in 44 of 52 보도 추정 (85%); cause not checked; Korean delay not measured"
+  card_ids: "C-<KST MMDD>-<KST HH>-<sha1(representative key)[:4]> (8 hex on a collision); representative key = first surge, then name; evaluation E numbers unchanged"
+  recheck_cache_key: "Wikidata-term results keyed by key + surge time (was version|event id|key|surge; old entries are found once and copied)"

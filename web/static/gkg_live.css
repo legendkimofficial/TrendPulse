@@ -41,6 +41,7 @@
 .live-names { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .live-name { font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
 .live-plus { color: var(--muted); font-size: 12px; }
+.live-id { margin-left: auto; font: 11px var(--mono); color: var(--muted); }
 .live-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
 .live-meta dt { color: var(--muted); white-space: nowrap; }
 .live-meta dd { margin: 0; color: var(--text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

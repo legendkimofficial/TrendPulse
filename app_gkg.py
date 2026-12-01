@@ -403,7 +403,7 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
                 kept = [c for c in shown if (c.get("outlets") or 0) >= major_n]
                 hidden = len(shown) - len(kept)
                 shown = kept
-            shown = sorted(shown, key=lambda c: (-(c.get("outlets") or 0), -c["surge_time"], c["event_id"]))
+            shown = sorted(shown, key=lambda c: (-(c.get("outlets") or 0), -c["surge_time"], c.get("card_id") or ""))
         return jsonify({"status": "ok", "demo": demo, "filter": flt, "built_utc": cards.get("built_utc"),
                         "total": len(allc), "uncovered": sum(c["korean"]["class"] == "uncovered" for c in allc),
                         "major": major and flt == "uncovered", "major_n": major_n, "hidden": hidden,

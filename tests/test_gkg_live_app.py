@@ -31,7 +31,7 @@ def fake_card(eid, state, hours_ago, first_h=2.0):
     surge = NOW - hours_ago * H
     rc = {"covered": google(3, surge, first_h), "uncovered": google(0, surge),
           "failed": {"status": "check_failed", "term": "알파 사건", "term_source": "llm"}, "checking": None}[state]
-    c = {"event_id": eid, "keys": ["P:alpha"], "names": [C.key_name("P:alpha")], "surge_time": surge,
+    c = {"card_id": eid, "keys": ["P:alpha"], "names": [C.key_name("P:alpha")], "surge_time": surge,
          "surge_utc": C.iso(surge), "articles": 5, "outlets": 3, "korean": C.korean_status(rc, surge, NOW),
          "recheck": rc, "evidence": [{"title": "<b>t</b>", "domain": "a.com", "url": "https://a.com/1", "utc": C.iso(NOW)}]}
     c["summary"] = C.offline_summary(c)
@@ -70,7 +70,7 @@ class LiveApiTest(unittest.TestCase):
         self.assertEqual((s["status"], s["demo"], s["next_expected_utc"]), ("ok", False, "2026-12-20T12:15:00Z"))
         d = c.get("/api/live/cards?major=0").get_json()          # step 12: the default is major events only
         self.assertEqual((d["filter"], d["total"], d["uncovered"]), ("uncovered", 3, 2))
-        self.assertEqual([x["event_id"] for x in d["cards"]], ["E0001", "E0003"])
+        self.assertEqual([x["card_id"] for x in d["cards"]], ["E0001", "E0003"])
         k0, k1 = d["cards"][0]["korean"], d["cards"][1]["korean"]
         self.assertEqual((k0["status_ko"], k0["time_ko"]), ("미보도 추정", "급부상 후 30시간 경과"))
         self.assertEqual((k1["status_ko"], k1["time_ko"]), ("미보도 추정", "7일 안에 없음"))     # window closed
@@ -86,10 +86,10 @@ class LiveApiTest(unittest.TestCase):
         c = self.client()
         d = c.get("/api/live/cards").get_json()                   # default: major only, N from the post-hoc rules
         self.assertEqual((d["major"], d["major_n"], d["hidden"]), (True, 50, 1))
-        self.assertEqual([x["event_id"] for x in d["cards"]], ["E0003", "E0001"])   # most outlets first
+        self.assertEqual([x["card_id"] for x in d["cards"]], ["E0003", "E0001"])   # most outlets first
         d = c.get("/api/live/cards?major=0").get_json()
         self.assertEqual((d["major"], d["hidden"]), (False, 0))
-        self.assertEqual([x["event_id"] for x in d["cards"]], ["E0003", "E0001", "E0002"])
+        self.assertEqual([x["card_id"] for x in d["cards"]], ["E0003", "E0001", "E0002"])
         d = c.get("/api/live/cards?filter=all").get_json()        # the 전체 사건 tab is not filtered
         self.assertEqual((d["major"], len(d["cards"])), (False, 4))
         html = c.get("/").get_data(as_text=True)
@@ -114,7 +114,11 @@ class LiveApiTest(unittest.TestCase):
         for x in d["cards"]:                                  # service trim: no disaster, v1, v2 or CLASS_KO fields
             self.assertFalse({"disaster", "disaster_share", "korean_v1", "korean_v2"} & set(x))
             self.assertFalse({"v1_name_match", "v2_class", "v2_status_ko"} & set(x["basis"]))
-        by = {x["event_id"]: x["korean"] for x in d["cards"]}
+        # demo cards by their first key (card ids are C-<KST date>-<hour>-<hash>, not E numbers)
+        lbl = {"L:demo city, demo country": "E0001", "P:demo person": "E0002", "O:demo company": "E0003",
+               "P:demo minister": "E0004", "L:demo island": "E0005", "O:demo league": "E0006"}
+        self.assertTrue(all(x["card_id"].startswith("C-") and "event_id" not in x for x in d["cards"]))
+        by = {lbl[x["keys"][0]]: x["korean"] for x in d["cards"]}
         self.assertEqual((by["E0001"]["status_ko"], by["E0001"]["time_ko"]),
                          ("보도 추정 (Google 뉴스 3건)", "급부상 후 5시간 뒤 첫 한국 기사"))
         self.assertEqual(by["E0005"]["time_ko"], "급부상 전부터 관련 기사 있음")      # no number before the surge
@@ -122,7 +126,7 @@ class LiveApiTest(unittest.TestCase):
         self.assertEqual((by["E0006"]["status_ko"], by["E0006"]["time_ko"]), ("미보도 추정", "7일 안에 없음"))
         self.assertEqual(by["E0002"]["status_ko"], "확인 실패")
         self.assertEqual(by["E0004"]["status_ko"], "확인 중")
-        cards = {x["event_id"]: x for x in d["cards"]}
+        cards = {lbl[x["keys"][0]]: x for x in d["cards"]}
         self.assertEqual((cards["E0002"]["window_24h_complete"], cards["E0001"]["window_24h_complete"]), (False, True))
         self.assertEqual(cards["E0004"]["articles"], 0)
         self.assertIn("급부상 후 해외 기사 없음", cards["E0004"]["summary"])
@@ -336,7 +340,7 @@ class BuildCardsTest(unittest.TestCase):
                 class FakeRecheck:
                     def run(self, rows, all_classes=False):
                         calls.append((all_classes, [r["event_id"] for r in rows], rows[0]["sources"][0]["title"]))
-                        return {"E0001": google(2, S, 1.5)}
+                        return {rows[0]["event_id"]: google(2, S, 1.5)}
                 out = C.build_cards(en_eng, ko_eng, root, NOW, recheck=FakeRecheck())
             finally:
                 for p in patches:
@@ -345,10 +349,10 @@ class BuildCardsTest(unittest.TestCase):
             self.assertEqual(bare["cards"][0]["korean"]["status_ko"], "확인 중")
             self.assertEqual(out["events"], 1)                       # the 30-day-old event gets no card
             card = out["cards"][0]
-            self.assertEqual((card["event_id"], card["keys"], card["articles"], card["outlets"]),
-                             ("E0001", ["P:storm alpha"], 5, 5))
+            self.assertEqual((card["card_id"], card["keys"], card["articles"], card["outlets"]),
+                             ("C-1218-21-7f84", ["P:storm alpha"], 5, 5))           # 12-18 12:00 UTC = 21:00 KST
             self.assertEqual(len(card["evidence"]), 3)
-            self.assertEqual(calls, [(True, ["E0001"], "Quake 0")])
+            self.assertEqual(calls, [(True, ["C-1218-21-7f84"], "Quake 0")])
             self.assertEqual((card["korean"]["class"], card["korean"]["time_ko"]), ("covered", "급부상 후 1시간 뒤 첫 한국 기사"))
             self.assertFalse({"disaster", "disaster_share", "korean_v1", "korean_v2"} & set(card))
             self.assertEqual(card["basis"], {"recheck_count": 2, "recheck_status": "ok", "recheck_term_source": "llm",
@@ -371,6 +375,46 @@ class BuildCardsTest(unittest.TestCase):
             windows = {}
         out = C.build_cards(E(), E(), tempfile.gettempdir(), NOW)
         self.assertEqual((out["cards"], out["events"]), ([], 0))
+
+
+class CardIdTest(unittest.TestCase):
+    def test_format_and_representative_key(self):
+        import hashlib
+        s = datetime(2026, 12, 1, 8, 30, tzinfo=timezone.utc).timestamp()             # 17:30 KST
+        self.assertEqual(C.card_id("P:alpha", s), "C-1201-17-" + hashlib.sha1(b"P:alpha").hexdigest()[:4])
+        self.assertRegex(C.card_id("P:alpha", s), r"^C-\d{4}-\d{2}-[0-9a-f]{4}$")
+        surge = {"P:b": s, "P:a": s, "O:c": s - H}
+        self.assertEqual(C.representative_key(["P:b", "P:a", "O:c"], surge), "O:c")   # earliest surge
+        self.assertEqual(C.representative_key(["P:b", "P:a"], surge), "P:a")          # tie: alphabetical
+
+    def test_collisions_get_8_digits(self):
+        s = NOW
+        rows = [{"rep_key": "P:a", "surge_time": s}, {"rep_key": "P:b", "surge_time": s}]
+        from unittest import mock
+        with mock.patch.object(C, "card_id", lambda k, t, digits=4: f"C-x-{digits}-{k}" if digits == 8 else "C-same"):
+            C.assign_card_ids(rows)
+        self.assertEqual([r["card_id"] for r in rows], ["C-x-8-P:a", "C-x-8-P:b"])
+
+    def test_ids_do_not_change_when_older_events_leave_the_window(self):
+        root = tempfile.mkdtemp()
+        try:
+            S1 = datetime(2026, 12, 10, 3, 0, tzinfo=timezone.utc).timestamp()
+            S2 = S1 + 5 * D
+            for st, who in ((S1, "Old One"), (S2, "New Two")):
+                dt = datetime.fromtimestamp(st, timezone.utc)
+                write_slim(os.path.join(root, "en"), dt.strftime("%Y-%m-%d"), dt.strftime("%H%M"),
+                           [rec(st, f"https://e{i}.com/{who}", [who], domain=f"e{i}.com") for i in range(3)])
+
+            class Eng:
+                new_events = [{"t": S1, "key": "P:old one", "kind": "first"}, {"t": S2, "key": "P:new two", "kind": "first"}]
+            both = C.build_cards(Eng(), None, root, S2 + 2 * D)                          # both within 8 days
+            later = C.build_cards(Eng(), None, root, S1 + 8 * D + H)                       # the old one has left
+            ids_both = {c["keys"][0]: c["card_id"] for c in both["cards"]}
+            ids_later = {c["keys"][0]: c["card_id"] for c in later["cards"]}
+            self.assertEqual(set(ids_both), {"P:old one", "P:new two"})
+            self.assertEqual(ids_later, {"P:new two": ids_both["P:new two"]})
+        finally:
+            shutil.rmtree(root)
 
 
 class StatusTest(unittest.TestCase):

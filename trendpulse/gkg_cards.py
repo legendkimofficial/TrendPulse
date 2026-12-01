@@ -17,6 +17,7 @@ Times in the files are UTC epoch seconds plus ISO strings; the page shows them i
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -193,9 +194,32 @@ def prepare_events(en_engine, ko_engine, live_root: str, events: list[dict], now
     return out
 
 
+KST = timezone(timedelta(hours=9))
+
+
+def representative_key(keys, surge: dict[str, float]) -> str:
+    """The event key that surged first (ties: alphabetical)."""
+    return min(keys, key=lambda k: (surge[k], k))
+
+
+def card_id(rep_key: str, surge_time: float, digits: int = 4) -> str:
+    """Stable card number, independent of the other events and of the run: "C-<KST MMDD>-<KST HH>-<hash>",
+    hash = first ``digits`` hex of sha1(representative key). Not the evaluation's E0001 numbers."""
+    t = datetime.fromtimestamp(surge_time, KST)
+    return f"C-{t:%m%d}-{t:%H}-{hashlib.sha1(rep_key.encode('utf-8')).hexdigest()[:digits]}"
+
+
+def assign_card_ids(rows: list[dict]) -> None:
+    """Set row["card_id"]; ids that collide within the build get 8 hex digits (deterministic)."""
+    ids = [card_id(r["rep_key"], r["surge_time"]) for r in rows]
+    for r, cid in zip(rows, ids):
+        r["card_id"] = cid if ids.count(cid) == 1 else card_id(r["rep_key"], r["surge_time"], 8)
+
+
 def service_events(en_engine, live_root: str, events: list[dict], now: float) -> list[dict]:
-    """The card events: the en new-issue events grouped as in rules v1.2 (gkg_gap.group_events, same event
-    ids as prepare_events) with their event articles (24 h after each key's surge) and overseas outlets.
+    """The card events: the en new-issue events grouped as in rules v1.2 (gkg_gap.group_events) with their
+    event articles (24 h after each key's surge) and overseas outlets, numbered with stable card ids
+    (card_id; the position-based E numbers of prepare_events change as old events leave the window).
     Uses the en slim files only: no Korean GDELT articles, name matching, coverage classes or disaster share."""
     gap_rules = gkg_gap.load_rules()
     surge_all = gkg_gap.surge_times(en_engine.new_events)
@@ -207,14 +231,15 @@ def service_events(en_engine, live_root: str, events: list[dict], now: float) ->
     surge = gkg_gap.surge_times(events)
     groups = gkg_gap.group_events(surge, {k: [(a[0], a[1]) for a in v] for k, v in en_idx.items()}, gap_rules)
     rows = []
-    for n, ks in enumerate(groups, 1):
+    for ks in groups:
         s = min(surge[k] for k in ks)
         arts = gkg_gap.event_articles(ks, surge_all, en_idx, gap_rules["url_window_hours"])
-        rows.append({"event_id": f"E{n:04d}", "keys": ks, "surge_time": s, "surge_time_utc": iso(s), "arts": arts,
+        rows.append({"keys": ks, "rep_key": representative_key(ks, surge), "surge_time": s, "surge_time_utc": iso(s), "arts": arts,
                      "articles": len(arts), "outlets": len({a[4] for a in arts if a[4]}),
                      "window_hours": gap_rules["url_window_hours"],
                      # complete once the last key's window [surge(key), + window] has passed
                      "window_end": max(surge_all[k] for k in ks) + gap_rules["url_window_hours"] * H})
+    assign_card_ids(rows)
     return rows
 
 
@@ -236,27 +261,29 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
     rows = service_events(en_engine, live_root, recent, now)
     # Google News check of every card event, most overseas outlets first (the run's call and time limits
     # go to the major events; the rest are checked on later runs)
-    sources = {r["event_id"]: representative_articles(r["arts"]) for r in rows}
-    todo = [{k: v for k, v in r.items() if k != "arts"} | {"sources": sources[r["event_id"]]} for r in rows]
-    todo.sort(key=lambda r: (-(r.get("outlets") or 0), -r["surge_time"], r["event_id"]))
+    sources = {r["card_id"]: representative_articles(r["arts"]) for r in rows}
+    # the recheck keys its results by the row's "event_id": the card id here (its caches use key + surge only)
+    todo = [{k: v for k, v in r.items() if k != "arts"} | {"event_id": r["card_id"], "sources": sources[r["card_id"]]}
+            for r in rows]
+    todo.sort(key=lambda r: (-(r.get("outlets") or 0), -r["surge_time"], r["card_id"]))
     checks = recheck.run(todo, all_classes=True) if recheck is not None else {}
     cards = []
     for r in rows:
-        rc = checks.get(r["event_id"])
+        rc = checks.get(r["card_id"])
         evidence = [{"title": a[5], "domain": a[4], "url": a[1], "utc": iso(a[0])} for a in r["arts"] if a[1]][:3]
-        card = {"event_id": r["event_id"], "keys": r["keys"], "names": [key_name(k) for k in r["keys"]],
+        card = {"card_id": r["card_id"], "keys": r["keys"], "names": [key_name(k) for k in r["keys"]],
                 "surge_time": r["surge_time"], "surge_utc": r["surge_time_utc"],
                 "articles": r["articles"], "outlets": r["outlets"],
                 "articles_window_hours": r["window_hours"], "window_24h_complete": now >= r["window_end"],
                 "korean": korean_status(rc, r["surge_time"], now), "recheck": rc, "evidence": evidence,
-                "sources": sources[r["event_id"]]}
+                "sources": sources[r["card_id"]]}
         rcx = rc or {}
         card["basis"] = {"recheck_count": rcx.get("count") if rcx.get("status") == "ok" else None,
                          "recheck_status": rcx.get("status"), "recheck_term_source": rcx.get("term_source"),
                          "recheck_terms": rcx.get("terms") or ([rcx["term"]] if rcx.get("term") else [])}
         card["summary_offline"] = offline_summary(card)
         cards.append(card)
-    cards.sort(key=lambda c: (STATUS_ORDER.get(c["korean"]["class"], 9), -c["surge_time"], c["event_id"]))
+    cards.sort(key=lambda c: (STATUS_ORDER.get(c["korean"]["class"], 9), -c["surge_time"], c["card_id"]))
     for card in cards:                    # display order: the per-run LLM call limit goes to the top cards first
         card["summary_llm"] = llm_summary(card, llm)
         x = card["summary_llm"]
@@ -317,9 +344,9 @@ def demo_payload(now: float | None = None) -> tuple[dict, dict]:
     ex = [{"title": f"DEMO 예시 기사 {i}", "domain": "example.com", "url": f"https://example.com/demo/{i}",
            "utc": iso(now - 5 * H + i * 600)} for i in range(1, 4)]
 
-    def card(eid, keys, hours_ago, outlets, articles, recheck):
+    def card(keys, hours_ago, outlets, articles, recheck):
         st = now - hours_ago * H
-        c = {"event_id": eid, "keys": keys, "names": [key_name(k) for k in keys], "surge_time": st,
+        c = {"card_id": card_id(keys[0], st), "keys": keys, "names": [key_name(k) for k in keys], "surge_time": st,
              "surge_utc": iso(st), "articles": articles, "outlets": outlets,
              "articles_window_hours": EVENT_WINDOW_HOURS, "window_24h_complete": hours_ago >= EVENT_WINDOW_HOURS,
              "korean": korean_status(recheck, st, now), "recheck": recheck, "evidence": ex, "summary_llm": None}
@@ -339,16 +366,16 @@ def demo_payload(now: float | None = None) -> tuple[dict, dict]:
 
     zero = {"status": "ok", "term": "데모 회사 파업", "terms": ["데모 회사 파업"], "term_source": "llm", "count": 0,
             "count_label": "0", "articles": [], "window_open": True, "checked_at": now}
-    cards = [card("E0001", ["L:demo city, demo country", "O:demo relief agency"], 30, 64, 120,
+    cards = [card(["L:demo city, demo country", "O:demo relief agency"], 30, 64, 120,
                   found("데모시 구호 작업", 30, 5.4, 3)),
-             card("E0002", ["P:demo person"], 10, 12, 35, {"status": "check_failed", "term": "데모 인물 사임", "term_source": "llm",
+             card(["P:demo person"], 10, 12, 35, {"status": "check_failed", "term": "데모 인물 사임", "term_source": "llm",
                                                             "error": "HTTP Error 429: Too Many Requests"}),
-             card("E0003", ["O:demo company"], 50, 9, 28, zero),
-             card("E0004", ["P:demo minister"], 70, 0, 0, None),
-             card("E0005", ["L:demo island"], 26, 7, 22, found("데모섬 지진", 26, -3.2, 2)),
-             card("E0006", ["O:demo league"], 190, 55, 80, dict(zero, term="데모 리그 결승", terms=["데모 리그 결승"],
+             card(["O:demo company"], 50, 9, 28, zero),
+             card(["P:demo minister"], 70, 0, 0, None),
+             card(["L:demo island"], 26, 7, 22, found("데모섬 지진", 26, -3.2, 2)),
+             card(["O:demo league"], 190, 55, 80, dict(zero, term="데모 리그 결승", terms=["데모 리그 결승"],
                                                                  window_open=False))]
-    cards.sort(key=lambda c: (STATUS_ORDER.get(c["korean"]["class"], 9), -c["surge_time"], c["event_id"]))
+    cards.sort(key=lambda c: (STATUS_ORDER.get(c["korean"]["class"], 9), -c["surge_time"], c["card_id"]))
     payload = {"built_utc": iso(now), "cards": cards, "events": len(cards), "seconds": 0.0, "demo": True}
     gaps = {w: {"missing_ratio": r, "expected_slots": n, "insufficient": r > 0.05}
             for w, r, n in (("72h", 0.01, 288), ("168h", 0.07, 672), ("720h", 0.02, 2880))}

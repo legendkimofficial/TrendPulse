@@ -102,6 +102,26 @@ class RecheckTest(unittest.TestCase):
         self.make(web).check_key("P:kim", S + D, "E9")                    # term cached, RSS asked again
         self.assertEqual(len(web.calls), n + 1)
 
+    def test_cache_key_is_key_and_surge_only(self):
+        web = FakeWeb(search={"kim": "Q3"}, labels={"Q3": "김"}, feeds={'"김"': rss([("in", S, "a")])})
+        self.make(web).check_key("P:kim", S, "C-1201-17-aaaa")
+        n = len(web.calls)
+        r = self.make(web).check_key("P:kim", S, "E0042")              # another row id: same cache entry
+        self.assertEqual((len(web.calls), r["cached"]), (n, True))
+        self.assertEqual(R.rss_cache_key("P:kim", S), f"{R.RSS_QUERY_VERSION}|P:kim|{S}")
+        rows = [{"event_id": "C-x", "keys": ["P:kim"], "surge_time": S, "class": "none_within_7d"}]
+        self.assertEqual(self.make(FakeWeb()).run(rows)["C-x"]["cached"], True)
+
+    def test_old_cache_entries_with_event_ids_are_found(self):
+        old = {"status": "ok", "term": "박", "term_source": "wikidata_ko", "count": 4, "articles": []}
+        c = R.JsonCache(os.path.join(self.dir, "rss_recheck.json"))
+        c.set(f"{R.RSS_QUERY_VERSION}|E0009|P:park|{S}", old)
+        c.set(f"{R.RSS_QUERY_VERSION}|E0010|P:park|{S + D}", dict(old, count=9))   # other surge: not this one
+        web = FakeWeb()
+        r = self.make(web).check_key("P:park", S, "C-new")
+        self.assertEqual((r["cached"], r["count"], web.calls), (True, 4, []))
+        self.assertEqual(R.JsonCache(os.path.join(self.dir, "rss_recheck.json")).get(R.rss_cache_key("P:park", S))["count"], 4)
+
     def test_run_only_none_events_and_limit(self):
         feeds = {f'"k{i}"': rss([("in", S, "a")]) for i in range(5)}
         web = FakeWeb(search={f"k{i}": None for i in range(5)}, feeds=feeds)

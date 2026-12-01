@@ -127,6 +127,7 @@
       if (i) names.append(el("span", { class: "live-plus", text: "+" }));
       names.append(el("span", { class: "live-name", text: n.name }), el("span", { class: "badge soft", text: n.kind_ko }));
     });
+    if (c.card_id) names.append(el("span", { class: "live-id", title: "카드 번호 (급부상 KST 날짜·시각 + 대표 키 해시, 실행마다 같음)", text: c.card_id }));
     const meta = el("dl", { class: "live-meta" },
       el("dt", { text: "해외 급부상" }), el("dd", { text: kst(c.surge_utc) + " · " + overseasText(c) }),
       el("dt", { text: "한국 보도 (추정)" }), el("dd", {}, el("span", { class: badgeClass(k["class"]), text: k.status_ko }),
