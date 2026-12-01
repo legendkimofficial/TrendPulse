@@ -95,7 +95,7 @@ class LiveApiTest(unittest.TestCase):
         self.assertNotIn("DEMO 데이터", html)
         c = self.client(demo=True)
         html = c.get("/").get_data(as_text=True)
-        self.assertIn('class="demo-banner"', html)
+        self.assertIn('class="live-demo-banner"', html)
         self.assertIn("DEMO 데이터", html)
         d = c.get("/api/live/cards?filter=all").get_json()
         self.assertTrue(d["demo"])
@@ -117,7 +117,10 @@ class LiveApiTest(unittest.TestCase):
         self.write()
         c = self.client()
         html = c.get("/").get_data(as_text=True)
-        self.assertIn("[hidden] { display: none !important; }", html)     # .cards display:grid beat hidden
+        self.assertIn("/static/style.css", html)
+        r = c.get("/static/style.css")                                     # [hidden] beats .live-cards display:grid
+        self.assertIn("[hidden] { display: none !important; }", r.get_data(as_text=True))
+        r.close()
         r = c.get("/static/gkg_live.js")
         js = r.get_data(as_text=True)
         r.close()
@@ -127,6 +130,55 @@ class LiveApiTest(unittest.TestCase):
         self.assertIn('"Google 뉴스 재확인 " + (rc.count_label', js)
         self.assertIn('"LLM 검색어 "', js)
         self.assertLess(js.index("basis-top"), js.index("basisText(c.basis)"))
+
+    def test_v04_design(self):
+        """Same head, icon sprite and appbar as main v0.4 (index.html); new CSS only .live- with style.css colors."""
+        import re
+        self.write()
+        c = self.client()
+        html = c.get("/").get_data(as_text=True)
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web")
+        with open(os.path.join(root, "templates", "index.html"), encoding="utf-8") as f:
+            index = f.read()
+        for part in ("pretendardvariable-dynamic-subset.min.css", "@fontsource-variable/jetbrains-mono", "/static/style.css",
+                     'class="appbar"', 'class="brand-name">Trend Pulse <span class="ver">v0.5-live</span>',
+                     "GDELT 실시간 · 해외 급부상 사건과 한국 보도", 'class="th-system"', 'class="th-light"', 'class="th-dark"',
+                     'localStorage.getItem("tp-theme")', "/static/gkg_live.css"):
+            self.assertIn(part, html)
+        sprite = re.findall(r'<symbol id="[^"]+"[^>]*>.*?</symbol>', index)
+        self.assertGreater(len(sprite), 20)
+        for sym in sprite:
+            self.assertIn(sym, html)
+        icon = re.search(r'<link rel="icon"[^>]+>', index).group(0)
+        self.assertIn(icon, html)
+        self.assertNotIn("<style", html)                                     # no page-level colors
+        with open(os.path.join(root, "static", "gkg_live.css"), encoding="utf-8") as f:
+            css = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
+        self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(", css))
+        for sel in re.findall(r"([^{}@]+)\{", css):
+            for one in sel.split(","):
+                one = one.strip()
+                if one and not one.startswith(("from", "to", "media")):
+                    self.assertIn(".live-", one, one)
+        r = c.get("/static/gkg_live.js")
+        js = r.get_data(as_text=True)
+        r.close()
+        self.assertIn('"tp-theme"', js)
+        self.assertNotIn("var(--none", js)
+
+    def test_cli_modes(self):
+        self.assertEqual(app_gkg.parse_args([])[1], "live")
+        self.assertEqual(app_gkg.parse_args(["--live"])[1], "live")
+        self.assertEqual(app_gkg.parse_args(["--demo"])[1], "demo")
+        self.assertEqual(app_gkg.parse_args(["--live", "--demo"])[1], "demo")
+        a, mode = app_gkg.parse_args(["--archive-2024"])
+        # the 2024 range is written out: CacheConfig(start=None) would not match the built cache's fingerprint
+        self.assertEqual((mode, a.start, a.end), ("archive", "2024-09-15", "2024-11-14"))
+        self.assertEqual(app_gkg.parse_args(["--archive-2024", "--start", "2024-10-01"])[0].start, "2024-10-01")
+        import contextlib
+        import io
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            app_gkg.parse_args(["--archive-2024", "--demo"])
 
     def test_2024_app_still_builds(self):
         self.assertTrue(callable(app_gkg.create_app))

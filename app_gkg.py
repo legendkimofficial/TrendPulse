@@ -1,12 +1,12 @@
 """Trend Pulse GKG dashboard (gdelt-gkg branch). The HuffPost app (app.py) is unchanged.
 
-    python app_gkg.py                         -> http://127.0.0.1:5002
-    python app_gkg.py --start 2024-09-15 --end 2024-11-14
-    python app_gkg.py --rebuild               (force a new full replay)
-    python app_gkg.py --live                  live mode: 한국 미보도 (cards.json, status.json), 신규 이슈 and
-                                              반짝·꾸준 tabs, key detail and questions (snapshot.json),
-                                              all in data/gdelt_live
-    python app_gkg.py --live --demo           live screen with made-up DEMO cards and tabs
+    python app_gkg.py                         -> http://127.0.0.1:5002  live screen (default): 한국 미보도
+                                              (cards.json, status.json), 신규 이슈 and 반짝·꾸준 tabs, key detail
+                                              and questions (snapshot.json), all in data/gdelt_live
+    python app_gkg.py --demo                  live screen with made-up DEMO cards and tabs
+    python app_gkg.py --archive-2024          earlier validation on the fixed 2024 data (replay, reproducible)
+    python app_gkg.py --archive-2024 [--start 2024-09-15 --end 2024-11-14] [--rebuild]   (range shown = default)
+    python app_gkg.py --live                  same as the default (kept for compatibility)
     python scripts/gkg_app_cache.py --start 2024-09-15 --end 2024-10-14 --theta 0.5
                                               (adds a θ variant the settings dialog can switch to)
     set LLM_API_KEY=... LLM_BASE_URL=... LLM_MODEL=...   -> any OpenAI-compatible API
@@ -33,7 +33,7 @@ from trendpulse.gkg_agent import public_provider
 from trendpulse.gkg_cache import KIND_KO, CacheConfig, CacheReader, discover_variants, ensure_cache
 from trendpulse.gkg_engine import variant_name
 
-VERSION = "gkg-0.4"
+VERSION = "0.4-gkg"            # shown as "Trend Pulse v0.4-gkg" (2024 archive screen)
 PORT = 5002
 TABS = ("major", "new", "trend")
 KINDS = ("all", "P", "O", "L")
@@ -305,7 +305,7 @@ def create_app(cache_path: str | None = None, evidence_path: str | None = None, 
 
 
 LIVE_ROOT = os.path.join(REPO_ROOT, "data", "gdelt_live")
-LIVE_VERSION = "gkg-live-0.1"
+LIVE_VERSION = "0.5-live"      # shown as "Trend Pulse v0.5-live"
 LIVE_FILTERS = ("uncovered", "all")
 
 
@@ -468,18 +468,34 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
     return app
 
 
-def main() -> None:
+# The fixed 2024 data. The cache fingerprint includes the config, so the default range must be written
+# out (start=None would not match the cache built with --start/--end and would start a full replay).
+ARCHIVE_RANGE = ("2024-09-15", "2024-11-14")
+
+
+def parse_args(argv=None):
+    """(args, mode) with mode "live" (the default, also --live), "demo" or "archive" (--archive-2024)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--start", help="first day YYYY-MM-DD (default: first downloaded day)")
-    ap.add_argument("--end", help="last day YYYY-MM-DD (default: last downloaded day)")
-    ap.add_argument("--theta", type=float, default=None, help="deletion threshold of the default variant (default: exact)")
+    ap.add_argument("--archive-2024", dest="archive", action="store_true",
+                    help="earlier validation screen on the fixed 2024 data (replay; the default is the live screen)")
+    ap.add_argument("--start", default=ARCHIVE_RANGE[0], help=f"--archive-2024: first day (default {ARCHIVE_RANGE[0]})")
+    ap.add_argument("--end", default=ARCHIVE_RANGE[1], help=f"--archive-2024: last day (default {ARCHIVE_RANGE[1]})")
+    ap.add_argument("--theta", type=float, default=None,
+                    help="--archive-2024: deletion threshold of the default variant (default: exact)")
     ap.add_argument("--root", default=DEFAULT_ROOT)
-    ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--rebuild", action="store_true", help="--archive-2024: force a new full replay")
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", PORT)))
-    ap.add_argument("--live", action="store_true", help="live mode: 한국 미보도 tab from data/gdelt_live")
-    ap.add_argument("--demo", action="store_true", help="with --live: made-up cards to check the screen (DEMO)")
-    args = ap.parse_args()
-    if args.live or args.demo:
+    ap.add_argument("--live", action="store_true", help="the live screen (the default; kept for compatibility)")
+    ap.add_argument("--demo", action="store_true", help="live screen with made-up cards to check it (DEMO)")
+    args = ap.parse_args(argv)
+    if args.archive and (args.live or args.demo):
+        ap.error("--archive-2024 cannot be combined with --live or --demo")
+    return args, ("archive" if args.archive else "demo" if args.demo else "live")
+
+
+def main(argv=None) -> None:
+    args, mode = parse_args(argv)
+    if mode != "archive":
         app = create_live_app(demo=args.demo)
         print(f"Trend Pulse GKG live{' DEMO' if args.demo else ''}: http://127.0.0.1:{args.port}")
         app.run(host="127.0.0.1", port=args.port, debug=False, threaded=True)

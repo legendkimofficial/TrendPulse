@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.2.6/index.min.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ version }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gkg.css') }}?v={{ version }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='gkg_live.css') }}?v={{ version }}">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236250d6'/><path d='M4 18h6l3-8 5 14 3-6h7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 </head>
 <body>
@@ -47,13 +48,14 @@
 </svg>
 
 <a class="skip" href="#rankCard">본문으로 건너뛰기</a>
+<div class="live-archive-banner" role="note"><svg><use href="#i-alert"/></svg> 이전 검증(2024 고정 데이터, 재현용) · GDELT GKG 재생 화면이며 실시간 수집과 무관합니다. 실시간 화면: <code>python app_gkg.py</code></div>
 
 <header class="appbar">
   <div class="appbar-inner">
     <div class="brand">
       <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M4 18h6l3-8 5 14 3-6h7"/></svg>
       <div class="brand-text">
-        <div class="brand-name">Trend Pulse <span class="ver">{{ version }}</span></div>
+        <div class="brand-name">Trend Pulse <span class="ver">v{{ version }}</span></div>
         <div class="brand-sub" id="brandSub">GDELT GKG 2.1 영어 기사 흐름 · 감쇠 윈도우 이슈 순위 · DGIM 근사 집계</div>
       </div>
     </div>
