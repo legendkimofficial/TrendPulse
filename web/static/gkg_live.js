@@ -54,8 +54,13 @@
       box.append(stat("수집 상태", "대기 중", s.message || ""));
       return;
     }
-    setLive(true, s.demo ? "DEMO" : "실시간");
-    box.append(stat("마지막 갱신", kst(s.updated_utc), "다음 갱신 예정 " + kst(s.next_expected_utc)));
+    if (s.frozen) {
+      setLive(false, "고정 스냅샷");
+      box.append(stat("스냅샷 생성", kst(s.updated_utc), "고정 스냅샷 · 실시간 아님 (갱신 없음)"));
+    } else {
+      setLive(true, s.demo ? "DEMO" : "실시간");
+      box.append(stat("마지막 갱신", kst(s.updated_utc), "다음 갱신 예정 " + kst(s.next_expected_utc)));
+    }
     for (const name of ["en", "ko"]) {
       const st = (s.streams || {})[name];
       if (!st) continue;

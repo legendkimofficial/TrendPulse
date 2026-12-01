@@ -3,6 +3,9 @@
     python app_gkg.py                         -> http://127.0.0.1:5002  live screen (default): 한국 미보도
                                               (cards.json, status.json), 신규 이슈 and 반짝·꾸준 tabs, key detail
                                               and questions (snapshot.json), all in data/gdelt_live
+    python app_gkg.py --frozen                live screen from the committed snapshot in data/frozen (cards.json,
+                                              snapshot.json, status.json; scripts/freeze_snapshot.py), marked
+                                              "고정 스냅샷 · 실시간 아님"; no network, the question box answers offline
     python app_gkg.py --demo                  live screen with made-up DEMO cards and tabs
     python app_gkg.py --archive-2024          earlier validation on the fixed 2024 data (replay, reproducible)
     python app_gkg.py --archive-2024 [--start 2024-09-15 --end 2024-11-14] [--rebuild]   (range shown = default)
@@ -305,6 +308,9 @@ def create_app(cache_path: str | None = None, evidence_path: str | None = None, 
 
 
 LIVE_ROOT = os.path.join(REPO_ROOT, "data", "gdelt_live")
+FROZEN_ROOT = os.path.join(REPO_ROOT, "data", "frozen")
+FROZEN_FILES = ("cards.json", "snapshot.json", "status.json")
+FROZEN_META = "frozen.json"           # written by scripts/freeze_snapshot.py
 LIVE_VERSION = "0.5-live"      # shown as "Trend Pulse v0.5-live"
 LIVE_FILTERS = ("uncovered", "all")
 
@@ -319,6 +325,24 @@ def _read_json(path: str):
 
 
 LIVE_TABS = ("new", "trend")
+
+
+def kst_text(iso_utc: str | None) -> str | None:
+    """'2026-12-01T12:42:34Z' -> '2026-12-01 21:42 KST' (UTC+9, no DST)."""
+    if not iso_utc:
+        return None
+    from datetime import datetime, timedelta, timezone
+    t = datetime.strptime(iso_utc[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+    return (t + timedelta(hours=9)).strftime("%Y-%m-%d %H:%M") + " KST"
+
+
+def frozen_info(root: str = FROZEN_ROOT) -> dict:
+    """What the --frozen banner shows: data/frozen/frozen.json if present, else status.json's updated_utc.
+    ``generated_utc`` = when the live update wrote the snapshot; ``frozen_utc`` = when it was copied."""
+    meta = _read_json(os.path.join(root, FROZEN_META)) or {}
+    gen = meta.get("generated_utc") or (_read_json(os.path.join(root, "status.json")) or {}).get("updated_utc")
+    return {"generated_utc": gen, "generated_kst": kst_text(gen), "frozen_utc": meta.get("frozen_utc"),
+            "frozen_kst": kst_text(meta.get("frozen_utc")), "source": meta.get("source")}
 
 
 class _SnapshotFile:
@@ -340,22 +364,29 @@ class _SnapshotFile:
 
 
 def create_live_app(cards_path: str | None = None, status_path: str | None = None, *, demo: bool = False,
-                    snapshot_path: str | None = None) -> Flask:
+                    snapshot_path: str | None = None, frozen: bool = False, frozen_root: str = FROZEN_ROOT) -> Flask:
     """Live mode: the "한국 미보도" tab reads data/gdelt_live/cards.json and status.json; the "신규 이슈" and
     "반짝·꾸준" tabs, key detail (/api/live/key, /api/live/series) and the question box (/api/live/ask)
     read only data/gdelt_live/snapshot.json (all written by scripts/gkg_live_update.py).
-    ``demo``: made-up cards and snapshot (gkg_cards.demo_payload, gkg_live_snapshot.demo_snapshot), marked DEMO."""
+    ``demo``: made-up cards and snapshot (gkg_cards.demo_payload, gkg_live_snapshot.demo_snapshot), marked DEMO.
+    ``frozen``: the same screen from ``frozen_root`` (data/frozen, committed) with a "고정 스냅샷 · 실시간 아님"
+    banner; the question box never calls a model API (offline summary), so no network or key is needed."""
     from trendpulse.gkg_cards import demo_payload
     from trendpulse.gkg_live_snapshot import LiveReader, demo_snapshot
-    cards_path = cards_path or os.path.join(LIVE_ROOT, "cards.json")
-    status_path = status_path or os.path.join(LIVE_ROOT, "status.json")
-    snap_file = _SnapshotFile(snapshot_path or os.path.join(LIVE_ROOT, "snapshot.json"))
+    if demo and frozen:
+        raise ValueError("demo and frozen cannot be combined")
+    root = frozen_root if frozen else LIVE_ROOT
+    cards_path = cards_path or os.path.join(root, "cards.json")
+    status_path = status_path or os.path.join(root, "status.json")
+    snap_file = _SnapshotFile(snapshot_path or os.path.join(root, "snapshot.json"))
+    fz = frozen_info(frozen_root) if frozen else None
     demo_reader = LiveReader(demo_snapshot()) if demo else None
     from trendpulse.gkg_eval import load_posthoc
     major_n = load_posthoc(os.path.join(REPO_ROOT, "rules", "live_rules_posthoc_v1.yaml"))["default"]
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static")
     app.json.ensure_ascii = False
     app.config["LIVE_DEMO"] = demo
+    app.config["LIVE_FROZEN"] = fz
 
     def load():
         if demo:
@@ -366,23 +397,25 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
         return demo_reader if demo else snap_file.get()
 
     def waiting(**extra):
-        return jsonify({"status": "waiting", "demo": demo, **extra,
-                        "message": "snapshot.json 없음: python scripts/gkg_live_update.py 를 먼저 실행"})
+        return jsonify({"status": "waiting", "demo": demo, "frozen": fz, **extra,
+                        "message": ("data/frozen/snapshot.json 없음: python scripts/freeze_snapshot.py 를 먼저 실행" if fz
+                                    else "snapshot.json 없음: python scripts/gkg_live_update.py 를 먼저 실행")})
 
     def key_ok(raw: str) -> bool:
         return len(raw) >= 3 and raw[1] == ":" and raw[0] in "POL"
 
     @app.get("/")
     def live_index():
-        return render_template("gkg_live.html", version=LIVE_VERSION, demo=demo)
+        return render_template("gkg_live.html", version=LIVE_VERSION, demo=demo, frozen=fz)
 
     @app.get("/api/live/status")
     def live_status():
         _, status = load()
         if status is None:
-            return jsonify({"status": "waiting", "demo": demo,
-                            "message": "status.json 없음: python scripts/gkg_live_update.py 를 먼저 실행"})
-        return jsonify({**status, "status": "ok", "demo": demo})
+            return jsonify({"status": "waiting", "demo": demo, "frozen": fz,
+                            "message": ("data/frozen/status.json 없음: python scripts/freeze_snapshot.py 를 먼저 실행" if fz
+                                        else "status.json 없음: python scripts/gkg_live_update.py 를 먼저 실행")})
+        return jsonify({**status, "status": "ok", "demo": demo, "frozen": fz})
 
     @app.get("/api/live/cards")
     def live_cards():
@@ -425,7 +458,7 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
         return jsonify({"status": "ok", "demo": demo, "tab": tab, "kind": kind, "t": snap.get("t"),
                         "t_utc": snap.get("t_utc"), "built_utc": snap.get("built_utc"), "articles": snap.get("articles"),
                         **{k: v for k, v in tb.items() if k != "rows"}, "rows": tb["rows"][kind],
-                        "llm": public_provider()})
+                        "llm": public_provider(offline=bool(fz))})
 
     @app.get("/api/live/key")
     def live_key():
@@ -463,7 +496,7 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
         reader = live_reader()
         if reader is None or reader.t is None:
             return waiting()
-        return jsonify({**gkg_ask(reader, q, None, body.get("key")), "demo": demo})
+        return jsonify({**gkg_ask(reader, q, None, body.get("key"), offline=bool(fz)), "demo": demo})
 
     return app
 
@@ -474,7 +507,7 @@ ARCHIVE_RANGE = ("2024-09-15", "2024-11-14")
 
 
 def parse_args(argv=None):
-    """(args, mode) with mode "live" (the default, also --live), "demo" or "archive" (--archive-2024)."""
+    """(args, mode) with mode "live" (the default, also --live), "demo", "frozen" or "archive" (--archive-2024)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--archive-2024", dest="archive", action="store_true",
                     help="earlier validation screen on the fixed 2024 data (replay; the default is the live screen)")
@@ -487,14 +520,27 @@ def parse_args(argv=None):
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", PORT)))
     ap.add_argument("--live", action="store_true", help="the live screen (the default; kept for compatibility)")
     ap.add_argument("--demo", action="store_true", help="live screen with made-up cards to check it (DEMO)")
+    ap.add_argument("--frozen", action="store_true",
+                    help="live screen from the committed snapshot in data/frozen (no network, no LLM key)")
     args = ap.parse_args(argv)
-    if args.archive and (args.live or args.demo):
-        ap.error("--archive-2024 cannot be combined with --live or --demo")
-    return args, ("archive" if args.archive else "demo" if args.demo else "live")
+    if args.archive and (args.live or args.demo or args.frozen):
+        ap.error("--archive-2024 cannot be combined with --live, --demo or --frozen")
+    if args.frozen and (args.live or args.demo):
+        ap.error("--frozen cannot be combined with --live or --demo")
+    return args, ("archive" if args.archive else "demo" if args.demo else "frozen" if args.frozen else "live")
 
 
 def main(argv=None) -> None:
     args, mode = parse_args(argv)
+    if mode == "frozen":
+        missing = [n for n in FROZEN_FILES if not os.path.exists(os.path.join(FROZEN_ROOT, n))]
+        if missing:
+            raise SystemExit(f"data/frozen 에 {', '.join(missing)} 없음: python scripts/freeze_snapshot.py 를 먼저 실행")
+        app = create_live_app(frozen=True)
+        fz = app.config["LIVE_FROZEN"]
+        print(f"Trend Pulse GKG 고정 스냅샷 ({fz['generated_kst']}, 실시간 아님): http://127.0.0.1:{args.port}")
+        app.run(host="127.0.0.1", port=args.port, debug=False, threaded=True)
+        return
     if mode != "archive":
         app = create_live_app(demo=args.demo)
         print(f"Trend Pulse GKG live{' DEMO' if args.demo else ''}: http://127.0.0.1:{args.port}")

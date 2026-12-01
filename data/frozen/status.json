@@ -1,0 +1,149 @@
+{
+ "updated_utc": "2026-12-01T12:57:43Z",
+ "updated": 1796129863.1373487,
+ "interval_minutes": 15,
+ "next_expected_utc": "2026-12-01T13:12:43Z",
+ "streams": {
+  "en": {
+   "last_slot": "20261201130000",
+   "last_slot_utc": "2026-12-01T13:00:00Z",
+   "articles_total": 2877487,
+   "slots_fed": 3029,
+   "slots_missing_404": 0,
+   "slots_processed": 3029,
+   "missing_ratio_404": 0.0,
+   "empty_slots": 0,
+   "coverage": {
+    "expected": 3029,
+    "with_articles": 3029,
+    "missing": 0,
+    "missing_ratio": 0.0
+   },
+   "gaps": {
+    "72h": {
+     "missing_ratio": 0.0,
+     "expected_slots": 288,
+     "insufficient": false
+    },
+    "168h": {
+     "missing_ratio": 0.0,
+     "expected_slots": 672,
+     "insufficient": false
+    },
+    "720h": {
+     "missing_ratio": 0.0,
+     "expected_slots": 2880,
+     "insufficient": false
+    }
+   },
+   "gaps_used_for_judgments": true,
+   "run": {
+    "stream": "en",
+    "from": "20261201130000",
+    "to": "20261201130000",
+    "latest_on_server": "20261201130000",
+    "slots_in_range": 1,
+    "downloaded": 1,
+    "slots_fed": 1,
+    "slots_missing_404": 0,
+    "articles_fed": 1169,
+    "last_slot": "20261201130000",
+    "stopped": null,
+    "missing_retry": {
+     "retried": 0,
+     "fed": [],
+     "late_not_applied": [],
+     "still_missing": 0,
+     "errors": 0,
+     "articles_fed": 0
+    },
+    "backlog_slots_left": 0,
+    "engine_articles_total": 2877487,
+    "engine_snapshots_total": 757,
+    "state_path": "data/gdelt_live/state/en.pkl",
+    "state_bytes": 214820553,
+    "seconds": 13.8
+   }
+  },
+  "ko": {
+   "last_slot": "20261201124500",
+   "last_slot_utc": "2026-12-01T12:45:00Z",
+   "articles_total": 109958,
+   "slots_fed": 3021,
+   "slots_missing_404": 7,
+   "slots_processed": 3028,
+   "missing_ratio_404": 0.002311756935270806,
+   "empty_slots": 155,
+   "coverage": {
+    "expected": 3027,
+    "with_articles": 2865,
+    "missing": 162,
+    "missing_ratio": 0.053518334985133795
+   },
+   "gaps": {
+    "72h": {
+     "missing_ratio": 0.1076388888888889,
+     "expected_slots": 288,
+     "insufficient": true
+    },
+    "168h": {
+     "missing_ratio": 0.06398809523809523,
+     "expected_slots": 672,
+     "insufficient": true
+    },
+    "720h": {
+     "missing_ratio": 0.05381944444444445,
+     "expected_slots": 2880,
+     "insufficient": true
+    }
+   },
+   "gaps_used_for_judgments": false,
+   "run": {
+    "stream": "ko",
+    "from": "20261201124500",
+    "to": "20261201124500",
+    "latest_on_server": "20261201124500",
+    "slots_in_range": 1,
+    "downloaded": 1,
+    "slots_fed": 0,
+    "slots_missing_404": 1,
+    "articles_fed": 0,
+    "last_slot": "20261201124500",
+    "stopped": null,
+    "missing_retry": {
+     "retried": 6,
+     "fed": [],
+     "late_not_applied": [
+      "20261201120000"
+     ],
+     "still_missing": 1,
+     "errors": 0,
+     "articles_fed": 0
+    },
+    "backlog_slots_left": 0,
+    "engine_articles_total": 109958,
+    "engine_snapshots_total": 744,
+    "state_path": "data/gdelt_live/state/ko.pkl",
+    "state_bytes": 5260037,
+    "seconds": 2.9
+   }
+  }
+ },
+ "held_by_5pct_rule": [],
+ "note": "next update assumes scripts/gkg_live_update.py runs every 15 minutes (no scheduler set up yet)",
+ "cards": {
+  "events": 66,
+  "built_utc": "2026-12-01T12:56:53Z",
+  "seconds": 27.7,
+  "uncovered": 15
+ },
+ "cards_error": null,
+ "snapshot_error": null,
+ "snapshot": {
+  "t_utc": "2026-12-01T12:00:00Z",
+  "built_utc": "2026-12-01T12:57:21Z",
+  "seconds": 21.81,
+  "new_status": "ok",
+  "trend_status": "ok"
+ }
+}

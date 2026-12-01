@@ -8,6 +8,13 @@
 }
 .live-demo-banner small { font-size: 13px; font-weight: 600; letter-spacing: 0; }
 .live-demo-banner svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.live-frozen-banner {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  background: var(--warn-soft); color: var(--warn-ink); border-bottom: 3px solid var(--warn-ink);
+  font-size: 16px; font-weight: 800; padding: 10px 16px; text-align: center;
+}
+.live-frozen-banner small { font-size: 13px; font-weight: 600; }
+.live-frozen-banner svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
 .live-archive-banner {
   display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
   background: var(--warn-soft); color: var(--warn-ink); border-bottom: 1px solid var(--border);

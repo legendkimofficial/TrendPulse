@@ -39,3 +39,6 @@ Desktop.ini
 /experiments/results/gkg/live/live_update_*.json
 /experiments/results/gkg/live/llm_check_events_*.json
 /experiments/results/gkg/live/judge/*_judged.csv
+
+# Committed snapshot for python app_gkg.py --frozen (scripts/freeze_snapshot.py); not ignored on purpose
+!/data/frozen/

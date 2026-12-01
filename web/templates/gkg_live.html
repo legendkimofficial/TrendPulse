@@ -49,6 +49,9 @@
 {% if demo %}
 <div class="live-demo-banner" role="alert"><svg><use href="#i-alert"/></svg> DEMO 데이터 <small>화면 확인용으로 만든 가짜 사건입니다. 실제 수집 결과가 아닙니다.</small></div>
 {% endif %}
+{% if frozen %}
+<div class="live-frozen-banner" role="status" data-frozen="1"><svg><use href="#i-alert"/></svg> 고정 스냅샷 ({{ frozen.generated_kst or "생성 시각 미상" }}) · 실시간 아님 <small>data/frozen 에 저장된 결과만 보여 줍니다. 갱신·네트워크·LLM 호출 없음, 질문은 오프라인 요약으로 답합니다.</small></div>
+{% endif %}
 
 <header class="appbar">
   <div class="appbar-inner">

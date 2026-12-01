@@ -3,6 +3,7 @@ that the search results are saved BEFORE the human judgments are read (rule v3 "
 
   python scripts/gkg_eval_v3.py search     # 1) LLM Korean terms (prompt terms-2) + Google News Korea search
   python scripts/gkg_eval_v3.py score      # 2) read judge/L3h_final.csv, score v1 / v2 / v3 once
+  python scripts/gkg_eval_v3.py rescore    # reproduce: committed files only, no network, no LLM key
 
 search: the 30 events of judge/L3h_sample.json (keys, surge times, labels; no judgments). Representative
   titles as in rule v3 (event.articles of rules v1.2, 24 h, first 5 distinct titles); the recomputed surge
@@ -13,6 +14,10 @@ search: the 30 events of judge/L3h_sample.json (keys, surge times, labels; no ju
 score: refuses if an eval_v3_*.json already exists (scored once). v1 = class in eval_2026-11-30.json,
   v2 = class in eval_v2_2026-11-30.json (both frozen, matched by event id, keys and surge time), v3 = the
   saved search. Human 애매 rows are excluded. Writes eval_v3_<UTC date>.json / .md and judge/L3h_scored.csv.
+rescore: writes nothing. Checks that the terms in the saved search file are the entries of the committed
+  LLM cache copy (llm_cache/l3h_v3/llm_terms.json, = data/gdelt_live/llm_eval_v3/llm_terms.json), recomputes
+  every v3 verdict from the saved terms + saved Google News counts, scores v1 / v2 / v3 again exactly as
+  ``score`` does and compares the result with the committed eval_v3_*.json. Exit 0 if everything matches.
 """
 from __future__ import annotations
 
@@ -39,6 +44,7 @@ EVAL_V1 = os.path.join(RES, "eval_2026-11-30.json")
 EVAL_V2 = os.path.join(RES, "eval_v2_2026-11-30.json")
 RULES_V3 = os.path.join("rules", "live_rules_posthoc_v3.yaml")
 LLM_CACHE = os.path.join(LIVE, "llm_eval_v3")
+LLM_CACHE_COPY = os.path.join(RES, "llm_cache", "l3h_v3", "llm_terms.json")     # committed copy of LLM_CACHE terms
 MIN_ARTICLES = 1
 DEV_EXAMPLES = ["E0092", "E0030", "E0069", "E0075", "E0120"]       # llm_check_events_20261201T075036Z.json
 PROMPT_NOTE = (
@@ -161,16 +167,9 @@ def stage_search() -> int:
 
 
 # ---------------------------------------------------------------------------- stage 2
-def stage_score() -> int:
-    t0 = time.time()
-    done = glob.glob(os.path.join(RES, "eval_v3_*.json"))
-    if done:
-        raise SystemExit(f"already scored ({done[0]}); v3 is scored once")
-    path = search_path()
-    if not os.path.exists(path):
-        raise SystemExit("run the search stage first")
-    with open(path, encoding="utf-8") as f:
-        search = json.load(f)
+def score_search(search: dict):
+    """(rows, judged, unsure, scored_rows, score, groups) of the saved search against the frozen v1 / v2
+    results and judge/L3h_final.csv; shared by ``score`` and ``rescore``."""
     with open(EVAL_V1, encoding="utf-8") as f:
         v1 = {e["event_id"]: e for e in json.load(f)["events"]}
     with open(EVAL_V2, encoding="utf-8") as f:
@@ -200,6 +199,20 @@ def stage_score() -> int:
     groups = {g: {"scored": sum(1 for r in scored_rows if V3.in_group(r["label"], g)),
                   "human_covered": sum(1 for r in scored_rows if V3.in_group(r["label"], g) and r["human"] == V3.COVERED)}
               for g, _ in V3.GROUPS}
+    return rows, judged, unsure, scored_rows, sc, groups
+
+
+def stage_score() -> int:
+    t0 = time.time()
+    done = glob.glob(os.path.join(RES, "eval_v3_*.json"))
+    if done:
+        raise SystemExit(f"already scored ({done[0]}); v3 is scored once")
+    path = search_path()
+    if not os.path.exists(path):
+        raise SystemExit("run the search stage first")
+    with open(path, encoding="utf-8") as f:
+        search = json.load(f)
+    rows, judged, unsure, scored_rows, sc, groups = score_search(search)
     today = datetime.now(timezone.utc).date()
     out = {"post_hoc": True, "command": " ".join([os.path.basename(sys.executable)] + sys.argv),
            "run_at_utc": iso(time.time()), "scored_once": True,
@@ -227,6 +240,62 @@ def stage_score() -> int:
     for m in ("v1", "v2", "v3"):
         print(m, {g: {k: sc[m][g][k] for k in ("n", "tp", "fn", "fp", "tn")} for g, _ in V3.GROUPS})
     print(f"saved {base}.json, {base}.md, judge/L3h_scored.csv")
+    return 0
+
+
+# ---------------------------------------------------------------------------- reproduce
+def stage_rescore(search_file: str | None = None, cache_file: str = LLM_CACHE_COPY, eval_file: str | None = None) -> int:
+    """Score again from committed files only (see the module docstring); prints the checks, writes nothing."""
+    from trendpulse.gkg_l3h import parse_utc
+    from trendpulse.gkg_llm import event_ident
+    path = search_file or search_path()
+    found = sorted(glob.glob(os.path.join(RES, "eval_v3_*.json")))
+    eval_file = eval_file or (found[0] if found else None)
+    if eval_file is None or not os.path.exists(path) or not os.path.exists(cache_file):
+        raise SystemExit(f"need {rel(path)}, {rel(cache_file)} and experiments/results/gkg/live/eval_v3_*.json")
+    with open(path, encoding="utf-8") as f:
+        search = json.load(f)
+    with open(cache_file, encoding="utf-8") as f:
+        cache = json.load(f)
+    with open(eval_file, encoding="utf-8") as f:
+        frozen = json.load(f)
+    problems = []
+    with open(path, "rb") as f:
+        lf = f.read().replace(b"\r\n", b"\n")
+    # the search file was hashed as a Windows CRLF working copy; git stores it with LF (.gitattributes)
+    eol = {"LF": hashlib.sha256(lf).hexdigest(), "CRLF": hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()}
+    match = [k for k, v in eol.items() if v == frozen["inputs"]["search"]["sha256"]]
+    if not match:
+        problems.append(f"{rel(path)} sha256 differs from the one in {rel(eval_file)} (LF and CRLF both checked)")
+    version = search["llm"]["prompt_version"]
+    for e in search["events"]:
+        ck = f"{version}|{event_ident(e['keys'], parse_utc(e['surge_time_utc']))}"
+        c = cache.get(ck)
+        if c is None:
+            problems.append(f"{e['event_id']}: no cache entry {ck}")
+        elif (c.get("status"), c.get("terms")) != (e["terms"].get("status"), e["terms"].get("terms")):
+            problems.append(f"{e['event_id']}: cached terms {c.get('terms')} != saved {e['terms'].get('terms')}")
+        v, note = V3.verdict_v3(e["terms"], e["search"], search["min_articles"])
+        if (v, note) != (e["v3_verdict"], e["v3_note"]):
+            problems.append(f"{e['event_id']}: verdict {v} ({note}) != saved {e['v3_verdict']} ({e['v3_note']})")
+        e["v3_verdict"], e["v3_note"] = v, note          # score with the recomputed verdicts
+    rows, judged, unsure, scored_rows, sc, groups = score_search(search)
+    if sc != frozen["score"]:
+        problems.append(f"score differs from {rel(eval_file)}")
+    if unsure != frozen["excluded_unsure"] or groups != frozen["groups"]:
+        problems.append("excluded / group counts differ")
+    print(f"search {rel(path)} ({len(search['events'])} events, sha256 matches with {'/'.join(match) or 'none'} line endings), cache {rel(cache_file)} ({len(cache)} entries, "
+          f"prompt {version}), human {rel(L3H_FINAL)} ({len(judged)} rows, excluded {unsure})")
+    print("| method | group | n | TP | FN | FP | TN | recall | specificity | accuracy |")
+    for m in ("v1", "v2", "v3"):
+        for g, lab in V3.GROUPS:
+            c = sc[m][g]
+            print(f"| {m} | {lab} | {c['n']} | {c['tp']} | {c['fn']} | {c['fp']} | {c['tn']} | "
+                  f"{pct(c['recall'])} | {pct(c['specificity'])} | {pct(c['accuracy'])} |")
+    if problems:
+        print("MISMATCH:\n  " + "\n  ".join(problems))
+        return 1
+    print(f"OK: identical to {rel(eval_file)} (terms = cache, verdicts recomputed, scores equal)")
     return 0
 
 
@@ -277,7 +346,7 @@ def markdown(o: dict) -> list[str]:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in ("search", "score"):
+    if len(sys.argv) != 2 or sys.argv[1] not in ("search", "score", "rescore"):
         raise SystemExit(__doc__)
     os.chdir(REPO)
-    sys.exit(stage_search() if sys.argv[1] == "search" else stage_score())
+    sys.exit({"search": stage_search, "score": stage_score, "rescore": stage_rescore}[sys.argv[1]]())

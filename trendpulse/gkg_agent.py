@@ -159,9 +159,11 @@ def citations(reader: CacheReader, answer: str) -> list[dict]:
     return [{**found[i], "valid": True} if i in found else {"idx": i, "valid": False} for i in ids]
 
 
-def ask(reader: CacheReader, question: str, t: int | None = None, key: str | None = None) -> dict:
-    """Answer plus ``citations`` (article info for every cited [#idx])."""
-    out = _ask(reader, question, t, key)
+def ask(reader: CacheReader, question: str, t: int | None = None, key: str | None = None, *,
+        offline: bool = False) -> dict:
+    """Answer plus ``citations`` (article info for every cited [#idx]). ``offline``: never call a model API
+    even if keys are set (python app_gkg.py --frozen)."""
+    out = _ask(reader, question, t, key, offline)
     out["citations"] = citations(reader, out.get("answer", ""))
     return out
 
@@ -188,9 +190,9 @@ def provider(env=None) -> dict:
     return {"name": "offline", "label": "오프라인", "base": None, "model": None, "key": None, "note": note}
 
 
-def public_provider() -> dict:
+def public_provider(offline: bool = False) -> dict:
     """Provider info safe to show (no key; base URL reduced to scheme + host)."""
-    p = provider()
+    p = OFFLINE if offline else provider()
     host = None
     if p["base"]:
         u = urllib.parse.urlsplit(p["base"])
@@ -199,10 +201,14 @@ def public_provider() -> dict:
             "enabled": p["name"] != "offline"}
 
 
-def _ask(reader: CacheReader, question: str, t: int | None = None, key: str | None = None) -> dict:
+OFFLINE = {"name": "offline", "label": "오프라인", "base": None, "model": None, "key": None, "note": None}
+
+
+def _ask(reader: CacheReader, question: str, t: int | None = None, key: str | None = None,
+         offline: bool = False) -> dict:
     tools = GkgTools(reader, t)
     key = guess_key(tools, question) or (tools.resolve(key) if key else None)
-    prov = provider()
+    prov = OFFLINE if offline else provider()
     if prov["name"] != "offline":
         lab = prov["label"]
         try:
