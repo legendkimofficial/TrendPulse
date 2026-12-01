@@ -112,6 +112,14 @@
   const BADGE = { covered: "good", uncovered: "live-none", check_failed: "live-bad", checking: "soft" };
   const badgeClass = (cls) => "badge " + (BADGE[cls] === undefined ? "soft" : BADGE[cls]);
 
+  // overseas counts = event articles (each key's surge .. + 24 h; the major-event filter and the L3h sample
+  // use them too), not the engine's 72 h counts; "(집계 중)" until the 24 h have passed
+  function overseasText(c) {
+    const pending = c.window_24h_complete === false ? " (집계 중)" : "";
+    if (!c.articles) return "급부상 후 해외 기사 없음" + pending;
+    return "해외 매체 " + num(c.outlets) + "곳 · 기사 " + num(c.articles) + "건 (급부상 후 " + (c.articles_window_hours || 24) + "시간 기준)" + pending;
+  }
+
   function renderCard(c) {
     const k = c.korean;
     const names = el("div", { class: "live-names" });
@@ -120,7 +128,7 @@
       names.append(el("span", { class: "live-name", text: n.name }), el("span", { class: "badge soft", text: n.kind_ko }));
     });
     const meta = el("dl", { class: "live-meta" },
-      el("dt", { text: "해외 급부상" }), el("dd", { text: kst(c.surge_utc) + " · 해외 매체 " + num(c.outlets) + "곳 · 기사 " + num(c.articles) + "건" }),
+      el("dt", { text: "해외 급부상" }), el("dd", { text: kst(c.surge_utc) + " · " + overseasText(c) }),
       el("dt", { text: "한국 보도 (추정)" }), el("dd", {}, el("span", { class: badgeClass(k["class"]), text: k.status_ko }),
         k.time_ko ? el("span", { class: "live-time", text: " " + k.time_ko }) : null),
       el("dt", { text: "판정 근거" }), basisEl(c));

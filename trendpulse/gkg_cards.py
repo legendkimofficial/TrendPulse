@@ -27,6 +27,7 @@ from trendpulse import gkg_gap, gkg_io     # evaluation-only imports (gkg_match,
 H, D = 3600, 86400
 CARD_DAYS = 8              # events whose surge_time is in the last 8 days get a card (7-day window + 1)
 V3_MIN_ARTICLES = 1           # rules/live_rules_posthoc_v3.yaml rule.min_articles
+EVENT_WINDOW_HOURS = 24       # demo only; real cards take rules v1.2 event_grouping.url_window_hours (24)
 JUDGED_TERM_SOURCES = ("llm", "wikidata_ko")   # Korean search terms; English-name searches are not judged
 KIND_KO = {"P": "인물", "O": "조직", "L": "장소"}
 
@@ -71,12 +72,23 @@ def key_name(key: str) -> dict:
     return {"key": key, "kind": kind, "kind_ko": KIND_KO.get(kind, kind), "name": name}
 
 
+def overseas_text(card: dict) -> str:
+    """Overseas article / outlet counts with their range: the event articles (rules v1.2 event.articles,
+    each key's surge .. + 24 h; also used by the major-event screen and the L3h sample), not the engine's
+    72 h counts. "(집계 중)" while the 24 h after the surge have not passed yet."""
+    pending = " (집계 중)" if not card.get("window_24h_complete", True) else ""
+    if not card["articles"]:
+        return "급부상 후 해외 기사 없음" + pending
+    hours = card.get("articles_window_hours") or EVENT_WINDOW_HOURS
+    return f"해외 {card['outlets']}개 매체 {card['articles']}건(급부상 후 {hours:g}시간 기준){pending}"
+
+
 def offline_summary(card: dict) -> str:
     """Summary without a language model: key names, a representative title and the Korean status."""
     names = ", ".join(n["name"] for n in card["names"][:3])
     title = card["evidence"][0]["title"] if card["evidence"] else ""
     k = card["korean"]
-    parts = [f"{names}: 해외 {card['outlets']}개 매체 {card['articles']}건"]
+    parts = [f"{names}: {overseas_text(card)}"]
     if title:
         parts.append(f"대표 기사 “{title}”")
     parts.append(f"한국 {k['status_ko']}" + (f", {k['time_ko']}" if k.get("time_ko") else ""))
@@ -199,7 +211,10 @@ def service_events(en_engine, live_root: str, events: list[dict], now: float) ->
         s = min(surge[k] for k in ks)
         arts = gkg_gap.event_articles(ks, surge_all, en_idx, gap_rules["url_window_hours"])
         rows.append({"event_id": f"E{n:04d}", "keys": ks, "surge_time": s, "surge_time_utc": iso(s), "arts": arts,
-                     "articles": len(arts), "outlets": len({a[4] for a in arts if a[4]})})
+                     "articles": len(arts), "outlets": len({a[4] for a in arts if a[4]}),
+                     "window_hours": gap_rules["url_window_hours"],
+                     # complete once the last key's window [surge(key), + window] has passed
+                     "window_end": max(surge_all[k] for k in ks) + gap_rules["url_window_hours"] * H})
     return rows
 
 
@@ -232,6 +247,7 @@ def build_cards(en_engine, ko_engine, live_root: str, now: float | None = None, 
         card = {"event_id": r["event_id"], "keys": r["keys"], "names": [key_name(k) for k in r["keys"]],
                 "surge_time": r["surge_time"], "surge_utc": r["surge_time_utc"],
                 "articles": r["articles"], "outlets": r["outlets"],
+                "articles_window_hours": r["window_hours"], "window_24h_complete": now >= r["window_end"],
                 "korean": korean_status(rc, r["surge_time"], now), "recheck": rc, "evidence": evidence,
                 "sources": sources[r["event_id"]]}
         rcx = rc or {}
@@ -305,6 +321,7 @@ def demo_payload(now: float | None = None) -> tuple[dict, dict]:
         st = now - hours_ago * H
         c = {"event_id": eid, "keys": keys, "names": [key_name(k) for k in keys], "surge_time": st,
              "surge_utc": iso(st), "articles": articles, "outlets": outlets,
+             "articles_window_hours": EVENT_WINDOW_HOURS, "window_24h_complete": hours_ago >= EVENT_WINDOW_HOURS,
              "korean": korean_status(recheck, st, now), "recheck": recheck, "evidence": ex, "summary_llm": None}
         rc = recheck or {}
         c["basis"] = {"recheck_count": rc.get("count") if rc.get("status") == "ok" else None,
@@ -327,7 +344,7 @@ def demo_payload(now: float | None = None) -> tuple[dict, dict]:
              card("E0002", ["P:demo person"], 10, 12, 35, {"status": "check_failed", "term": "데모 인물 사임", "term_source": "llm",
                                                             "error": "HTTP Error 429: Too Many Requests"}),
              card("E0003", ["O:demo company"], 50, 9, 28, zero),
-             card("E0004", ["P:demo minister"], 70, 15, 40, None),
+             card("E0004", ["P:demo minister"], 70, 0, 0, None),
              card("E0005", ["L:demo island"], 26, 7, 22, found("데모섬 지진", 26, -3.2, 2)),
              card("E0006", ["O:demo league"], 190, 55, 80, dict(zero, term="데모 리그 결승", terms=["데모 리그 결승"],
                                                                  window_open=False))]

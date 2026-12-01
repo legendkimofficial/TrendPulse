@@ -122,6 +122,10 @@ class LiveApiTest(unittest.TestCase):
         self.assertEqual((by["E0006"]["status_ko"], by["E0006"]["time_ko"]), ("미보도 추정", "7일 안에 없음"))
         self.assertEqual(by["E0002"]["status_ko"], "확인 실패")
         self.assertEqual(by["E0004"]["status_ko"], "확인 중")
+        cards = {x["event_id"]: x for x in d["cards"]}
+        self.assertEqual((cards["E0002"]["window_24h_complete"], cards["E0001"]["window_24h_complete"]), (False, True))
+        self.assertEqual(cards["E0004"]["articles"], 0)
+        self.assertIn("급부상 후 해외 기사 없음", cards["E0004"]["summary"])
         self.assertIn("재현율 89%, 특이도 73%", html)
         self.assertIn("n=29", html)
         self.assertTrue(c.get("/api/live/status").get_json()["demo"])
@@ -150,6 +154,8 @@ class LiveApiTest(unittest.TestCase):
         for gone in ("v1 이름 일치", "v1_name_match", "v2 장소·테마", "disaster", "재난", "korea_first", "6h-7d", "0-6h"):
             self.assertNotIn(gone, js)
         self.assertIn("k.time_ko", js)
+        for part in ("급부상 후 해외 기사 없음", " (집계 중)", "시간 기준)", "overseasText(c)"):
+            self.assertIn(part, js)
         # screen review (2026-12-01): one 판정 근거 row (no separate 재확인 row), terms-2 note, ko marked eval-only
         self.assertNotIn('text: "재확인"', js)
         self.assertNotIn("recheckText", js)
@@ -254,6 +260,15 @@ class CardTextTest(unittest.TestCase):
                 self.assertEqual((k["class"], k["status_ko"], k["time_ko"], k["waiting"]),
                                  ("checking", "확인 중", None, "english_name_search"), (src, rc["status"]))
 
+    def test_overseas_counts_text(self):
+        c = fake_card("E1", "uncovered", 30)
+        self.assertEqual(C.overseas_text(c), "해외 3개 매체 5건(급부상 후 24시간 기준)")
+        c.update(window_24h_complete=False, articles_window_hours=24)
+        self.assertEqual(C.overseas_text(c), "해외 3개 매체 5건(급부상 후 24시간 기준) (집계 중)")
+        c.update(articles=0, outlets=0, window_24h_complete=True)
+        self.assertEqual(C.overseas_text(c), "급부상 후 해외 기사 없음")
+        self.assertIn("alpha: 급부상 후 해외 기사 없음.", C.offline_summary(c))
+
     def test_offline_summary_and_llm_slot(self):
         c = fake_card("E1", "uncovered", 3)
         self.assertIn("alpha: 해외 3개 매체 5건", c["summary"])
@@ -339,6 +354,10 @@ class BuildCardsTest(unittest.TestCase):
             self.assertEqual(card["basis"], {"recheck_count": 2, "recheck_status": "ok", "recheck_term_source": "llm",
                                              "recheck_terms": ["알파 사건"]})
             self.assertEqual(out["summary"], {"uncovered": 0, "checking": 0, "check_failed": 0, "covered": 1})
+            self.assertEqual((card["articles_window_hours"], card["window_24h_complete"]), (24.0, True))
+            early = C.build_cards(en_eng, None, root, S + 5 * H)["cards"][0]       # 5 h after the surge
+            self.assertFalse(early["window_24h_complete"])
+            self.assertIn("(집계 중)", early["summary"])
             # evaluation scripts still get the GDELT-Korean class and disaster share from prepare_events
             prep = C.prepare_events(en_eng, ko_eng, root, [e for e in en_eng.new_events if e["t"] >= S], NOW)
             r = prep["rows"][0]
