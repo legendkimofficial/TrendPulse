@@ -25,7 +25,8 @@ python app_gkg.py                                       # → http://127.0.0.1:5
 - **백필**: 30일 기준 약 44분 걸렸다(내려받기 28분 + 엔진 16분). 디스크는 `data/gdelt_live` 약 1.2GB를 쓴다
   (영어 slim 0.9GB, 엔진 상태 약 215MB). 번역 GKG 원본은 하루 약 540MB인데, 받아서 거른 뒤 지운다.
 - **갱신 1회**: 약 1~3분. 백필 없이 짧게 해 보려면 `python scripts/gkg_live_update.py --init-start <오늘 UTC 날짜> --no-llm`.
-  상태가 없으면 그날 0시(UTC)부터 지금까지 따라잡는다.
+  상태가 없으면 그날 0시(UTC)부터 지금까지 따라잡는다(새 환경에서 약 30초, 약 30MB). 신규 이슈는 준비 기간이 7일, 반짝·꾸준은 21일이라
+  이렇게 짧게 돌리면 카드와 탭이 비어 있는 것이 정상이다. 채워진 화면은 백필하거나 `--frozen`으로 본다.
 - **LLM 키는 선택**이다. `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL`(OpenAI 호환) 또는 `UPSTAGE_API_KEY`(Solar)는 환경변수로만 읽는다.
   키가 없으면 검색어는 Wikidata 한국어 표기로, 카드 요약은 오프라인 요약으로 대신한다.
 - **15분 예약 실행은 Windows 전용 선택 사항**이다: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register_live_task.ps1`
