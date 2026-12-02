@@ -36,18 +36,19 @@ With two-word phrases on, the ranking hides a word that its phrase mostly covers
 from __future__ import annotations
 
 import calendar
-import json
+import math
 import re
 import urllib.error
 from collections import deque
 from dataclasses import asdict, dataclass, field
-from datetime import date as _date, timedelta
+from datetime import date as _date
 from typing import Any, Callable
 
 from ... import llm
 from ...text import ACRONYMS, phrases, tokenize
 
 TRIGGERS = ("top_entry", "burst", "mentions")
+PARSERS = ("glm", "claude", "solar", "llm", "offline", "manual")
 MAX_RULES = 20
 MAX_ALERTS_PER_RULE = 200          # per rule, so a noisy "any keyword" rule cannot push out others
 MAX_FIRES_PER_SNAPSHOT = 5
@@ -79,15 +80,37 @@ class Rule:
 
 
 # ---------------------------------------------------------------------- validation
-def _int(v: Any, name: str, lo: int, hi: int, warnings: list[str]) -> int:
+def _num(v: Any, name: str) -> float:
+    if isinstance(v, bool):
+        raise RuleError(f"{name}는 숫자여야 합니다.")
     try:
-        x = int(round(float(v)))
-    except (TypeError, ValueError):
+        x = float(v)
+    except (TypeError, ValueError, OverflowError):
         raise RuleError(f"{name}는 숫자여야 합니다.") from None
+    if not math.isfinite(x):                  # NaN would also break the JSON the panel polls
+        raise RuleError(f"{name}는 유한한 숫자여야 합니다.")
+    return x
+
+
+def _int(v: Any, name: str, lo: int, hi: int, warnings: list[str]) -> int:
+    x = int(round(_num(v, name)))
     if x < lo or x > hi:
         warnings.append(f"{name} {x}을(를) 허용 범위 {lo}–{hi}로 맞췄습니다.")
         x = min(max(x, lo), hi)
     return x
+
+
+def _bool(v: Any, name: str) -> bool:
+    """true/false as JSON booleans, 0/1, or the strings models sometimes send ("false")."""
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)) and v in (0, 1):
+        return bool(v)
+    if isinstance(v, str) and v.strip().lower() in ("true", "1", "yes", "y"):
+        return True
+    if isinstance(v, str) and v.strip().lower() in ("false", "0", "no", "n", ""):
+        return False
+    raise RuleError(f"{name}는 true 또는 false여야 합니다.")
 
 
 def _iso(v: Any, name: str) -> str | None:
@@ -128,6 +151,9 @@ def validate(raw: dict, k_max: int, vocab: set[str] | None = None) -> tuple[Rule
     what was adjusted or dropped."""
     if not isinstance(raw, dict):
         raise RuleError("규칙은 JSON 객체여야 합니다.")
+    # Models fill fields that do not apply with null ("min_count": null on a top_entry rule);
+    # null means "not given", so the default applies.
+    raw = {k: v for k, v in raw.items() if v is not None}
     w: list[str] = []
     trigger = str(raw.get("trigger") or "top_entry").strip()
     if trigger not in TRIGGERS:
@@ -153,15 +179,13 @@ def validate(raw: dict, k_max: int, vocab: set[str] | None = None) -> tuple[Rule
 
     rule = Rule(trigger=trigger, keywords=keywords,
                 top=_int(raw.get("top", 10), "순위(top)", 1, k_max, w),
-                first_only=bool(raw.get("first_only", False)),
+                first_only=_bool(raw.get("first_only", False), "처음만(first_only)"),
                 min_count=_int(raw.get("min_count", 5), "건수(min_count)", 1, 1000, w),
                 window_days=_int(raw.get("window_days", 3), "기간(window_days)", 1, 60, w),
                 cooldown_days=_int(raw.get("cooldown_days", 1), "재알림 간격(cooldown_days)", 0, 60, w),
-                text=str(raw.get("text") or "")[:300], parser=str(raw.get("parser") or "manual"))
-    try:
-        rule.min_ratio = float(raw.get("min_ratio", 3.0))
-    except (TypeError, ValueError):
-        raise RuleError("배수(min_ratio)는 숫자여야 합니다.") from None
+                text=str(raw.get("text") or "")[:300],
+                parser=raw.get("parser") if raw.get("parser") in PARSERS else "manual")
+    rule.min_ratio = _num(raw.get("min_ratio", 3.0), "배수(min_ratio)")
     if not 1.2 <= rule.min_ratio <= 50:
         w.append(f"배수 {rule.min_ratio}을(를) 허용 범위 1.2–50으로 맞췄습니다.")
         rule.min_ratio = min(max(rule.min_ratio, 1.2), 50.0)

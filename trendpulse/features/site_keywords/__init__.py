@@ -12,9 +12,10 @@ from __future__ import annotations
 import os
 import threading
 
-from flask import Blueprint, Flask, jsonify, request
+from flask import Blueprint, Flask, jsonify
 
-from ... import llm
+from ... import llm, webguard
+from ...webguard import body as json_body, integer, text
 from .. import add_assets
 from . import core
 from .core import SiteError, analyze
@@ -26,6 +27,7 @@ STATIC = os.path.join(os.path.dirname(__file__), "static")
 
 def install(app: Flask, *, api: str = "/api/site", name: str = "tp_site") -> None:
     bp = Blueprint(name, __name__, static_folder="static", static_url_path="/features/site/static")
+    webguard.install_blueprint(bp)
     busy = threading.Lock()          # one fetch at a time: the server makes the outbound request
 
     def bad(msg: str, code: int = 400):
@@ -37,16 +39,13 @@ def install(app: Flask, *, api: str = "/api/site", name: str = "tp_site") -> Non
 
     @bp.post(api)
     def site():
-        body = request.get_json(silent=True) or {}
-        url = str(body.get("url", "")).strip()
+        body = json_body()
+        url = text(body.get("url"), "url", 2001)
         if not url:
             return bad("url required")
         if len(url) > 2000:
             return bad("url too long")
-        try:
-            k = max(5, min(int(body.get("k", 20)), 50))
-        except (TypeError, ValueError):
-            return bad("k must be an integer")
+        k = integer(body.get("k"), "k", 5, 50, default=20)
         use_llm = body.get("llm") in (True, "true", "1", 1, "on")
         if not busy.acquire(blocking=False):
             return bad("다른 사이트를 분석하는 중입니다. 잠시 후 다시 시도하세요.", 429)

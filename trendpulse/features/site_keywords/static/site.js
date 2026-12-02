@@ -82,7 +82,7 @@
       } else {
         const dropped = r.llm.dropped.length ? `<details class="site-drop"><summary>제목에 없어 버린 키워드 ${r.llm.dropped.length}개</summary>
           <p class="t-hint">${r.llm.dropped.map((d) => escHtml(d.keyword)).join(", ")}</p></details>` : "";
-        llmCol = `<div><h3>${escHtml(label)} 키워드 <span class="t-hint">${escHtml(r.llm.provider.model)} · 제목 ${r.llm.titles_sent}건 전달 · 건수는 앱이 다시 셈</span></h3>
+        llmCol = `<div><h3>${escHtml(label)} 키워드 <span class="t-hint">AI 생성 · ${escHtml(r.llm.provider.model)} · 제목 ${r.llm.titles_sent}건 전달 · 건수는 앱이 다시 셈</span></h3>
           ${kwList(r.llm.keywords, byId, true)}${dropped}</div>`;
       }
     }

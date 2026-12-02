@@ -12,15 +12,19 @@ import threading
 from dataclasses import asdict, fields
 from datetime import date as _date
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template
 
-from trendpulse import llm
+from trendpulse import llm, webguard
 from trendpulse.agent import ask
 from trendpulse.data import Article
-from trendpulse.engine import EngineConfig, TrendEngine
+from trendpulse.engine import EngineConfig, TrendEngine, first_index_on_or_after
+from trendpulse.webguard import body as json_body, integer, text
 from trendpulse.features import alerts, site_keywords
 
 VERSION = "0.4"
+STEP_CHUNK_SNAPSHOTS = 100     # snapshots per lock hold in a long step (see step_in_chunks)
+MAX_QUESTION = 1000            # characters sent to the agent (and so to a paid model)
+MAX_KEYWORD = 80
 DEFAULT_START = "2016-01-01"
 # Demo scene used in the presentation: Justice Scalia died on 2016-02-13.
 DEMO = {"start_date": "2016-01-01", "warm_steps": 4000, "last_step": 100,
@@ -65,9 +69,11 @@ def create_app(articles: list[Article] | None = None, start_date: str | None = D
         articles = load_stream()
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static")
     app.json.ensure_ascii = False
+    webguard.install(app)              # Host allow-list, JSON-only writes, 64 KB bodies, JSON errors
     engine = TrendEngine(articles)
     engine.reset(start_date=start_date)
     lock = threading.Lock()
+    epoch = [0]                        # bumped on every restart; a chunked step stops when it changes
     app.config["ENGINE"] = engine
     # feature modules (trendpulse/features): their own routes, JS and CSS
     app.config["ALERTS"] = alerts.install(app, alerts.TrendEngineSource(engine), lock)
@@ -85,34 +91,52 @@ def create_app(articles: list[Article] | None = None, start_date: str | None = D
         with lock:
             return jsonify(engine.state())
 
+    def step_in_chunks(n: int) -> None:
+        """Advance ``n`` articles holding the lock for at most STEP_CHUNK_SNAPSHOTS snapshots at
+        a time, so a large step (or expensive settings) does not freeze every other request.
+        Stops early if someone restarts the stream meanwhile."""
+        with lock:
+            start_epoch = epoch[0]
+            chunk = max(1, STEP_CHUNK_SNAPSHOTS * engine.config.snapshot_every)
+        done = 0
+        while done < n:
+            with lock:
+                if epoch[0] != start_epoch:
+                    return
+                got = engine.step(min(chunk, n - done))
+            if got == 0:
+                return
+            done += got
+
     @app.post("/api/step")
     def step():
-        body = request.get_json(silent=True) or {}
-        try:
-            n = int(body.get("n", 50))
-        except (TypeError, ValueError):
-            return bad("n must be an integer")
-        n = max(1, min(n, 20000))
+        n = integer(json_body().get("n"), "n", 1, 20000, default=50)
+        step_in_chunks(n)
         with lock:
-            engine.step(n)
             return jsonify(engine.state())
 
     @app.post("/api/reset")
     def reset():
-        body = request.get_json(silent=True) or {}
+        body = json_body()
+        start = text(body.get("start_date"), "start_date", 10) or DEFAULT_START
+        try:
+            _date.fromisoformat(start)
+        except ValueError:
+            return bad("start_date must be YYYY-MM-DD")
         with lock:
             try:
                 config = parse_config(body, engine.config)
             except (TypeError, ValueError, OverflowError) as exc:
                 return bad(str(exc))          # engine state untouched
-            start = str(body.get("start_date") or DEFAULT_START)
             engine.reset(config, start_date=start)
+            epoch[0] += 1
             return jsonify(engine.state())
 
     @app.post("/api/demo")
     def demo():
         """Restore the presentation scene: default settings, 2016-02-16, 'scalia'."""
         with lock:
+            epoch[0] += 1
             engine.reset(EngineConfig(), start_date=DEMO["start_date"])
             engine.step(DEMO["warm_steps"])
             engine.step(DEMO["last_step"])      # small last step -> realistic rank changes
@@ -122,15 +146,21 @@ def create_app(articles: list[Article] | None = None, start_date: str | None = D
     def seek():
         """Jump the stream to a date (timeline click). Forward & near: steps through the
         articles; otherwise restarts at that date with the current settings."""
-        body = request.get_json(silent=True) or {}
-        date = str(body.get("date", "")).strip()
+        date = text(json_body().get("date"), "date", 10)
         try:
             _date.fromisoformat(date)
         except ValueError:
             return bad("date must be YYYY-MM-DD")
+        with lock:                     # same rule as TrendEngine.seek, but the forward walk is chunked
+            target = max(0, min(first_index_on_or_after(engine.articles, date), len(engine.articles) - 1))
+            forward = target - engine.pos + 1
+            if not (target > engine.now and target - engine.pos <= engine.SEEK_FORWARD_MAX):
+                engine.reset(start_date=date)
+                epoch[0] += 1
+                return jsonify({**engine.state(), "seek": "reset"})
+        step_in_chunks(forward)
         with lock:
-            how = engine.seek(date)
-            return jsonify({**engine.state(), "seek": how})
+            return jsonify({**engine.state(), "seek": "stepped"})
 
     @app.get("/api/timeline")
     def timeline():
@@ -139,12 +169,11 @@ def create_app(articles: list[Article] | None = None, start_date: str | None = D
     @app.get("/api/keyword/<path:word>")
     def keyword(word: str):
         with lock:
-            return jsonify(engine.keyword_detail(word))
+            return jsonify(engine.keyword_detail(word[:MAX_KEYWORD]))
 
     @app.post("/api/track")
     def track():
-        body = request.get_json(silent=True) or {}
-        w = str(body.get("keyword", "")).strip().lower()
+        w = text(json_body().get("keyword"), "keyword", MAX_KEYWORD).lower()
         if not w:
             return bad("keyword required")
         with lock:
@@ -154,12 +183,13 @@ def create_app(articles: list[Article] | None = None, start_date: str | None = D
 
     @app.post("/api/ask")
     def ask_agent():
-        body = request.get_json(silent=True) or {}
-        q = str(body.get("question", "")).strip()
+        body = json_body()
+        q = text(body.get("question"), "question", MAX_QUESTION)
         if not q:
             return bad("question required")
+        kw = text(body.get("keyword"), "keyword", MAX_KEYWORD) or None
         # The agent takes the lock per tool call, so slow model calls don't block the stream.
-        return jsonify(ask(engine, q, body.get("keyword"), lock=lock))
+        return jsonify(ask(engine, q, kw, lock=lock))
 
     @app.get("/api/info")
     def info():

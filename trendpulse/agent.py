@@ -30,8 +30,10 @@ fixed order and fills a template, so the demo works without network access.
 from __future__ import annotations
 
 import json
+import math
 import re
 import threading
+import time
 import urllib.error
 from contextlib import nullcontext
 from typing import Any, Callable
@@ -44,6 +46,8 @@ DEFAULT_BASE_URL = llm.SOLAR_BASE_URL
 DEFAULT_MODEL = llm.SOLAR_MODEL
 MAX_TOOL_ROUNDS = 5
 MAX_REPAIRS = 1
+MAX_CALLS_PER_ROUND = 8       # a model (or an injected headline) asking for 300 tool calls gets 8
+DEADLINE_SECONDS = 150.0      # no new model call after this; the offline summary is shown instead
 CITE_RE = re.compile(r"\[#(\d+)\]")
 
 SYSTEM_PROMPT = """너는 'Trend Pulse' 뉴스 화제 키워드 분석 도우미다.
@@ -99,8 +103,23 @@ class TrendTools:
         if self.e.now != self.as_of:
             self.drifted = True
 
+    @staticmethod
+    def _int(v, lo: int, hi: int) -> int:
+        if isinstance(v, bool) or not isinstance(v, (int, float, str)):
+            raise ValueError("expected a number")
+        x = float(v)
+        if not math.isfinite(x):
+            raise ValueError("expected a finite number")
+        return max(lo, min(int(x), hi))
+
+    @staticmethod
+    def _keyword(v) -> str:
+        if not isinstance(v, str) or not v.strip():
+            raise ValueError("keyword must be a non-empty string")
+        return v.strip()[:80]
+
     def get_top_keywords(self, k: int = 10) -> dict:
-        k = max(1, min(int(k), 30))
+        k = self._int(k, 1, 30)
         with self.lock:
             self._check_drift()
             st = self.e.state()
@@ -114,6 +133,7 @@ class TrendTools:
         }
 
     def get_keyword_stats(self, keyword: str) -> dict:
+        keyword = self._keyword(keyword)
         with self.lock:
             self._check_drift()
             d = self.e.keyword_detail(keyword)
@@ -136,10 +156,12 @@ class TrendTools:
         }
 
     def search_related_news(self, keyword: str, limit: int = 8, offset: int = 0) -> dict:
-        limit = max(1, min(int(limit), 15))
+        keyword = self._keyword(keyword)
+        limit = self._int(limit, 1, 15)
+        offset = self._int(offset, 0, 10_000)
         with self.lock:
             self._check_drift()
-            items = self.e.related(keyword, limit=limit, offset=max(0, int(offset)), as_of=self.as_of)
+            items = self.e.related(keyword, limit=limit, offset=offset, as_of=self.as_of)
         self.searched.add(keyword.lower())
         for it in items:
             self.evidence[it["id"]] = {"id": it["id"], "date": it["date"], "headline": it["headline"],
@@ -155,11 +177,13 @@ class TrendTools:
             "search_related_news": self.search_related_news,
         }.get(name)
         if fn is None:
-            return {"error": f"unknown tool {name}"}
+            return {"error": f"unknown tool {str(name)[:40]}"}
+        if not isinstance(args, dict):
+            return {"error": "arguments must be a JSON object"}
         try:
             return fn(**args)
-        except (TypeError, ValueError) as exc:
-            return {"error": f"bad arguments: {exc}"}
+        except Exception as exc:          # model-supplied arguments: report, never crash the request
+            return {"error": f"bad arguments: {type(exc).__name__}: {str(exc)[:120]}"}
 
 
 def guess_keyword(engine: TrendEngine, question: str) -> str | None:
@@ -297,14 +321,24 @@ def _llm_answer(engine, question, keyword, prov, lock, as_of, as_of_info) -> dic
     repairs = 0
     rounds = 0
     answer = ""
+    deadline = time.monotonic() + DEADLINE_SECONDS
+    timed_out = False
     while rounds < MAX_TOOL_ROUNDS + MAX_REPAIRS + 1:
+        if time.monotonic() > deadline:
+            timed_out = True
+            trace.append({"tool": "deadline", "args": {}, "summary": f"{DEADLINE_SECONDS:.0f}초 초과로 중단"})
+            break
         rounds += 1
         # force a tool call until at least one has happened (only where the API allows it)
         reply = llm.chat(prov, SYSTEM_PROMPT, turns, tools=TOOLS, force_tool=n_calls == 0,
                          effort="medium", post=_post)
         turns.append(reply["assistant"])
         if reply["tool_calls"]:
-            for call in reply["tool_calls"]:
+            for i, call in enumerate(reply["tool_calls"]):
+                if i >= MAX_CALLS_PER_ROUND:      # every tool call still needs a result
+                    turns.append({"role": "tool", "id": call["id"], "content": json.dumps(
+                        {"error": f"한 번에 도구는 {MAX_CALLS_PER_ROUND}개까지만 실행합니다."}, ensure_ascii=False)})
+                    continue
                 result = tools.call(call["name"], call["args"])
                 n_calls += 1
                 trace.append({"tool": call["name"], "args": call["args"], "summary": _summarize(result)})
@@ -329,7 +363,9 @@ def _llm_answer(engine, question, keyword, prov, lock, as_of, as_of_info) -> dic
     res = _offline_answer(engine, keyword, lock, as_of, as_of_info)
     res["mode"] = "offline-fallback"
     res["trace"] = trace + res["trace"]
-    res["warning"] = (f"{prov['label']} 답변이 근거 검증을 통과하지 못해 오프라인 요약으로 대체했습니다 ("
+    res["warning"] = (f"{prov['label']} 응답이 {DEADLINE_SECONDS:.0f}초 안에 끝나지 않아 오프라인 요약으로 대체했습니다."
+                      if timed_out else
+                      f"{prov['label']} 답변이 근거 검증을 통과하지 못해 오프라인 요약으로 대체했습니다 ("
                       + "; ".join(check_evidence(answer, tools, keyword, n_calls)) + ").")
     return res
 

@@ -23,6 +23,7 @@
     "어떤 키워드든 3배 이상 급상승하면 하루 3개까지",
     "트럼프가 72시간 안에 급상승하면",
   ];
+  const LLM_PARSERS = new Set(["glm", "claude", "solar", "llm"]);
   const PARSER = { glm: "GLM 해석", claude: "Claude 해석", solar: "Solar 해석", llm: "언어 모델 해석", offline: "간단한 규칙 해석기", manual: "직접 입력" };
 
   const card = document.createElement("section");
@@ -78,7 +79,7 @@
       const warns = draft.warnings.length ? `<ul class="w">${draft.warnings.map((w) => `<li>${escHtml(w)}</li>`).join("")}</ul>` : "";
       showDraft(`
         <div class="desc">${escHtml(draft.description)}</div>
-        <div class="meta">${escHtml(PARSER[draft.parser] || draft.parser)} · 이렇게 이해했어요. 맞으면 켜세요.</div>
+        <div class="meta">${escHtml(PARSER[draft.parser] || draft.parser)}${LLM_PARSERS.has(draft.parser) ? " (AI 생성 · 오류 가능)" : ""} · 이렇게 이해했어요. 맞으면 켜세요.</div>
         ${warns}
         <details><summary>규칙 원본(JSON)</summary><pre>${escHtml(JSON.stringify(draft.rule, null, 2))}</pre></details>
         <div class="row"><button type="button" class="btn primary small" id="alertArm">알림 켜기</button>

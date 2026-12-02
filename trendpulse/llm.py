@@ -134,11 +134,19 @@ def payload(prov: dict[str, Any], messages: list[dict], *, tools: list[dict] | N
     return body
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401
+        return None        # a 3xx becomes an HTTPError: never re-send the key to another host
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
 def post(url: str, key: str, body: dict, timeout: float = 60) -> dict:
     req = urllib.request.Request(
         url, data=json.dumps(body).encode("utf-8"), method="POST",
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with _OPENER.open(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -208,10 +216,17 @@ def _chat_openai(prov, system, turns, *, tools, force_tool, json_mode, temperatu
             "usage": {"input": usage.get("prompt_tokens"), "output": usage.get("completion_tokens")}}
 
 
+_CLIENTS: dict[tuple, Any] = {}
+
+
 def _claude_client(prov: dict[str, Any]):
+    """One SDK client per (key, base URL, timeout), reused across calls (keeps its connection pool)."""
     import anthropic
-    return anthropic.Anthropic(api_key=prov["key"], base_url=prov["base"], timeout=prov.get("timeout", 120.0),
-                               max_retries=2)            # the SDK retries 408/409/429/5xx and connection errors
+    k = (prov["key"], prov["base"], prov.get("timeout", 120.0))
+    if k not in _CLIENTS:
+        _CLIENTS[k] = anthropic.Anthropic(api_key=prov["key"], base_url=prov["base"], timeout=k[2],
+                                          max_retries=2)   # the SDK retries 408/409/429/5xx and connection errors
+    return _CLIENTS[k]
 
 
 def _claude_messages(turns: list[dict]) -> list[dict]:

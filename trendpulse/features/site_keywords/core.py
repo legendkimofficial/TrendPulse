@@ -23,15 +23,19 @@ the model returns is executed -- it is only matched against the headlines.
 from __future__ import annotations
 
 import html
+import http.client
 import ipaddress
 import re
 import socket
+import ssl
+import time
 import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
 import xml.etree.ElementTree as ET
+import xml.parsers.expat
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
@@ -57,8 +61,26 @@ class SiteError(Exception):
 
 
 # ---------------------------------------------------------------------- safe fetch
-def check_url(url: str, resolver: Callable = socket.getaddrinfo) -> urllib.parse.SplitResult:
-    """Parse ``url`` and refuse it unless every address of its host is public."""
+# Embedded-IPv4 and translation prefixes inside 2000::/3 that can reach private IPv4 space.
+_IPV6_REFUSED = [ipaddress.ip_network(n) for n in ("2002::/16", "2001::/32")]   # 6to4, Teredo
+_SAFE_PATH = "/%:@!$&'()*+,;=-._~"
+_SAFE_QUERY = _SAFE_PATH + "?"
+
+
+def _ip_allowed(raw: str) -> bool:
+    ip = ipaddress.ip_address(raw.split("%")[0])
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        elif ip not in ipaddress.ip_network("2000::/3") or any(ip in n for n in _IPV6_REFUSED):
+            return False          # ::/96, 64:ff9b::/96 (NAT64), ::ffff:0:0:0/96 ... can reach IPv4 inside
+    return ip.is_global and not ip.is_multicast
+
+
+def vet(url: str, resolver: Callable = socket.getaddrinfo) -> tuple[urllib.parse.SplitResult, str]:
+    """Parse ``url`` and resolve its host once. Refuses it unless every address is public.
+    Returns (parts, ip): ``fetch`` connects to that ip, so DNS cannot change between the
+    check and the connection (rebinding)."""
     parts = urllib.parse.urlsplit(url.strip())
     if parts.scheme not in ("http", "https"):
         raise SiteError("http:// 또는 https:// 주소만 받을 수 있습니다.")
@@ -66,55 +88,117 @@ def check_url(url: str, resolver: Callable = socket.getaddrinfo) -> urllib.parse
         raise SiteError("주소에 호스트 이름이 없습니다.")
     if parts.username or parts.password:
         raise SiteError("아이디·비밀번호가 들어간 주소는 받지 않습니다.")
+    if "%" in parts.hostname or any(c.isspace() for c in parts.hostname):
+        raise SiteError("호스트 이름에 쓸 수 없는 문자가 있습니다.")
     try:
         port = parts.port or (443 if parts.scheme == "https" else 80)
     except ValueError:
         raise SiteError("포트 번호가 올바르지 않습니다.") from None
     try:
-        infos = resolver(parts.hostname, port, type=socket.SOCK_STREAM)
-    except (socket.gaierror, UnicodeError):
-        raise SiteError(f"호스트를 찾을 수 없습니다: {parts.hostname}", 502) from None
-    if not infos:
-        raise SiteError(f"호스트를 찾을 수 없습니다: {parts.hostname}", 502)
-    for info in infos:
-        ip = ipaddress.ip_address(str(info[4][0]).split("%")[0])
-        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
-            ip = ip.ipv4_mapped
-        if not ip.is_global or ip.is_multicast:
+        ipaddress.ip_address(parts.hostname)
+        ips = [parts.hostname]                  # an IP literal needs no DNS (and must not get any)
+    except ValueError:
+        try:
+            infos = resolver(parts.hostname, port, type=socket.SOCK_STREAM)
+        except (socket.gaierror, UnicodeError, ValueError):
+            raise SiteError(f"호스트를 찾을 수 없습니다: {parts.hostname}", 502) from None
+        if not infos:
+            raise SiteError(f"호스트를 찾을 수 없습니다: {parts.hostname}", 502)
+        ips = [str(info[4][0]) for info in infos]
+    for raw in ips:
+        try:
+            ok = _ip_allowed(raw)
+        except ValueError:
+            ok = False
+        if not ok:
             raise SiteError("내부망·로컬 주소는 분석할 수 없습니다.")
-    return parts
+    return parts, ips[0].split("%")[0]
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401
-        return None                       # surface 3xx as HTTPError; we re-check and follow ourselves
+def check_url(url: str, resolver: Callable = socket.getaddrinfo) -> urllib.parse.SplitResult:
+    """Parse ``url`` and refuse it unless every address of its host is public."""
+    return vet(url, resolver)[0]
 
 
-_OPENER = urllib.request.build_opener(_NoRedirect)
+class _PinnedHTTP(http.client.HTTPConnection):
+    """HTTP to a pre-vetted IP; the Host header still names the site."""
+
+    def __init__(self, host: str, ip: str, **kw):
+        super().__init__(host, **kw)
+        self._ip = ip
+
+    def connect(self):
+        self.sock = socket.create_connection((self._ip, self.port), self.timeout)
 
 
-def fetch(url: str, max_bytes: int = MAX_BYTES, resolver: Callable = socket.getaddrinfo) -> dict:
-    """GET ``url`` with the safety rules above. Returns {url, status, content_type, body, truncated}."""
+class _PinnedHTTPS(http.client.HTTPSConnection):
+    """HTTPS to a pre-vetted IP; SNI and certificate checks use the site's name."""
+
+    def __init__(self, host: str, ip: str, **kw):
+        super().__init__(host, context=ssl.create_default_context(), **kw)
+        self._ip = ip
+
+    def connect(self):
+        sock = socket.create_connection((self._ip, self.port), self.timeout)
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+
+
+def _target(parts: urllib.parse.SplitResult) -> str:
+    """Path + query, percent-encoded (pasted URLs often contain spaces or Korean)."""
+    path = urllib.parse.quote(parts.path or "/", safe=_SAFE_PATH)
+    query = urllib.parse.quote(parts.query, safe=_SAFE_QUERY)
+    return path + (f"?{query}" if query else "")
+
+
+def fetch(url: str, max_bytes: int = MAX_BYTES, resolver: Callable = socket.getaddrinfo,
+          timeout: float = TIMEOUT) -> dict:
+    """GET ``url`` with the safety rules above, within ``timeout`` seconds in total (all
+    redirects and a slow-dripping body included). Returns {url, status, content_type, body, truncated}."""
+    deadline = time.monotonic() + timeout
     current = url
     for _ in range(MAX_REDIRECTS + 1):
-        check_url(current, resolver)
-        req = urllib.request.Request(current, headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/html;q=0.8, */*;q=0.5"})
+        parts, ip = vet(current, resolver)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise SiteError(f"사이트가 {timeout:.0f}초 안에 응답하지 않았습니다.", 504)
+        cls = _PinnedHTTPS if parts.scheme == "https" else _PinnedHTTP
+        conn = cls(parts.hostname, ip, port=parts.port, timeout=remaining)
         try:
-            with _OPENER.open(req, timeout=TIMEOUT) as resp:
-                body = resp.read(max_bytes + 1)
-                return {"url": current, "status": resp.status,
-                        "content_type": resp.headers.get("Content-Type", ""),
-                        "body": body[:max_bytes], "truncated": len(body) > max_bytes}
-        except urllib.error.HTTPError as exc:
-            if exc.code in (301, 302, 303, 307, 308) and exc.headers.get("Location"):
-                current = urllib.parse.urljoin(current, exc.headers["Location"])
+            conn.request("GET", _target(parts), headers={
+                "User-Agent": USER_AGENT, "Accept-Encoding": "identity",
+                "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, "
+                          "text/html;q=0.8, */*;q=0.5"})
+            sock = conn.sock                    # getresponse() drops conn.sock on Connection: close
+            resp = conn.getresponse()
+            if resp.status in (301, 302, 303, 307, 308) and resp.getheader("Location"):
+                current = urllib.parse.urljoin(current, resp.getheader("Location").strip())
                 continue
-            raise SiteError(f"사이트가 HTTP {exc.code}로 응답했습니다.", 502) from None
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            reason = getattr(exc, "reason", exc)
-            raise SiteError(f"사이트에 연결하지 못했습니다: {reason}", 502) from None
+            if resp.status >= 400:
+                raise SiteError(f"사이트가 HTTP {resp.status}로 응답했습니다.", 502)
+            chunks, size = [], 0
+            while size <= max_bytes:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SiteError(f"사이트가 {timeout:.0f}초 안에 응답을 다 보내지 않았습니다.", 504)
+                sock.settimeout(remaining)
+                chunk = resp.read1(65536)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                size += len(chunk)
+            body = b"".join(chunks)
+            return {"url": current, "status": resp.status,
+                    "content_type": resp.getheader("Content-Type", "") or "",
+                    "body": body[:max_bytes], "truncated": len(body) > max_bytes}
+        except SiteError:
+            raise
+        except TimeoutError:
+            raise SiteError(f"사이트가 {timeout:.0f}초 안에 응답을 다 보내지 않았습니다.", 504) from None
+        except (http.client.HTTPException, OSError, ValueError, UnicodeError) as exc:
+            # timeouts, refused connections, TLS errors, bad status lines, truncated bodies ...
+            raise SiteError(f"사이트에 연결하지 못했습니다: {type(exc).__name__} {str(exc)[:120]}", 502) from None
+        finally:
+            conn.close()
     raise SiteError("리디렉션이 너무 많습니다.", 502)
 
 
@@ -150,7 +234,7 @@ def decode(body: bytes, content_type: str = "") -> str:
         enc = "cp949"                     # superset used by Korean sites
     try:
         return body.decode(enc, errors="replace")
-    except LookupError:
+    except (LookupError, UnicodeError):      # unknown or non-text codecs ("idna", "base64" ...)
         return body.decode("utf-8", errors="replace")
 
 
@@ -192,7 +276,10 @@ def parse_date(s: str | None) -> str | None:
         return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (OverflowError, ValueError):       # e.g. 0001-01-01T00:00:00+05:00
+        return None
 
 
 def _local(tag: str) -> str:
@@ -206,10 +293,25 @@ def _child_text(el: ET.Element, *names: str) -> str | None:
     return None
 
 
+def _refuse_entities(body: bytes) -> None:
+    """Refuse XML that declares entities (billion laughs and friends). A real parser pass,
+    so UTF-16 feeds and declarations hidden after long comments are caught too."""
+    p = xml.parsers.expat.ParserCreate()
+    p.SetParamEntityParsing(xml.parsers.expat.XML_PARAM_ENTITY_PARSING_NEVER)
+
+    def refuse(*_):
+        raise SiteError("XML 엔티티를 선언한 피드는 안전을 위해 읽지 않습니다.", 422)
+
+    p.EntityDeclHandler = refuse
+    try:
+        p.Parse(body, True)
+    except xml.parsers.expat.ExpatError as exc:
+        raise SiteError(f"피드를 읽지 못했습니다(XML 오류: {exc}).", 422) from None
+
+
 def parse_feed(body: bytes, base_url: str = "") -> list[dict]:
     """Items of an RSS 0.9x/1.0/2.0 or Atom feed: [{title, link, date, summary}]."""
-    if b"<!entity" in body[:65536].lower():
-        raise SiteError("XML 엔티티를 선언한 피드는 안전을 위해 읽지 않습니다.", 422)
+    _refuse_entities(body)
     try:
         root = ET.fromstring(body)
     except ET.ParseError as exc:

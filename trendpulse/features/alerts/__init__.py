@@ -16,7 +16,8 @@ import threading
 
 from flask import Blueprint, Flask, jsonify, request
 
-from ... import llm
+from ... import llm, webguard
+from ...webguard import body as json_body, integer, text
 from .. import add_assets
 from .core import AlertBook, Rule, RuleError, describe, parse, validate
 from .source import AlertSource, TrendEngineSource
@@ -34,6 +35,7 @@ def install(app: Flask, source, lock: threading.Lock | None = None, *,
     lock = lock or threading.Lock()
     book = AlertBook(source).attach()
     bp = Blueprint(name, __name__, static_folder="static", static_url_path="/features/alerts/static")
+    webguard.install_blueprint(bp)
 
     def bad(msg: str, code: int = 400):
         return jsonify({"error": msg}), code
@@ -44,24 +46,21 @@ def install(app: Flask, source, lock: threading.Lock | None = None, *,
 
     @bp.post(f"{api}/parse")
     def parse_text():
-        body = request.get_json(silent=True) or {}
-        text = str(body.get("text", ""))[:500]
+        body = json_body()
+        sentence = text(body.get("text"), "text", 500)
         use_llm = body.get("llm", True) not in (False, "false", "0", 0)
         try:
-            return jsonify(parse(text, source.top_max, book.vocab, use_llm=use_llm))
+            return jsonify(parse(sentence, source.top_max, book.vocab, use_llm=use_llm))
         except RuleError as exc:
             return bad(str(exc))
 
     @bp.post(f"{api}/rules")
     def add_rule():
-        body = request.get_json(silent=True) or {}
+        body = json_body()
         raw = body.get("rule")
         if not isinstance(raw, dict):
             return bad("rule required")
-        try:
-            since = int(body.get("since", 0) or 0)
-        except (TypeError, ValueError):
-            return bad("since must be an integer")
+        since = integer(body.get("since"), "since", 0, 2 ** 53, default=0)
         with lock:
             try:
                 rule, warnings = book.add(raw)
@@ -78,10 +77,7 @@ def install(app: Flask, source, lock: threading.Lock | None = None, *,
 
     @bp.get(api)
     def list_alerts():
-        try:
-            since = int(request.args.get("since", 0))
-        except ValueError:
-            return bad("since must be an integer")
+        since = integer(request.args.get("since"), "since", 0, 2 ** 53, default=0)
         with lock:
             return jsonify(book.public(since))
 
