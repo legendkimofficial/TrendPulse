@@ -116,6 +116,11 @@ class TrendEngine:
         # articles per calendar month (dashboard timeline density; computed once)
         months: Counter = Counter(a.date[:7] for a in articles)
         self._months = [{"month": m, "count": n} for m, n in sorted(months.items())]
+        # Extension point for feature modules (trendpulse/features): each listener is called
+        # after every ranking snapshot as fn(top, live). ``top`` is the displayed Top 2K
+        # [(keyword, score)]; ``live`` is False for the snapshot taken by reset() (a new
+        # starting point) and True while the stream plays. Survives reset().
+        self.snapshot_listeners: list = []
         self.reset(config or EngineConfig())
 
     # ------------------------------------------------------------------ setup
@@ -266,6 +271,8 @@ class TrendEngine:
                 tr.last_active = self._snap
             else:
                 self.track(w, pinned=False)
+        for fn in self.snapshot_listeners:
+            fn(top, emit_events)
 
     def _roll_display(self) -> None:
         self._prev_display = self._display

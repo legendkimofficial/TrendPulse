@@ -1,15 +1,17 @@
-"""Upstage Solar agent that explains *why* a keyword is trending.
+"""LLM agent (GLM, Solar or any OpenAI-compatible API) that explains *why* a keyword is trending.
 
 The model never sees the ranking directly; it must call tools that read the
 engine state (statistics, related articles, co-occurring words) and answer from
 what those tools returned, citing article ids as evidence.
 
-Solar's chat API is OpenAI-compatible:
-  POST {UPSTAGE_BASE_URL}/chat/completions   (default https://api.upstage.ai/v1)
-  env: UPSTAGE_API_KEY (required for online mode), UPSTAGE_MODEL (default solar-pro2)
+The provider comes from the environment (see ``llm.py``): LLM_*, then ZAI_* (GLM),
+then UPSTAGE_* (Solar). All speak ``POST {base}/chat/completions``.
 
 Evidence checks done by the application (not left to the prompt):
-  * the first request uses tool_choice="required", so at least one tool is called
+  * at least one tool is called before the first answer: Solar gets
+    tool_choice="required"; GLM accepts only "auto", so for GLM the application
+    runs the first tools itself (keyword stats + related articles, or the Top 10)
+    and hands the results to the model as ordinary tool messages ("seeded" calls)
   * a question about a keyword must have fetched related articles
     (search_related_news) and the answer must cite at least one of them
   * every cited id [#n] must be an article returned by a tool in this session
@@ -18,7 +20,7 @@ Evidence checks done by the application (not left to the prompt):
 
 Concurrency: tool calls take the engine lock one at a time and read articles
 only up to ``as_of`` (the stream position when the question was asked), so the
-HTTP round-trips to Solar do not block the dashboard.
+HTTP round-trips to the model do not block the dashboard.
 
 Without an API key the agent runs in offline mode: it calls the same tools in a
 fixed order and fills a template, so the demo works without network access.
@@ -26,19 +28,18 @@ fixed order and fills a template, so the demo works without network access.
 from __future__ import annotations
 
 import json
-import os
 import re
 import threading
 import urllib.error
-import urllib.request
 from contextlib import nullcontext
 from typing import Any, Callable
 
+from . import llm
 from .engine import TrendEngine
 from .text import phrases, tokenize
 
-DEFAULT_BASE_URL = "https://api.upstage.ai/v1"
-DEFAULT_MODEL = "solar-pro2"
+DEFAULT_BASE_URL = llm.SOLAR_BASE_URL
+DEFAULT_MODEL = llm.SOLAR_MODEL
 MAX_TOOL_ROUNDS = 5
 MAX_REPAIRS = 1
 CITE_RE = re.compile(r"\[#(\d+)\]")
@@ -200,13 +201,10 @@ def citations(answer: str, tools: TrendTools) -> list[dict]:
     return out
 
 
-# ---------------------------------------------------------------------- Solar API
+# ---------------------------------------------------------------------- model API
 def _post(url: str, key: str, payload: dict, timeout: float = 60) -> dict:
-    req = urllib.request.Request(
-        url, data=json.dumps(payload).encode("utf-8"), method="POST",
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    # Kept as a module-level name so tests can replace the network call.
+    return llm.post(url, key, payload, timeout=timeout)
 
 
 def ask(engine: TrendEngine, question: str, keyword: str | None = None,
@@ -226,26 +224,47 @@ def ask(engine: TrendEngine, question: str, keyword: str | None = None,
         unmatched = [p for p in phrases(question) if p not in engine.postings and p != keyword]
     note = (f"질문의 '{unmatched[0]}'는 {as_of_info['date']}까지 기사 제목에 없어 "
             f"'{keyword}' 기준으로 답했습니다." if unmatched and keyword and " " not in keyword else None)
-    key = os.environ.get("UPSTAGE_API_KEY", "").strip()
-    if not key:
+    prov = llm.provider()
+    if prov is None:
         res = _offline_answer(engine, keyword, lock, as_of, as_of_info)
     else:
         try:
-            res = _solar_answer(engine, question, keyword, key, lock, as_of, as_of_info)
-        except (urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError) as exc:
+            res = _llm_answer(engine, question, keyword, prov, lock, as_of, as_of_info)
+        except (urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError, TypeError) as exc:
             res = _offline_answer(engine, keyword, lock, as_of, as_of_info)
             res["mode"] = "offline-fallback"
-            res["warning"] = f"Solar API 호출 실패로 오프라인 요약을 표시합니다: {exc}"
+            res["warning"] = f"{prov['label']} API 호출 실패로 오프라인 요약을 표시합니다: {exc}"
+        res["provider"] = llm.public(prov)
     if note:
         res["warning"] = note + (" " + res["warning"] if res.get("warning") else "")
         res["keyword_note"] = note
     return res
 
 
-def _solar_answer(engine, question, keyword, key, lock, as_of, as_of_info) -> dict:
+def _seed_calls(tools: TrendTools, keyword: str | None, trace: list[dict]) -> list[dict]:
+    """Run the first tools ourselves (for APIs without tool_choice="required").
+
+    Returns the assistant tool-call message and the tool result messages, in the same
+    shape as if the model had asked for them, so later turns and evidence checks
+    treat them like any other call.
+    """
+    plan = ([("get_keyword_stats", {"keyword": keyword}),
+             ("search_related_news", {"keyword": keyword, "limit": 8})]
+            if keyword else [("get_top_keywords", {"k": 10})])
+    calls, results = [], []
+    for i, (name, args) in enumerate(plan):
+        cid = f"seed_{i}"
+        result = tools.call(name, args)
+        calls.append({"id": cid, "type": "function",
+                      "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False)}})
+        results.append({"role": "tool", "tool_call_id": cid, "content": json.dumps(result, ensure_ascii=False)})
+        trace.append({"tool": name, "args": args, "summary": _summarize(result) + " (앱이 먼저 호출)"})
+    return [{"role": "assistant", "content": "", "tool_calls": calls}, *results]
+
+
+def _llm_answer(engine, question, keyword, prov, lock, as_of, as_of_info) -> dict:
     tools = TrendTools(engine, lock, as_of)
-    base = os.environ.get("UPSTAGE_BASE_URL", DEFAULT_BASE_URL).rstrip("/")
-    model = os.environ.get("UPSTAGE_MODEL", DEFAULT_MODEL)
+    url = f"{prov['base']}/chat/completions"
     hint = f"\n(질문 대상 키워드: '{keyword}')" if keyword else ""
     messages: list[dict] = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -253,25 +272,31 @@ def _solar_answer(engine, question, keyword, key, lock, as_of, as_of_info) -> di
     ]
     trace: list[dict] = []
     n_calls = 0               # real tool calls (evidence-check entries excluded)
+    if not prov.get("forced_tools"):
+        seeded = _seed_calls(tools, keyword, trace)
+        messages += seeded
+        n_calls += len(seeded) - 1
     repairs = 0
     rounds = 0
     answer = ""
     while rounds < MAX_TOOL_ROUNDS + MAX_REPAIRS + 1:
         rounds += 1
-        payload = {"model": model, "messages": messages, "tools": TOOLS, "temperature": 0.2,
-                   # force a tool call until at least one has happened
-                   "tool_choice": "required" if n_calls == 0 else "auto"}
-        msg = _post(f"{base}/chat/completions", key, payload)["choices"][0]["message"]
+        # force a tool call until at least one has happened (only where the API allows it)
+        body = llm.payload(prov, messages, tools=TOOLS, tool_choice="required" if n_calls == 0 else "auto")
+        msg = _post(url, prov["key"], body, timeout=prov.get("timeout", 60))["choices"][0]["message"]
         calls = msg.get("tool_calls") or []
         if calls:
-            messages.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
+            sent_calls = []
             for call in calls:
+                args = llm.tool_args(call)
+                # Echo arguments back as a JSON string, the form every OpenAI-compatible API accepts.
+                sent_calls.append({**call, "function": {**call["function"],
+                                                        "arguments": json.dumps(args, ensure_ascii=False)}})
+            messages.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": sent_calls})
+            for call in sent_calls:
                 name = call["function"]["name"]
-                try:
-                    args = json.loads(call["function"].get("arguments") or "{}")
-                except json.JSONDecodeError:
-                    args = {}
-                result = tools.call(name, args if isinstance(args, dict) else {})
+                args = llm.tool_args(call)
+                result = tools.call(name, args)
                 n_calls += 1
                 trace.append({"tool": name, "args": args, "summary": _summarize(result)})
                 messages.append({"role": "tool", "tool_call_id": call["id"],
@@ -280,7 +305,7 @@ def _solar_answer(engine, question, keyword, key, lock, as_of, as_of_info) -> di
         answer = msg.get("content") or ""
         problems = check_evidence(answer, tools, keyword, n_calls)
         if not problems:
-            res = {"answer": answer, "mode": f"solar ({model})", "keyword": keyword, "as_of": as_of_info,
+            res = {"answer": answer, "mode": f"{prov['name']} ({prov['model']})", "keyword": keyword, "as_of": as_of_info,
                    "trace": trace, "citations": citations(answer, tools), "verified": True}
             if tools.drifted:
                 res["warning"] = "질문 처리 중 스트림이 진행되어 일부 통계는 더 최신 시점 기준입니다."
@@ -297,7 +322,7 @@ def _solar_answer(engine, question, keyword, key, lock, as_of, as_of_info) -> di
     res = _offline_answer(engine, keyword, lock, as_of, as_of_info)
     res["mode"] = "offline-fallback"
     res["trace"] = trace + res["trace"]
-    res["warning"] = ("Solar 답변이 근거 검증을 통과하지 못해 오프라인 요약으로 대체했습니다 ("
+    res["warning"] = (f"{prov['label']} 답변이 근거 검증을 통과하지 못해 오프라인 요약으로 대체했습니다 ("
                       + "; ".join(check_evidence(answer, tools, keyword, n_calls)) + ").")
     return res
 
@@ -367,7 +392,7 @@ def _offline_answer(engine: TrendEngine, keyword: str | None, lock, as_of: int, 
     if dg:
         part = f", 추적 후 {dg['observed']:,}/{dg['window']:,}건만 관측" if dg["partial"] else ""
         lines.append(f"- DGIM: 최근 {dg['window']:,}건 중 약 {dg['estimate']}건 (정확 {dg['exact']}건{part})")
-    lines += ["", "※ 오프라인 요약 모드(Solar 미사용): 도구 결과를 템플릿으로 정리했습니다. "
+    lines += ["", "※ 오프라인 요약 모드(언어 모델 미사용): 도구 결과를 템플릿으로 정리했습니다. "
                   "순위는 HuffPost 데이터 안에서 관찰한 화제입니다."]
     answer = "\n".join(lines)
     return {**base, "keyword": keyword, "trace": trace, "citations": citations(answer, tools), "answer": answer}

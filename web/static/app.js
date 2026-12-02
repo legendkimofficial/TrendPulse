@@ -748,8 +748,10 @@ async function askAgent(ev) {
   try {
     const r = await api("/api/ask", { question: q, keyword: S.selected });
     const trace = r.trace.map((t) => `<span class="chip" title="${esc(JSON.stringify(t.args))}">${esc(t.tool)} → ${esc(t.summary)}</span>`).join("");
-    const modeLabel = r.mode.startsWith("solar") ? `Solar 실시간 답변 · ${r.mode.slice(7, -1)}`
-      : r.mode === "offline" ? "오프라인 요약 (Solar 미사용)" : "오프라인 요약 (Solar 대체)";
+    const llmName = (r.provider && r.provider.label) || (S.info && S.info.llm && S.info.llm.label) || "언어 모델";
+    const online = r.mode.match(/^(solar|glm|llm) \((.*)\)$/);
+    const modeLabel = online ? `${llmName} 실시간 답변 · ${online[2]}`
+      : r.mode === "offline" ? "오프라인 요약 (언어 모델 미사용)" : `오프라인 요약 (${llmName} 대체)`;
     pending.innerHTML = `
       <div class="asof"><span>기준 시점 ${esc(r.as_of.date)} (기사 #${fmt(r.as_of.t)})</span><span>${esc(modeLabel)}</span>
         ${r.verified ? '<span class="ok" title="인용한 기사 id가 모두 도구 조회 결과에 있음"><svg><use href="#i-check"/></svg>근거 검증 통과</span>' : ""}</div>
@@ -901,8 +903,9 @@ async function init() {
   S.info = info;
   buildTimeline(tl);
   syncSettings(st.config);
-  $("agentMode").textContent = info.solar_enabled ? `Solar · ${info.solar_model}` : "오프라인 요약 (API 키 없음)";
-  $("agentMode").classList.toggle("good", info.solar_enabled);
+  const llmOn = Boolean(info.llm && info.llm.enabled);
+  $("agentMode").textContent = llmOn ? `${info.llm.label} · ${info.llm.model}` : "오프라인 요약 (API 키 없음)";
+  $("agentMode").classList.toggle("good", llmOn);
   setPresetFromDate(st.clock.start_date);
   render(st);
   renderSuggestions();

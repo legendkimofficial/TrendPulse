@@ -1,7 +1,8 @@
 """Trend Pulse dashboard server.
 
     python app.py            -> http://127.0.0.1:5000
-    set UPSTAGE_API_KEY=...  -> enables the Solar agent (offline summary otherwise)
+    set ZAI_API_KEY=...      -> GLM agent + GLM keywords for the site panel
+    set UPSTAGE_API_KEY=...  -> Solar agent (offline summary when no key is set; see trendpulse/llm.py)
 """
 from __future__ import annotations
 
@@ -12,9 +13,11 @@ from datetime import date as _date
 
 from flask import Flask, jsonify, render_template, request
 
+from trendpulse import llm
 from trendpulse.agent import ask
 from trendpulse.data import Article
 from trendpulse.engine import EngineConfig, TrendEngine
+from trendpulse.features import alerts, site_keywords
 
 VERSION = "0.4"
 DEFAULT_START = "2016-01-01"
@@ -65,6 +68,9 @@ def create_app(articles: list[Article] | None = None, start_date: str | None = D
     engine.reset(start_date=start_date)
     lock = threading.Lock()
     app.config["ENGINE"] = engine
+    # feature modules (trendpulse/features): their own routes, JS and CSS
+    app.config["ALERTS"] = alerts.install(app, alerts.TrendEngineSource(engine), lock)
+    site_keywords.install(app)
 
     def bad(msg: str, code: int = 400):
         return jsonify({"error": msg}), code
@@ -151,16 +157,19 @@ def create_app(articles: list[Article] | None = None, start_date: str | None = D
         q = str(body.get("question", "")).strip()
         if not q:
             return bad("question required")
-        # The agent takes the lock per tool call, so slow Solar calls don't block the stream.
+        # The agent takes the lock per tool call, so slow model calls don't block the stream.
         return jsonify(ask(engine, q, body.get("keyword"), lock=lock))
 
     @app.get("/api/info")
     def info():
+        prov = llm.public(llm.provider())
         return jsonify({
             "version": VERSION,
             "articles": len(articles), "first_date": articles[0].date, "last_date": articles[-1].date,
-            "solar_enabled": bool(os.environ.get("UPSTAGE_API_KEY")),
-            "solar_model": os.environ.get("UPSTAGE_MODEL", "solar-pro2"),
+            "llm": prov,
+            # kept for older front-ends
+            "solar_enabled": prov["name"] == "solar",
+            "solar_model": prov["model"] if prov["name"] == "solar" else os.environ.get("UPSTAGE_MODEL", "solar-pro2"),
             "demo": DEMO,
         })
 
