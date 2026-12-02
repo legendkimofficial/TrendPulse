@@ -53,11 +53,11 @@ python scripts/download_data.py
 python app.py
 
 # (선택) 언어 모델 — 키가 없으면 같은 도구를 쓰는 오프라인 요약 모드. 아래 "GLM 연동" 참고
-$env:ZAI_API_KEY = "..."          # GLM (Z.ai). Solar는 UPSTAGE_API_KEY
+$env:ZAI_API_KEY = "..."          # GLM (Z.ai). Claude는 ANTHROPIC_API_KEY, Solar는 UPSTAGE_API_KEY
 python scripts/check_llm.py       # 키·모델이 실제로 되는지 한 번 확인
 
 # 4) 테스트 / 실험
-python -m unittest discover -s tests -t .      # 132개, 데이터·네트워크 없이도 실행됨
+python -m unittest discover -s tests -t .      # 142개, 데이터·네트워크 없이도 실행됨
 python experiments/run_experiments.py          # E0~E6 (알고리즘 비교, 약 7분)
 python experiments/run_sprint3.py              # E7~E11 (v0.3 기능, 약 3분)
 python experiments/eval_agent.py               # 에이전트 평가 (키가 있으면 Solar, 없으면 오프라인 기준선)
@@ -83,15 +83,16 @@ PowerShell에서 이 폴더로 이동할 때 경로에 `` ` ``가 있으면 작�
 
 ## GLM 연동 (Z.ai)
 
-에이전트와 사이트 키워드 패널은 OpenAI 호환 API를 쓰며, 환경 변수로 공급자를 고른다(`trendpulse/llm.py`).
+에이전트, 사이트 키워드, 키워드 알림은 환경 변수로 공급자를 고른다(`trendpulse/llm.py`). 호출은 모두 `llm.chat()` 하나를 거치므로 공급자를 바꿔도 다른 코드는 그대로다.
 
 | 순서 | 환경 변수 | 공급자 | 기본값 |
 |---|---|---|---|
 | 1 | `LLM_API_KEY` + `LLM_BASE_URL` + `LLM_MODEL` (셋 다) | 아무 OpenAI 호환 API | — |
 | 2 | `ZAI_API_KEY` (+ `ZAI_BASE_URL`, `ZAI_MODEL`) | Z.ai GLM | `https://api.z.ai/api/paas/v4`, `glm-4.7-flash` |
-| 3 | `UPSTAGE_API_KEY` (+ `UPSTAGE_BASE_URL`, `UPSTAGE_MODEL`) | Upstage Solar | `https://api.upstage.ai/v1`, `solar-pro2` |
+| 3 | `ANTHROPIC_API_KEY` (+ `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`) | Claude (아래 "Claude 연동") | `claude-opus-5-5` |
+| 4 | `UPSTAGE_API_KEY` (+ `UPSTAGE_BASE_URL`, `UPSTAGE_MODEL`) | Upstage Solar | `https://api.upstage.ai/v1`, `solar-pro2` |
 
-`LLM_PROVIDER=zai|solar|llm`로 하나를 직접 고를 수 있다. 키는 화면·API 응답에 나오지 않는다(`/api/info`는 공급자 이름·모델·호스트만 보낸다).
+`LLM_PROVIDER=llm|zai|claude|solar`로 하나를 직접 고를 수 있다. 키는 화면·API 응답에 나오지 않는다(`/api/info`는 공급자 이름·모델·호스트만 보낸다).
 
 **Windows에 키 저장하기** (PowerShell)
 
@@ -120,6 +121,36 @@ python scripts/check_llm.py
 - 응답의 도구 인자(`arguments`)가 문자열 또는 객체로 올 수 있어 둘 다 받는다.
 - `glm-5.3`은 항상 추론하며 기본 `reasoning_effort`가 `max`라 느리다. 앱은 `low`를 보낸다(`ZAI_REASONING_EFFORT`로 변경).
 - [미확인] 기본 모델 `glm-4.7-flash`는 요금표에 무료로 나오지만 API 스키마의 모델 목록에는 없다. `check_llm.py`가 모델 오류를 내면 `$env:ZAI_MODEL = "glm-4.6"`(유료) 등으로 바꾼다.
+
+## Claude 연동 (선택, 유료)
+
+`ANTHROPIC_API_KEY`가 있으면 Claude를 쓴다. 공식 `anthropic` SDK(`requirements.txt`에 포함)로 Messages API를 부른다. GLM 키도 있으면 GLM이 먼저이므로 `LLM_PROVIDER=claude`로 고른다.
+
+| 환경 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `ANTHROPIC_MODEL` | `claude-opus-5-5` | 더 싼 모델: `claude-sonnet-5-5`, `claude-haiku-5-5` |
+| `ANTHROPIC_EFFORT` | 앱이 정함 (JSON 해석 `low`, 에이전트 `medium`) | `low`·`medium`·`high`·`xhigh`·`max`. 정하면 모든 호출에 적용 |
+
+**키 저장**
+
+```bash
+# macOS: 키체인에 저장 (입력이 화면·명령 기록에 남지 않는다)
+security add-generic-password -a "$USER" -s anthropic-api-key -U -w
+# 쓸 때
+LLM_PROVIDER=claude ANTHROPIC_API_KEY="$(security find-generic-password -s anthropic-api-key -w)" python scripts/check_llm.py
+```
+
+```powershell
+# Windows: 사용자 환경 변수 (새로 연 터미널부터 적용)
+$k = Read-Host "Anthropic API key" -MaskInput; [Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", $k, "User"); Remove-Variable k
+```
+
+**GLM과 다른 점** (Claude API 참고 문서와 anthropic SDK 2.16 기준, 2026-12-02)
+- Claude Opus 5.5·Sonnet 5.5는 도구 호출 강제(`tool_choice` any/tool)를 400으로 거절한다. 그래서 GLM처럼 앱이 첫 도구를 먼저 호출한다. 다만 결과를 가짜 도구 대화가 아니라 **질문 안의 데이터**로 넘긴다. 사고 블록이 붙는 모델은 assistant 턴을 모델이 만든 그대로 돌려줘야 하기 때문이다(대화는 덧붙이기만 한다).
+- 사고 기능은 끌 수 없고 `effort`로 깊이를 정한다. `temperature`는 보내지 않는다(400).
+- 거절 대비: `claude-opus-5-5`·`claude-sonnet-5-5` 요청은 서버 쪽 대체 모델(베타 `server-side-fallback-2026-07-01`, `fallbacks="default"`)을 켜 둔다. 모델이 거절하면 같은 호출 안에서 대체 모델이 답한다. 끄려면 `llm.FALLBACK_MODELS`에서 모델을 뺀다. 대체 모델까지 거절하면 에이전트는 오프라인 요약, 알림은 간단한 해석기로 넘어간다.
+- 요금(100만 토큰당, 2026-11 표): Opus 5.5 입력 $4 / 출력 $20, Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50. 사고 토큰도 출력으로 센다. 실제 요금은 공식 요금표를 확인한다.
+- [미확인] 진짜 키로는 아직 돌려 보지 않았다. 틀린 키로 실제 API에 보내 401과 도움말이 나오는 것까지 확인했다(인증이 먼저라 요청 본문 검증은 진짜 키로 해야 한다).
 
 ## 사이트 키워드 (대시보드 맨 아래)
 
@@ -251,7 +282,7 @@ TrendPulse/
 │  ├─ engine.py               재생 엔진 (순위·근거 수, 진입 이벤트, 급상승, 순위 스냅샷, 시점 이동, DGIM 추적 정책, 인덱스)
 │  ├─ memory.py               deep_sizeof / 프로세스 RSS
 │  ├─ agent.py                에이전트 (도구 호출 + 근거 검증 + 오프라인 모드)
-│  ├─ llm.py                  언어 모델 공급자 선택 (GLM · Solar · OpenAI 호환)
+│  ├─ llm.py                  언어 모델 공급자 선택 + 공통 호출 chat() (GLM · Claude · Solar · OpenAI 호환)
 │  └─ features/               붙였다 뗄 수 있는 기능 모듈 (사이트 키워드, 키워드 알림)
 ├─ web/                       대시보드 (프레임워크 없음 · SVG 차트 직접 그림 · 라이트/다크 · 글꼴만 CDN, 없으면 시스템 글꼴)
 ├─ experiments/

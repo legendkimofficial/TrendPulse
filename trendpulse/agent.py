@@ -1,17 +1,19 @@
-"""LLM agent (GLM, Solar or any OpenAI-compatible API) that explains *why* a keyword is trending.
+"""LLM agent (GLM, Claude, Solar or any OpenAI-compatible API) that explains *why* a keyword is trending.
 
 The model never sees the ranking directly; it must call tools that read the
 engine state (statistics, related articles, co-occurring words) and answer from
 what those tools returned, citing article ids as evidence.
 
 The provider comes from the environment (see ``llm.py``): LLM_*, then ZAI_* (GLM),
-then UPSTAGE_* (Solar). All speak ``POST {base}/chat/completions``.
+then ANTHROPIC_* (Claude), then UPSTAGE_* (Solar). ``llm.chat`` hides the wire formats.
 
 Evidence checks done by the application (not left to the prompt):
   * at least one tool is called before the first answer: Solar gets
-    tool_choice="required"; GLM accepts only "auto", so for GLM the application
-    runs the first tools itself (keyword stats + related articles, or the Top 10)
-    and hands the results to the model as ordinary tool messages ("seeded" calls)
+    tool_choice="required"; GLM and Claude (Opus 5.5 / Sonnet 5.5) reject a forced call,
+    so for them the application runs the first tools itself (keyword stats + related
+    articles, or the Top 10) -- "seeded" calls. GLM gets them as ordinary tool
+    messages; Claude gets them as data in the question, because its assistant turns
+    must be the model's own (thinking blocks included) and are never made up
   * a question about a keyword must have fetched related articles
     (search_related_news) and the answer must cite at least one of them
   * every cited id [#n] must be an article returned by a tool in this session
@@ -230,7 +232,8 @@ def ask(engine: TrendEngine, question: str, keyword: str | None = None,
     else:
         try:
             res = _llm_answer(engine, question, keyword, prov, lock, as_of, as_of_info)
-        except (urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError, TypeError) as exc:
+        except (llm.LLMError, urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError,
+                TypeError) as exc:
             res = _offline_answer(engine, keyword, lock, as_of, as_of_info)
             res["mode"] = "offline-fallback"
             res["warning"] = f"{prov['label']} API 호출 실패로 오프라인 요약을 표시합니다: {exc}"
@@ -241,68 +244,73 @@ def ask(engine: TrendEngine, question: str, keyword: str | None = None,
     return res
 
 
-def _seed_calls(tools: TrendTools, keyword: str | None, trace: list[dict]) -> list[dict]:
-    """Run the first tools ourselves (for APIs without tool_choice="required").
-
-    Returns the assistant tool-call message and the tool result messages, in the same
-    shape as if the model had asked for them, so later turns and evidence checks
-    treat them like any other call.
-    """
-    plan = ([("get_keyword_stats", {"keyword": keyword}),
+def _seed_plan(keyword: str | None) -> list[tuple[str, dict]]:
+    return ([("get_keyword_stats", {"keyword": keyword}),
              ("search_related_news", {"keyword": keyword, "limit": 8})]
             if keyword else [("get_top_keywords", {"k": 10})])
+
+
+def _seed_calls(tools: TrendTools, keyword: str | None, trace: list[dict]) -> list[dict]:
+    """Run the first tools ourselves (for APIs without a forced tool call).
+
+    Returns an assistant tool-call turn and the tool result turns, in the same shape as
+    if the model had asked for them, so later turns and evidence checks treat them like
+    any other call.
+    """
     calls, results = [], []
-    for i, (name, args) in enumerate(plan):
+    for i, (name, args) in enumerate(_seed_plan(keyword)):
         cid = f"seed_{i}"
         result = tools.call(name, args)
-        calls.append({"id": cid, "type": "function",
-                      "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False)}})
-        results.append({"role": "tool", "tool_call_id": cid, "content": json.dumps(result, ensure_ascii=False)})
+        calls.append({"id": cid, "name": name, "args": args})
+        results.append({"role": "tool", "id": cid, "content": json.dumps(result, ensure_ascii=False)})
         trace.append({"tool": name, "args": args, "summary": _summarize(result) + " (앱이 먼저 호출)"})
     return [{"role": "assistant", "content": "", "tool_calls": calls}, *results]
 
 
+def _seed_text(tools: TrendTools, keyword: str | None, trace: list[dict]) -> tuple[str, int]:
+    """The same first tools, returned as a data block for the question (Claude)."""
+    parts = []
+    for name, args in _seed_plan(keyword):
+        result = tools.call(name, args)
+        trace.append({"tool": name, "args": args, "summary": _summarize(result) + " (앱이 먼저 호출)"})
+        parts.append(f"[{name} {json.dumps(args, ensure_ascii=False)}]\n{json.dumps(result, ensure_ascii=False)}")
+    text = ("아래는 앱이 먼저 호출한 도구의 결과다. 이 결과와 네가 추가로 호출한 도구 결과만 근거로 답하라.\n"
+            + "\n\n".join(parts))
+    return text, len(parts)
+
+
 def _llm_answer(engine, question, keyword, prov, lock, as_of, as_of_info) -> dict:
     tools = TrendTools(engine, lock, as_of)
-    url = f"{prov['base']}/chat/completions"
     hint = f"\n(질문 대상 키워드: '{keyword}')" if keyword else ""
-    messages: list[dict] = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": question + hint},
-    ]
+    turns: list[dict] = [{"role": "user", "content": question + hint}]
     trace: list[dict] = []
     n_calls = 0               # real tool calls (evidence-check entries excluded)
     if not prov.get("forced_tools"):
-        seeded = _seed_calls(tools, keyword, trace)
-        messages += seeded
-        n_calls += len(seeded) - 1
+        if prov.get("seed_as_text"):
+            text, n = _seed_text(tools, keyword, trace)
+            turns[0]["content"] += "\n\n" + text
+            n_calls += n
+        else:
+            seeded = _seed_calls(tools, keyword, trace)
+            turns += seeded
+            n_calls += len(seeded) - 1
     repairs = 0
     rounds = 0
     answer = ""
     while rounds < MAX_TOOL_ROUNDS + MAX_REPAIRS + 1:
         rounds += 1
         # force a tool call until at least one has happened (only where the API allows it)
-        body = llm.payload(prov, messages, tools=TOOLS, tool_choice="required" if n_calls == 0 else "auto")
-        msg = _post(url, prov["key"], body, timeout=prov.get("timeout", 60))["choices"][0]["message"]
-        calls = msg.get("tool_calls") or []
-        if calls:
-            sent_calls = []
-            for call in calls:
-                args = llm.tool_args(call)
-                # Echo arguments back as a JSON string, the form every OpenAI-compatible API accepts.
-                sent_calls.append({**call, "function": {**call["function"],
-                                                        "arguments": json.dumps(args, ensure_ascii=False)}})
-            messages.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": sent_calls})
-            for call in sent_calls:
-                name = call["function"]["name"]
-                args = llm.tool_args(call)
-                result = tools.call(name, args)
+        reply = llm.chat(prov, SYSTEM_PROMPT, turns, tools=TOOLS, force_tool=n_calls == 0,
+                         effort="medium", post=_post)
+        turns.append(reply["assistant"])
+        if reply["tool_calls"]:
+            for call in reply["tool_calls"]:
+                result = tools.call(call["name"], call["args"])
                 n_calls += 1
-                trace.append({"tool": name, "args": args, "summary": _summarize(result)})
-                messages.append({"role": "tool", "tool_call_id": call["id"],
-                                 "content": json.dumps(result, ensure_ascii=False)})
+                trace.append({"tool": call["name"], "args": call["args"], "summary": _summarize(result)})
+                turns.append({"role": "tool", "id": call["id"], "content": json.dumps(result, ensure_ascii=False)})
             continue
-        answer = msg.get("content") or ""
+        answer = reply["text"]
         problems = check_evidence(answer, tools, keyword, n_calls)
         if not problems:
             res = {"answer": answer, "mode": f"{prov['name']} ({prov['model']})", "keyword": keyword, "as_of": as_of_info,
@@ -314,8 +322,7 @@ def _llm_answer(engine, question, keyword, prov, lock, as_of, as_of_info) -> dic
             break
         repairs += 1
         trace.append({"tool": "evidence-check", "args": {}, "summary": "; ".join(problems)})
-        messages.append({"role": "assistant", "content": answer})
-        messages.append({"role": "user", "content": (
+        turns.append({"role": "user", "content": (
             "답변이 근거 검증을 통과하지 못했다: " + "; ".join(problems) +
             ". 필요하면 search_related_news를 호출하고, 도구 결과에 있는 기사 id만 [#id]로 인용해 다시 작성해줘.")})
 

@@ -2,6 +2,7 @@
 
     python app.py            -> http://127.0.0.1:5000
     set ZAI_API_KEY=...      -> GLM agent + GLM keywords for the site panel
+    set ANTHROPIC_API_KEY=...-> Claude (LLM_PROVIDER=claude when a GLM key is also set)
     set UPSTAGE_API_KEY=...  -> Solar agent (offline summary when no key is set; see trendpulse/llm.py)
 """
 from __future__ import annotations

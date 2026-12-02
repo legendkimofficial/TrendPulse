@@ -23,7 +23,7 @@
     "어떤 키워드든 3배 이상 급상승하면 하루 3개까지",
     "트럼프가 72시간 안에 급상승하면",
   ];
-  const PARSER = { glm: "GLM 해석", solar: "Solar 해석", llm: "언어 모델 해석", offline: "간단한 규칙 해석기", manual: "직접 입력" };
+  const PARSER = { glm: "GLM 해석", claude: "Claude 해석", solar: "Solar 해석", llm: "언어 모델 해석", offline: "간단한 규칙 해석기", manual: "직접 입력" };
 
   const card = document.createElement("section");
   card.className = "card alerts";

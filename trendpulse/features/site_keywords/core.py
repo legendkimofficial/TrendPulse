@@ -420,12 +420,9 @@ def llm_keywords(items: list[dict], prov: dict, k: int = 15, post: Callable = ll
     """Ask the model for keywords, then keep only those found in the headlines."""
     shown = items[:LLM_MAX_TITLES]
     listing = "\n".join(f"[{it['id']}] {it['title'][:160]}" for it in shown)
-    messages = [{"role": "system", "content": LLM_SYSTEM},
-                {"role": "user", "content": f"키워드 최대 {k}개.\n제목 목록:\n{listing}"}]
-    body = llm.payload(prov, messages, json_mode=True, temperature=0.2)
-    msg = post(f"{prov['base']}/chat/completions", prov["key"], body,
-               timeout=prov.get("timeout", 60))["choices"][0]["message"]
-    data = llm.parse_json_object(msg.get("content") or "")
+    reply = llm.chat(prov, LLM_SYSTEM, [{"role": "user", "content": f"키워드 최대 {k}개.\n제목 목록:\n{listing}"}],
+                     json_mode=True, temperature=0.2, effort="low", post=post)
+    data = llm.parse_json_object(reply["text"])
     raw = data.get("keywords")
     if not isinstance(raw, list):
         raise ValueError("reply has no 'keywords' list")
@@ -518,6 +515,7 @@ def analyze(url: str, k: int = 20, use_llm: bool = False, fetcher: Callable = fe
         else:
             try:
                 res["llm"] = llm_keywords(items, prov, min(k, 20), post=post)
-            except (urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError, TypeError) as exc:
+            except (llm.LLMError, urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError,
+                    TypeError) as exc:
                 res["llm"] = {"error": f"{prov['label']} 호출 실패: {exc}", "provider": llm.public(prov)}
     return res

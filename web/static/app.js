@@ -749,7 +749,7 @@ async function askAgent(ev) {
     const r = await api("/api/ask", { question: q, keyword: S.selected });
     const trace = r.trace.map((t) => `<span class="chip" title="${esc(JSON.stringify(t.args))}">${esc(t.tool)} → ${esc(t.summary)}</span>`).join("");
     const llmName = (r.provider && r.provider.label) || (S.info && S.info.llm && S.info.llm.label) || "언어 모델";
-    const online = r.mode.match(/^(solar|glm|llm) \((.*)\)$/);
+    const online = r.mode.match(/^(solar|glm|claude|llm) \((.*)\)$/);
     const modeLabel = online ? `${llmName} 실시간 답변 · ${online[2]}`
       : r.mode === "offline" ? "오프라인 요약 (언어 모델 미사용)" : `오프라인 요약 (${llmName} 대체)`;
     pending.innerHTML = `

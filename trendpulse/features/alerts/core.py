@@ -1,7 +1,7 @@
 """Keyword alerts written in natural language.
 
     "trump가 3일 안에 Top 10에 처음 들어오면 알려줘"
-        -> parse (GLM, or a small rule-based parser without a key)
+        -> parse (GLM / Claude / Solar, or a small rule-based parser without a key)
         -> validate (the app, not the model, decides what is allowed)
         -> the user confirms the interpretation -> the rule is armed
         -> checked at every ranking snapshot of the stream
@@ -73,7 +73,7 @@ class Rule:
     min_evidence: int = 0
     daily_cap: int | None = None
     text: str = ""                     # the sentence the user typed
-    parser: str = "manual"             # glm | solar | llm | offline | manual
+    parser: str = "manual"             # glm | claude | solar | llm | offline | manual
     id: int = 0
     armed_date: str = ""
 
@@ -320,11 +320,9 @@ LLM_SYSTEM = """너는 뉴스 키워드 알림 규칙을 JSON으로 바꾸는 �
 
 
 def parse_llm(text: str, prov: dict, post: Callable = llm.post) -> tuple[dict, list[str]]:
-    body = llm.payload(prov, [{"role": "system", "content": LLM_SYSTEM},
-                              {"role": "user", "content": text[:500]}], json_mode=True, temperature=0)
-    msg = post(f"{prov['base']}/chat/completions", prov["key"], body,
-               timeout=prov.get("timeout", 60))["choices"][0]["message"]
-    raw = llm.parse_json_object(msg.get("content") or "")
+    reply = llm.chat(prov, LLM_SYSTEM, [{"role": "user", "content": text[:500]}],
+                     json_mode=True, temperature=0, effort="low", post=post)
+    raw = llm.parse_json_object(reply["text"])
     notes = [f"모델이 표현하지 못한 요구: {u}" for u in (raw.pop("unsupported", None) or []) if isinstance(u, str)]
     raw["text"], raw["parser"] = text.strip(), prov["name"]
     return raw, notes
@@ -345,7 +343,8 @@ def parse(text: str, k_max: int, vocab: set[str] | None = None, prov: dict | Non
     if prov is not None:
         try:
             raw, notes = parse_llm(text, prov, post)
-        except (urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError, TypeError) as exc:
+        except (llm.LLMError, urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError,
+                TypeError) as exc:
             notes.append(f"{prov['label']} 해석 실패로 간단한 규칙 해석기를 썼습니다: {exc}")
     if raw is None:
         raw, more = parse_offline(text)
