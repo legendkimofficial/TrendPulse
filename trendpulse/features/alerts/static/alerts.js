@@ -81,17 +81,40 @@
         <div class="desc">${escHtml(draft.description)}</div>
         <div class="meta">${escHtml(PARSER[draft.parser] || draft.parser)}${LLM_PARSERS.has(draft.parser) ? " (AI 생성 · 오류 가능)" : ""} · 이렇게 이해했어요. 맞으면 켜세요.</div>
         ${warns}
+        <div class="preview" id="alertPreview"><span class="spinner"></span>지난 30일에 켜 두었다면 몇 번 울렸을지 계산하는 중…</div>
         <details><summary>규칙 원본(JSON)</summary><pre>${escHtml(JSON.stringify(draft.rule, null, 2))}</pre></details>
         <div class="row"><button type="button" class="btn primary small" id="alertArm">알림 켜기</button>
           <button type="button" class="btn ghost small" id="alertCancel">취소</button></div>`);
       el("alertArm").addEventListener("click", arm);
       el("alertCancel").addEventListener("click", () => { draft = null; showDraft(""); });
+      preview(draft);
     } catch (e) {
       draft = null;
       showDraft(warnBox(e.message));
     } finally {
       el("alertParse").disabled = false;
     }
+  }
+
+  async function preview(d) {
+    const box = el("alertPreview");
+    try {
+      const r = await call(`${API}/backtest`, "POST", { rule: d.rule, days: 30 });
+      if (draft !== d || !el("alertPreview")) return;          // the user moved on
+      const noisy = r.per_day >= 3 ? ' <b class="noisy">알림이 많습니다. 조건을 좁히거나 하루 상한을 두세요.</b>' : "";
+      const none = r.count === 0 ? " 이 기간엔 조건이 한 번도 맞지 않았어요. 그래도 켤 수 있습니다." : "";
+      const list = r.alerts.map((a) => `<li><span class="when">${escHtml(a.date)}</span> <b>${escHtml(a.keyword)}</b> · ${escHtml(a.detail)}</li>`).join("");
+      box.innerHTML = `<div><b>미리보기</b> · ${escHtml(r.from)}–${escHtml(r.to)}에 켜 두었다면 <b>${r.count}번</b> 울렸어요`
+        + ` (하루 ${r.per_day}번, 키워드 ${r.keywords}개).${noisy}${none}</div>`
+        + (list ? `<ol class="preview-list">${list}</ol>` : "")
+        + `<div class="meta">재생 스트림의 복사본으로 계산했습니다 (${r.seconds}초). 실제 알림은 켠 뒤부터입니다.</div>`;
+    } catch (e) {
+      if (box) box.innerHTML = `<span class="meta">미리보기를 만들지 못했어요: ${escHtml(e.message)}</span>`;
+    }
+  }
+
+  async function pause(id, paused) {
+    try { render(await call(`${API}/rules/${id}/pause`, "POST", { paused })); } catch (e) { /* gone */ }
   }
 
   async function arm() {
@@ -114,7 +137,7 @@
   }
 
   function pill(status) {
-    const cls = status === "감시 중" ? "" : status === "대기" ? "wait" : "off";
+    const cls = status === "감시 중" ? "" : status === "대기" || status === "일시 중지" ? "wait" : "off";
     return `<span class="pill ${cls}">${escHtml(status)}</span>`;
   }
 
@@ -126,10 +149,13 @@
     el("alertCount").classList.toggle("good", rules.some((r) => r.status === "감시 중"));
     el("alertRules").innerHTML = rules.length ? rules.map((r) => `
       <li><span>${pill(r.status)}${escHtml(r.description)}</span>
-        <button type="button" class="icon-btn x" data-rid="${r.id}" aria-label="규칙 끄기" title="규칙 끄기">${svg("close")}</button>
+        <span class="rule-btns"><button type="button" class="btn ghost small" data-pause="${r.id}" data-paused="${r.paused ? 1 : 0}">${r.paused ? "다시 켜기" : "잠시 멈춤"}</button>
+        <button type="button" class="icon-btn x" data-rid="${r.id}" aria-label="규칙 끄기" title="규칙 끄기">${svg("close")}</button></span>
         <span class="sub">감시 시작 ${escHtml(r.armed_date)} · ${escHtml(PARSER[r.parser] || r.parser)}${r.text ? ` · “${escHtml(r.text)}”` : ""}</span></li>`).join("")
       : '<li class="empty">아직 없습니다.</li>';
     el("alertRules").querySelectorAll("[data-rid]").forEach((b) => b.addEventListener("click", () => remove(b.dataset.rid)));
+    el("alertRules").querySelectorAll("[data-pause]").forEach((b) => b.addEventListener("click",
+      () => pause(b.dataset.pause, b.dataset.paused !== "1")));
   }
 
   function renderFeed(fresh) {

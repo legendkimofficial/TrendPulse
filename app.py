@@ -22,7 +22,7 @@ from trendpulse.webguard import body as json_body, integer, text
 from trendpulse.features import alerts, site_keywords
 
 VERSION = "0.4"
-STEP_CHUNK_SNAPSHOTS = 100     # snapshots per lock hold in a long step (see step_in_chunks)
+STEP_CHUNK_SNAPSHOTS = 25      # snapshots per lock hold in a long step (see step_in_chunks)
 MAX_QUESTION = 1000            # characters sent to the agent (and so to a paid model)
 MAX_KEYWORD = 80
 DEFAULT_START = "2016-01-01"

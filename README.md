@@ -57,7 +57,7 @@ $env:ZAI_API_KEY = "..."          # GLM (Z.ai). Claude는 ANTHROPIC_API_KEY, Sol
 python scripts/check_llm.py       # 키·모델이 실제로 되는지 한 번 확인
 
 # 4) 테스트 / 실험
-python -m unittest discover -s tests -t .      # 142개, 데이터·네트워크 없이도 실행됨
+python -m unittest discover -s tests -t .      # 173개, 데이터·네트워크 없이도 실행됨
 python experiments/run_experiments.py          # E0~E6 (알고리즘 비교, 약 7분)
 python experiments/run_sprint3.py              # E7~E11 (v0.3 기능, 약 3분)
 python experiments/eval_agent.py               # 에이전트 평가 (키가 있으면 Solar, 없으면 오프라인 기준선)
@@ -160,7 +160,9 @@ $k = Read-Host "Anthropic API key" -MaskInput; [Environment]::SetEnvironmentVari
 2. **통계 키워드**: 스트림과 같은 토크나이저와 두 단어 구로 제목당 1회씩 센다. 제목 절반 이상에 날짜가 있으면 최근 제목에 가중치를 준다(반감기 3일, 감쇠 윈도우와 같은 생각). 구가 대부분을 덮는 단어는 숨긴다.
 3. **언어 모델 키워드**(선택, 키가 있을 때): 제목 최대 120개를 번호와 함께 보내 JSON으로 받는다. 어느 제목에도 없는 키워드는 버리고, 건수는 앱이 다시 센다. 한국어 사이트는 통계 토크나이저가 영어 전용이라 이 모드를 써야 한다.
 
-안전 규칙: `http(s)`만 받고, 내부망·로컬 주소(127.0.0.1, 10.x, 169.254.x 등)는 리디렉션 중에도 막는다. 2 MB·10초·리디렉션 3번까지, `robots.txt`를 지키며, 엔티티를 선언한 XML은 읽지 않는다. DNS가 확인과 접속 사이에 바뀌는 공격(rebinding)은 막지 못하므로 대시보드를 공개 서버로 띄우지 않는다.
+안전 규칙: `http(s)`만 받고, 내부망·로컬 주소(127.0.0.1, 10.x, 169.254.x, IPv4를 품은 IPv6 표기 등)는 리디렉션 중에도 막는다. 호스트를 한 번만 조회해 **검사한 IP로 접속**하므로 확인과 접속 사이에 DNS가 바뀌는 공격(rebinding)도 막힌다. 2 MB·**전체 10초**(천천히 흘려보내는 서버 포함)·리디렉션 3번까지, `robots.txt`를 지키며, 엔티티를 선언한 XML은 실제 XML 파서로 확인해 읽지 않는다(UTF-16·긴 주석 뒤에 숨긴 선언 포함).
+
+**거의 같은 제목 묶기**: 같은 기사를 조금 고쳐 다시 올린 제목(문자 5-gram Jaccard 0.7 이상)은 한 번만 센다(`trendpulse/minhash.py`, MinHash 64개·LSH 16밴드×4행 후보 → 정확한 Jaccard로 확인). 단어 하나 추가는 0.76, 같은 사건을 다르게 쓴 별개 기사는 0.63이라 후자는 따로 센다.
 
 
 ## 키워드 알림 (자연어, 대시보드 "키워드 알림" 카드)
@@ -181,9 +183,12 @@ $k = Read-Host "Anthropic API key" -MaskInput; [Environment]::SetEnvironmentVari
 시간 조건: "N일/N시간 안에"(켠 뒤 기한, 시간은 일로 올림), "2016년 2월에"·"2016년 3월부터"(기간), "N일에 한 번만"(같은 키워드 재알림 간격). "어떤 키워드든" 규칙은 하루 최대 3개, 강한 것부터 울린다.
 
 - 두 단어 구가 단어를 흡수하면(`donald` → `donald trump`) 그 단어의 규칙은 구의 순위를 따른다. 알림에 "'donald trump'로 표시"가 붙는다.
+- **켜기 전 미리보기**: 해석 결과 아래에 "지난 30일에 켜 두었다면 N번 울렸을지"를 보여 준다. 재생 스트림의 **복사본**을 30일 전부터 다시 재생해 계산하므로(실제 데이터 약 0.2–0.6초) 대시보드와 켜 둔 규칙은 건드리지 않는다. 의미는 "그날 재생을 다시 시작하고(예열 포함) 바로 켰다면"이다. 하루 3번 이상이면 "알림이 많다"고 알려 준다.
+- **잠시 멈춤**: 규칙별로 멈추고 다시 켤 수 있다. 멈춘 동안에도 Top N 안팎은 계속 따라가므로, 다시 켤 때 그사이 들어온 키워드로 한꺼번에 울리지 않는다.
 - 재생을 다시 시작하거나 뒤로 이동하면 모든 규칙이 새 시작일 기준으로 다시 켜진다. 규칙과 알림은 메모리에만 있어 서버를 끄면 사라진다.
 - 실제 데이터 확인(2016-01-01부터 재생): `supreme court` 언급 규칙 2016-02-14(스칼리아 사망 다음 날), `scalia` Top 10 첫 진입 2016-02-17(8위). "어떤 키워드든 급상승" 규칙은 2016년 한 해 하루 약 1건이 울렸다.
-- API: `GET /api/alerts/info`(해석기 종류), `POST /api/alerts/parse {text}`(해석만), `POST /api/alerts/rules {rule}`(켜기), `DELETE /api/alerts/rules/<id>`, `GET /api/alerts?since=<마지막 알림 id>`.
+- API: `GET /api/alerts/info`(해석기 종류), `POST /api/alerts/parse {text}`(해석만), `POST /api/alerts/backtest {rule, days}`(미리보기), `POST /api/alerts/rules {rule}`(켜기), `POST /api/alerts/rules/<id>/pause {paused}`, `DELETE /api/alerts/rules/<id>`, `GET /api/alerts?since=<마지막 알림 id>`.
+- 언어 모델이 해석한 규칙과 답변에는 "AI 생성 · 오류 가능"을 붙인다(Z.ai 약관은 AI 출력 표시를 요구한다).
 
 ## 기능 모듈 붙이기 (`trendpulse/features/`)
 
@@ -283,6 +288,8 @@ TrendPulse/
 │  ├─ memory.py               deep_sizeof / 프로세스 RSS
 │  ├─ agent.py                에이전트 (도구 호출 + 근거 검증 + 오프라인 모드)
 │  ├─ llm.py                  언어 모델 공급자 선택 + 공통 호출 chat() (GLM · Claude · Solar · OpenAI 호환)
+│  ├─ webguard.py             요청 검사 (Host 허용 목록, JSON 전용 쓰기, 64 KB, JSON 오류)
+│  ├─ minhash.py              MinHash + LSH 거의 같은 제목 묶기 (MMDS 3장)
 │  └─ features/               붙였다 뗄 수 있는 기능 모듈 (사이트 키워드, 키워드 알림)
 ├─ web/                       대시보드 (프레임워크 없음 · SVG 차트 직접 그림 · 라이트/다크 · 글꼴만 CDN, 없으면 시스템 글꼴)
 ├─ experiments/
@@ -350,6 +357,16 @@ TrendPulse/
 4. 도구는 호출할 때만 엔진 잠금을 잡고, 기사는 질문 시점(`as_of`)까지만 조회한다.
 5. 질문의 구가 아직 기사에 없으면(예: 사건 직후의 `george floyd`) 어떤 단어로 답했는지 경고로 알린다.
 - **검증 범위**: 위 흐름은 mock 테스트와 오프라인 기준선(`eval_agent.py`)으로 확인했다. 실제 Upstage API로는 아직 호출하지 않았다.
+
+## 보안·운영 메모
+
+대시보드는 `127.0.0.1`에서 띄우는 것을 전제로 한다. 2026-12 검토에서 재현한 문제를 고쳤고, 회귀 테스트는 `tests/test_hardening.py`에 있다.
+
+- **Host 허용 목록**: 다른 웹페이지가 DNS rebinding으로 `127.0.0.1` 대시보드에 붙는 것을 막는다. 같은 네트워크의 다른 PC에서 열어야 하면 그 이름을 `TRENDPULSE_ALLOWED_HOSTS=192.168.0.5,mybox.local`로 더한다(믿을 수 있는 네트워크에서만).
+- **쓰기 요청은 JSON만**: 다른 사이트가 보내는 `text/plain`·폼 POST(사전 확인 없이 보낼 수 있는 요청)는 415로 막힌다. 본문은 64 KB, 질문은 1,000자까지.
+- **긴 재생은 나눠서**: `/api/step`·`/api/seek`는 스냅샷 25개마다 엔진 잠금을 풀어 다른 요청이 끼어든다(6만 건·비싼 설정에서 다른 요청 대기 13.1초 → 0.7초 측정, 이후 덩어리를 더 줄임).
+- **에이전트**: 모델이 보낸 도구 인자는 형식을 검사하고, 한 번에 도구 8개까지, 전체 150초까지. 모델 API 호출은 리디렉션을 따라가지 않는다(키가 다른 호스트로 가지 않게).
+- **데이터 이용 조건 요약**(2026-12 조사): HuffPost 데이터셋은 CC BY 4.0(출처 표시, 원본 JSON은 커밋하지 않고 내려받기 스크립트 사용). GDELT는 인용·링크 조건으로 재배포 가능. `news.google.com`은 robots.txt가 `/`를 막고 Google 약관이 robots.txt를 어기는 자동 접근을 금지한다. 네이버 검색 API 약관은 결과를 AI에 넣거나 저장하는 것을 금지한다.
 
 ## 데이터와 해석의 한계
 - 데이터: [News Category Dataset](https://www.kaggle.com/datasets/rmisra/news-category-dataset) (Rishabh Misra, CC BY 4.0), HuffPost 2012-01-28 ~ 2022-09-23.

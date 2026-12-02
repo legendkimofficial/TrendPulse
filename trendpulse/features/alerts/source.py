@@ -40,6 +40,11 @@ class AlertSource(Protocol):
     def vocab(self) -> set[str] | None:
         """Every keyword the stream can produce, to reject typos when a rule is added; None skips it."""
 
+    # Optional, enables the preview ("would have fired N times in the last 30 days"):
+    # def replay(self, days: int) -> tuple[AlertSource, Callable[[], None], str, str]:
+    #     """A source over a COPY of the stream rewound ``days`` days, a function that plays the
+    #     copy up to the live position, and the (start, end) dates."""
+
 
 class TrendEngineSource:
     """``AlertSource`` for ``trendpulse.engine.TrendEngine`` (the HuffPost replay)."""
@@ -83,6 +88,25 @@ class TrendEngineSource:
 
     def related(self, keyword: str, limit: int) -> list[dict]:
         return self.engine.related(keyword, limit=limit, as_of=self.engine.now)
+
+    def replay(self, days: int):
+        from datetime import date, timedelta
+        from ...engine import TrendEngine
+        e = self.engine
+        end_t = e.now
+        if end_t < 0:
+            raise ValueError("stream not started")
+        end = e.articles[end_t].date
+        start = (date.fromisoformat(end) - timedelta(days=days)).isoformat()
+        copy = TrendEngine(e.articles, e.config)       # same articles and settings, separate state
+        copy.reset(start_date=start)
+        src = TrendEngineSource(copy)
+        src._vocab = self._vocab
+
+        def run() -> None:
+            while not copy.finished and copy.now < end_t:
+                copy.step(min(2000, end_t - copy.now))
+        return src, run, start, end
 
     def vocab(self) -> set[str]:
         if self._vocab is None:                 # ~0.1 s for 200k headlines; built on first use

@@ -38,6 +38,7 @@ from __future__ import annotations
 import calendar
 import math
 import re
+import time
 import urllib.error
 from collections import deque
 from dataclasses import asdict, dataclass, field
@@ -77,6 +78,7 @@ class Rule:
     parser: str = "manual"             # glm | claude | solar | llm | offline | manual
     id: int = 0
     armed_date: str = ""
+    paused: bool = False               # set by the user (snooze); not part of the parsed rule
 
 
 # ---------------------------------------------------------------------- validation
@@ -463,7 +465,18 @@ class AlertBook:
             "day": (None, 0),        # (ordinal day, alerts fired that day) for daily_cap
         }
 
+    def pause(self, rule_id: int, paused: bool) -> bool:
+        """Snooze or resume a rule. While paused it keeps tracking what is inside the Top N,
+        so resuming does not fire for everything that entered meanwhile."""
+        for r in self.rules:
+            if r.id == rule_id:
+                r.paused = bool(paused)
+                return True
+        return False
+
     def status(self, rule: Rule) -> str:
+        if rule.paused:
+            return "일시 중지"
         today = self._today()
         if rule.active_to and today > rule.active_to:
             return "기간 지남"
@@ -568,3 +581,35 @@ class AlertBook:
         return {"rules": [{**asdict(r), "description": describe(r), "status": self.status(r)} for r in self.rules],
                 "alerts": [a for a in self.alerts if a["id"] > since],
                 "last_id": self._next_alert - 1}
+
+
+# ---------------------------------------------------------------------- preview (backtest)
+MAX_BACKTEST_DAYS = 90
+
+
+def backtest(source, raw: dict, days: int = 30) -> dict:
+    """What ``raw`` would have done if it had been armed ``days`` stream days ago.
+
+    Runs on a copy of the stream (``source.replay(days)``), so the live dashboard and its
+    armed rules are untouched. The copy restarts the replay at that date (warm-up included,
+    as a restart from the timeline does) and arms the rule right away; with warm-up off, topics
+    that were already trending then would count as new entries.
+    Raises RuleError for an invalid rule or an engine without replay.
+    """
+    replay = getattr(source, "replay", None)
+    if replay is None:
+        raise RuleError("이 엔진은 미리보기를 지원하지 않습니다.")
+    days = max(1, min(int(days), MAX_BACKTEST_DAYS))
+    t0 = time.monotonic()
+    copy, run, start, end = replay(days)
+    book = AlertBook(copy).attach()
+    rule, _ = book.add(dict(raw))
+    run()
+    fired = book.alerts
+    span = max(1, _ord(end) - _ord(start))
+    return {"days": days, "from": start, "to": end, "count": len(fired),
+            "per_day": round(len(fired) / span, 2),
+            "keywords": len({a["keyword"] for a in fired}),
+            "alerts": [{"date": a["date"], "keyword": a["keyword"], "detail": a["detail"]} for a in fired[-8:]],
+            "description": describe(rule), "seconds": round(time.monotonic() - t0, 2)}
+

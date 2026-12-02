@@ -41,7 +41,7 @@ from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from typing import Any, Callable
 
-from ... import llm
+from ... import llm, minhash
 from ...text import phrases, tokenize
 
 USER_AGENT = "TrendPulse-SiteKeywords/0.5"
@@ -52,6 +52,7 @@ MAX_ITEMS = 200
 LLM_MAX_TITLES = 120
 HALF_LIFE_DAYS = 3.0
 ABSORB_RATIO = 0.8          # same rule as the engine: hide a word that its phrase mostly covers
+DUP_THRESHOLD = 0.7         # Jaccard of character 5-shingles: 0.76 = one word added (a copy), 0.63 = a different headline on the same story
 
 
 class SiteError(Exception):
@@ -596,6 +597,14 @@ def analyze(url: str, k: int = 20, use_llm: bool = False, fetcher: Callable = fe
                 warnings.append("RSS 피드를 찾지 못해 페이지의 제목·링크 문구에서 추출했습니다. 메뉴 문구가 섞일 수 있습니다.")
     if not items:
         raise SiteError("이 주소에서 기사 제목을 찾지 못했습니다. RSS 주소를 직접 넣어 보세요.", 422)
+
+    # The same story posted several times (updates, syndication) would count its words twice.
+    groups = minhash.near_duplicates([it["title"] for it in items], threshold=DUP_THRESHOLD)
+    drop = {i for g in groups for i in g[1:]}
+    if drop:
+        items = [it for i, it in enumerate(items) if i not in drop]
+        warnings.append(f"거의 같은 제목 {len(drop)}건을 하나로 셌습니다 (MinHash·LSH, 유사도 {DUP_THRESHOLD} 이상).")
+    source["duplicates_removed"] = len(drop)
 
     for i, it in enumerate(items, 1):
         it["id"] = i
