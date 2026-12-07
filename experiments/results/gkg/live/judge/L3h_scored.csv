@@ -1,0 +1,31 @@
+﻿구분,사건_id,사람_판정,v1_판정,v1_분류,v2_판정,v2_분류,v3_판정,v3_검색어,v3_건수,v3_비고,키
+주요(N=50),E0013,보도 있음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 있음,교황 우루과이 첫 미사 / 교황 남미 순방 미사 / 교황 우루과이 방문,12,ok,P:yamandu orsi matilde campodonico
+나머지,E0014,보도 있음,보도 없음,none_within_7d,보도 있음,6h-7d,보도 있음,교황 우루과이 첫 미사 / 교황 레오 14세 우루과이 방문 / 교황 우루과이 평화 메시지,18,ok,P:jacinto vera
+주요(N=50),E0023,보도 없음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 없음,포머나 엔니스킬렌 추모식 / 아일랜드 총리 엔니스킬렌 헌화,0,ok,"L:fermanagh, fermanagh, united kingdom | O:co fermanagh"
+주요(N=50),E0028,보도 있음,보도 없음,none_within_7d,보도 있음,0-6h,보도 있음,엔비디아 젠슨 황 중국 스파이 불륜 보안 조사 / 엔비디아 젠슨 황 중국 스파이 연루 보안 조사 / 엔비디아 젠슨 황 불륜 중국 스파이 보안 스캔들,100+,ok,P:alice huang
+나머지,E0033,보도 없음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 없음,플로리다 앨리게이터 공격 팔 절단 / 플로리다 앨리게이터 습격 팔 절단,0,ok,"L:marion county, florida, united states"
+주요(N=50),E0039,보도 없음,보도 없음,none_within_7d,보도 있음,6h-7d,보도 있음,트럼프 국경 장벽 건설 텍사스 빅 벤드 / 미국 대법원 국경 장벽 건설 허용 / 텍사스 빅 벤드 국경 장벽 공사 재개,6,ok,"L:big bend, texas, united states"
+주요(N=50),E0043,보도 있음,보도 있음,6h-7d,보도 있음,6h-7d,보도 있음,데이비드 월리엄스 성추문 의혹 / 데이비드 월리엄스 가처분 신청 / 데이비드 월리엄스 책 판매,5,ok,P:david walliams | O:harpercollins | P:matt lucas | P:sheridan smith
+주요(N=50),E0044,보도 있음,보도 없음,none_within_7d,보도 있음,0-6h,보도 있음,러시아 우크라이나 미국 아부다비 평화회담 / 아부다비 러우미 평화회담,41,ok,P:vladimir medinsky | P:rustem umerov
+주요(N=50),E0051,보도 있음,보도 없음,none_within_7d,보도 있음,6h-7d,보도 없음,,,llm_failed,P:jeffrey kuntz
+주요(N=50),E0052,보도 있음,보도 없음,none_within_7d,보도 있음,6h-7d,보도 있음,로스앤젤레스 지하철역 차량 돌진 사망 사고 / 로스앤젤레스 지하철역 차량 돌진 운전자 체포 / 로스앤젤레스 메트로역 차량 돌진 3명 사망,3,ok,"L:north hollywood, california, united states"
+주요(N=50),E0054,보도 있음,보도 없음,none_within_7d,보도 있음,6h-7d,보도 있음,배우 스테이시 키치 사망 / 마이크 해머 배우 사망 / 스테이시 키치 85세 사망,2,ok,P:stacy keach
+나머지,E0057,애매 (채점 제외),보도 없음,none_within_7d,보도 없음,none_within_7d,보도 없음,아일랜드 우크라이나 드론 기술 공동 각서 / 아일랜드 우크라이나 드론 기술 협력,0,ok,P:jonathan roberts
+주요(N=50),E0067,보도 있음,보도 없음,none_within_7d,보도 있음,korea_first,보도 있음,브루클린 건물 붕괴 / 브루클린 건물 붕괴 사망 / 뉴욕 브루클린 건물 붕괴,51,ok,"L:flatbush, new york, united states"
+주요(N=50),E0069,보도 있음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 있음,엔비디아 젠슨 황 사임 / 젠슨 황 중국 스파이 의혹 / 엔비디아 주가 급락,100+,ok,P:colette kress
+나머지,E0073,보도 없음,보도 있음,korea_first,보도 있음,6h-7d,보도 있음,브루노 마스 / 티케팅 / 테디,77,ok,P:bruno mars
+나머지,E0078,보도 있음,보도 없음,none_within_7d,보도 있음,6h-7d,보도 있음,우크라이나 대통령 러시아 포로 교환 환영 / 젤렌스키 러시아 포로 교환 성과 / 러시아 포로 교환 협상 타결,14,ok,O:convention centre dublin european political community
+주요(N=50),E0087,보도 있음,보도 없음,none_within_7d,보도 있음,6h-7d,보도 있음,워싱턴 커맨더스 쿼터백 샘 하트먼 더 배철러 시즌 30 / 샘 하트먼 더 배철러 시즌 30 출연,1,ok,P:sam hartman
+나머지,E0093,보도 있음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 있음,스페이스엑스 스타십 궤도 진입 / 스타십 부스터 멕시코만 착륙 / 스타십 이중 포획 실패,44,ok,P:spacex kiko dontchev
+나머지,E0114,보도 없음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 없음,,,llm_failed,O:actor television | O:actress television
+주요(N=50),E0120,보도 있음,보도 있음,0-6h,보도 있음,0-6h,보도 있음,로버트 패틴슨 제임스 본드 / 제임스 본드 교체 / 다니엘 크레이그 후임,69,ok,P:barbara broccoli | P:david heyman | P:michael g wilson | P:daniel craig | P:george lazenby | P:sean connery | P:timothy dalton
+나머지,E0123,보도 없음,보도 없음,none_within_7d,보도 있음,korea_first,보도 없음,러셀 브랜드 무죄 선언 / 러셀 브랜드 교도소 무죄 주장,0,ok,P:mick neville
+나머지,E0129,보도 없음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 있음,돌리 파튼 그래미 후보 / 리바 맥엔타이어 그래미 후보 / 돌리 파튼 사후 그래미 후보,1,ok,P:reba mcentire
+나머지,E0143,보도 있음,보도 없음,none_within_7d,보도 있음,6h-7d,보도 있음,앤 해서웨이 셋째 아이 / 앤 해서웨이 남편 아담 슐먼 / 앤 해서웨이 셋째 아이 성별,14,ok,P:adam shulman
+나머지,E0147,보도 있음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 있음,머스크 10억 달러 스카이댄스 투자 확인 / 스카이댄스 머스크 투자 확정,5,ok,O:television studios | P:channing dungey | P:matt thunell
+나머지,E0156,보도 없음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 없음,,,llm_failed,P:al yankovic
+나머지,E0164,보도 없음,보도 없음,none_within_7d,보도 있음,6h-7d,보도 없음,애틀랜틱 비치 선거 동전 던지기 / 듀발 카운티 선거 동전 던지기 / 플로리다 선거 동전 던지기,0,ok,"L:atlantic beach, florida, united states | L:duval county, florida, united states"
+나머지,E0168,보도 없음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 없음,켄터키주 넬슨 카운티 근친상간 혐의 / 켄터키주 경찰 아내 근친상간 혐의 / 11세 아들 학대 근친상간,0,ok,"L:nelson county, kentucky, united states"
+나머지,E0169,보도 없음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 없음,켄터키 바즈타운 근친상간 혐의 / 켄터키 주 경찰 남편 근친상간 혐의 / 신시내티 주간 베스트 경기,0,ok,"L:bardstown, kentucky, united states"
+주요(N=50),E0178,보도 있음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 없음,,,llm_failed,O:national crime information center
+주요(N=50),E0189,보도 있음,보도 없음,none_within_7d,보도 없음,none_within_7d,보도 있음,마일리 사이러스 맥스 모란도 결혼식 / 마일리 사이러스 빌리 레이 사이러스 결혼식 / 마일리 사이러스 캘리포니아 결혼식,5,ok,P:maxx morando

@@ -1,0 +1,313 @@
+{
+  "command": "python.exe -m trendpulse.gkg_match --start 2026-11-27 --end 2026-11-29",
+  "run_at_utc": "2026-11-30T11:42:16Z",
+  "range": [
+    "2026-11-27",
+    "2026-11-29"
+  ],
+  "rules": {
+    "path": "rules/live_rules_v1.yaml",
+    "sha256": "34941cb354ec14f18c647d542efd8f0a8039201b479e6f7c3fe15c1a12ae27c7",
+    "name_matching": {
+      "normalize": "NFKD, accents dropped, lower-case, keep only letters and digits (spaces, hyphens, punctuation removed)",
+      "order": "exact match of normalized names first; otherwise (P, O only) equal word sets",
+      "shingle_chars": 3,
+      "minhash_permutations": 128,
+      "similarity_min": 0.8,
+      "place_rule": "exact",
+      "person_org_rule": "word_set_equal",
+      "word_set": "NFKD, accents dropped, lower-case, split on non-letters/digits; drop short words and stopwords; order ignored",
+      "word_min_chars": 2,
+      "stopwords": "the,of,on,and,for",
+      "ties": "most en articles, then alphabetical"
+    }
+  },
+  "example_sample_seed": 20261130,
+  "input": {
+    "ko": {
+      "articles": 7463,
+      "files": 288,
+      "input_sha256": "3990a723c1ca320820c04f2aec701be200dc2555617528c132bb8d0c3c80dbd3"
+    },
+    "en": {
+      "articles": 190838,
+      "files": 288,
+      "input_sha256": "14cc976c1e69253aed398dbffa8201f792f389f53ec7d7874cb096316af3a03e"
+    },
+    "en_keys": 322985
+  },
+  "counts": {
+    "ko_keys": 5664,
+    "exact": 1111,
+    "word_set": 221,
+    "none": 4332
+  },
+  "by_kind": {
+    "P": {
+      "ko_keys": 1235,
+      "exact": 224,
+      "word_set": 24,
+      "none": 987
+    },
+    "O": {
+      "ko_keys": 3937,
+      "exact": 590,
+      "word_set": 197,
+      "none": 3150
+    },
+    "L": {
+      "ko_keys": 492,
+      "exact": 297,
+      "word_set": 0,
+      "none": 195
+    }
+  },
+  "word_set_examples": [
+    {
+      "ko": "O:ministry of education undersecretary",
+      "en": "O:undersecretary of the ministry of education",
+      "ko_articles": 98,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:china the communist party",
+      "en": "O:china communist party",
+      "ko_articles": 8,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:i office",
+      "en": "O:office of the",
+      "ko_articles": 5,
+      "en_articles": 27
+    },
+    {
+      "ko": "O:us the court",
+      "en": "O:us court",
+      "ko_articles": 4,
+      "en_articles": 15
+    },
+    {
+      "ko": "O:i parliament speaker",
+      "en": "O:speaker of parliament",
+      "ko_articles": 3,
+      "en_articles": 9
+    },
+    {
+      "ko": "O:v- league",
+      "en": "O:g league",
+      "ko_articles": 3,
+      "en_articles": 31
+    },
+    {
+      "ko": "O:korea ministry of defense",
+      "en": "O:korea defense ministry",
+      "ko_articles": 2,
+      "en_articles": 7
+    },
+    {
+      "ko": "O:national university economics",
+      "en": "O:national economics university",
+      "ko_articles": 2,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:republic of korea embassy",
+      "en": "O:embassy of the republic of korea",
+      "ko_articles": 2,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:y national assembly",
+      "en": "O:national assembly",
+      "ko_articles": 2,
+      "en_articles": 460
+    },
+    {
+      "ko": "O:i development",
+      "en": "O:a development",
+      "ko_articles": 1,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:iran the navy",
+      "en": "O:iran navy",
+      "ko_articles": 1,
+      "en_articles": 15
+    },
+    {
+      "ko": "O:laura thompson international labour organization",
+      "en": "O:international labour organization laura thompson",
+      "ko_articles": 1,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:m power division",
+      "en": "O:power division",
+      "ko_articles": 1,
+      "en_articles": 7
+    },
+    {
+      "ko": "O:n women division",
+      "en": "O:women division",
+      "ko_articles": 1,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:school law school",
+      "en": "O:school of law",
+      "ko_articles": 1,
+      "en_articles": 9
+    },
+    {
+      "ko": "O:security ministry of transportation",
+      "en": "O:transportation ministry security",
+      "ko_articles": 1,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:singapore university",
+      "en": "O:university of singapore",
+      "ko_articles": 1,
+      "en_articles": 3
+    },
+    {
+      "ko": "O:us department of state",
+      "en": "O:us state department",
+      "ko_articles": 1,
+      "en_articles": 81
+    },
+    {
+      "ko": "P:k kim yo-jong",
+      "en": "P:kim yo jong",
+      "ko_articles": 1,
+      "en_articles": 123
+    }
+  ],
+  "word_set_top_by_ko_articles": [
+    {
+      "ko": "O:ministry of education undersecretary",
+      "en": "O:undersecretary of the ministry of education",
+      "ko_articles": 98,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:committee on budget",
+      "en": "O:budget committee",
+      "ko_articles": 48,
+      "en_articles": 19
+    },
+    {
+      "ko": "O:i mission",
+      "en": "O:e mission",
+      "ko_articles": 35,
+      "en_articles": 19
+    },
+    {
+      "ko": "O:i ministry of justice",
+      "en": "O:ministry of justice",
+      "ko_articles": 31,
+      "en_articles": 75
+    },
+    {
+      "ko": "O:ministry of finance",
+      "en": "O:ministry of finance on",
+      "ko_articles": 18,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:railway union",
+      "en": "O:union railway",
+      "ko_articles": 17,
+      "en_articles": 9
+    },
+    {
+      "ko": "O:v league",
+      "en": "O:g league",
+      "ko_articles": 17,
+      "en_articles": 31
+    },
+    {
+      "ko": "O:chey sk group",
+      "en": "O:sk group chey",
+      "ko_articles": 15,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:k league",
+      "en": "O:g league",
+      "ko_articles": 14,
+      "en_articles": 31
+    },
+    {
+      "ko": "O:korea institute for national unification",
+      "en": "O:korea institute of national unification",
+      "ko_articles": 12,
+      "en_articles": 45
+    },
+    {
+      "ko": "P:lee jung hyun",
+      "en": "P:lee hyun-jung",
+      "ko_articles": 12,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:ministry of unification",
+      "en": "O:unification ministry",
+      "ko_articles": 11,
+      "en_articles": 9
+    },
+    {
+      "ko": "P:hyun jung lee",
+      "en": "P:lee hyun-jung",
+      "ko_articles": 9,
+      "en_articles": 1
+    },
+    {
+      "ko": "P:nvidia jensen",
+      "en": "P:jensen nvidia",
+      "ko_articles": 9,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:china the communist party",
+      "en": "O:china communist party",
+      "ko_articles": 8,
+      "en_articles": 2
+    },
+    {
+      "ko": "O:japan the bank",
+      "en": "O:japan bank",
+      "ko_articles": 8,
+      "en_articles": 69
+    },
+    {
+      "ko": "O:ministry for food",
+      "en": "O:ministry of food",
+      "ko_articles": 8,
+      "en_articles": 6
+    },
+    {
+      "ko": "O:e division",
+      "en": "O:a division",
+      "ko_articles": 7,
+      "en_articles": 22
+    },
+    {
+      "ko": "P:kim hyun",
+      "en": "P:hyun kim",
+      "ko_articles": 7,
+      "en_articles": 1
+    },
+    {
+      "ko": "O:a sk group",
+      "en": "O:sk group",
+      "ko_articles": 6,
+      "en_articles": 2
+    }
+  ],
+  "seconds": {
+    "read_streams": 7.1,
+    "match": 2.9
+  }
+}

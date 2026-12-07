@@ -1,0 +1,965 @@
+{
+ "summary-2|O:union territories laws amendment second|1796112000|d59d119c95d9": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:42:25Z",
+  "status": "rejected",
+  "error": "no JSON object in the answer",
+  "raw": "{\"title\": \"로크사바, 법안 토론 방해 목적 의원 징계 주장\",\"summary\":[\"키렌 리지주 내무장관은 칼리안 바네르지가 이번 회기 전 토론 방해 목적으로 정지됐다고 밝혔다. [1]\",\"아미트 샤 내무장관은 잠무카슈미르의 주 지위 회복에 정부가 전념하고 있다고 말했다. [2]\"]"
+ },
+ "summary-2|L:fort leavenworth, kansas, united states|1796097600|a976ba3427ae": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:42:27Z",
+  "status": "ok",
+  "title": "포트 후드 총격범 사형 집행 중단",
+  "lines": [
+   "미국 판사가 포트 후드 총격범의 총살형 집행을 중단했다 [1].",
+   "다른 판사는 해당 총격범의 사형 집행을 연기했다 [2]."
+  ],
+  "cited": [
+   1,
+   2
+  ]
+ },
+ "summary-2|P:tony mattivi|1796097600|d4a587279834": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:42:31Z",
+  "status": "ok",
+  "title": "포트 후드 총격범 사형 집행 중단",
+  "lines": [
+   "포트 후드 총격범 사형 집행이 중단됐다 [1][3][4][5]",
+   "총격범은 마지막 수단으로 집행 중단을 위한 법정 절차에 들어갔다 [2]"
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:brittney spencer|1796090400|98daca355ccd": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:42:37Z",
+  "status": "ok",
+  "title": "미키 가이튼, 첫 홀리데이 투어 예고",
+  "lines": [
+   "미키 가이튼이 첫 홀리데이 투어에 대한 정보를 예고했다 [1].",
+   "브리트니 스펜서 관련 내용은 제공된 기사 제목에 포함되지 않았다 [1]."
+  ],
+  "cited": [
+   1
+  ]
+ },
+ "summary-2|L:bhangazi, kwazulu-natal, south africa|1796076000|bad2244489d2": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:42:41Z",
+  "status": "ok",
+  "title": "남아프리카에서 어미 하마에게 물려 숨진 관광객",
+  "lines": [
+   "남아프리카에서 어미 하마를 쓰다듬다 공격을 받아 관광객이 숨지는 사고가 발생했다 [1][3].",
+   "러시아 관광객도 같은 사고로 숨졌으며, 관련 기관은 시몬갈리소 습지 공원 당국이다 [2][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   5
+  ]
+ },
+ "summary-2|O:transpennine express|1796068800|266ea51da0b4": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:42:48Z",
+  "status": "ok",
+  "title": "영국 서부 폭우 교통·전력 혼란",
+  "lines": [
+   "영국 서부에 폭우가 내려 철도와 도로 등 교통이 혼란에 빠졌다 [1].",
+   "영국 일부 지역에 기상청 황색 기상 경보가 발령됐다 [2]."
+  ],
+  "cited": [
+   1,
+   2
+  ]
+ },
+ "summary-2|P:vitalii dyakivnych|1795971600|6924a1c2c068": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:42:53Z",
+  "status": "ok",
+  "title": "우크라 크렘린치크 공습 사망",
+  "lines": [
+   "러시아 공습으로 우크라이나 크렘린치크에서 최소 3명이 사망했다 [1].",
+   "모스크바는 우크라이나에서 1,000대 이상의 드론을 격추했다고 밝혔다 [4]."
+  ],
+  "cited": [
+   1,
+   4
+  ]
+ },
+ "summary-2|P:brian wilson|1795939200|b0bef1626085": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:42:59Z",
+  "status": "ok",
+  "title": "마이크 러브 별세",
+  "lines": [
+   "비치 보이스의 프론트맨 마이크 러브가 85세의 나이로 사망했다 [1].",
+   "마이크 러브는 비치 보이스의 공동 창립자로, 85세의 나이로 세상을 떠났다 [3]."
+  ],
+  "cited": [
+   1,
+   3
+  ]
+ },
+ "summary-2|O:grosvenor gardens police|1795921200|3017c2f1e11a": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:02Z",
+  "status": "ok",
+  "title": "그로스베너 가든스 이스트햄 살인 사건, 16세 소녀 사망",
+  "lines": [
+   "16세 소녀 살해 용의자가 경찰 보석 상태에서 구금된 것으로 알려졌다 [1].",
+   "용의자는 스탠스테드 공항에서 체포됐으며, 소녀는 모의고사 준비 중 사망한 것으로 전해졌다 [4][2]."
+  ],
+  "cited": [
+   1,
+   2,
+   4
+  ]
+ },
+ "summary-2|L:herald square, new york, united states|1795917600|c144bdc52ec0": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:07Z",
+  "status": "ok",
+  "title": "뉴욕 메이시스 퍼레이드, 연기 후 재진행",
+  "lines": [
+   "역사적인 메이시스 퍼레이드 연기 이후 행진 밴드가 뉴욕에 남기 위해 기금을 모은다 [1].",
+   "연기된 메이시스 추수감사절 퍼레이드가 100개 풍선과 1,000명의 광대와 함께 재진행된다 [2][3]."
+  ],
+  "cited": [
+   1,
+   2,
+   3
+  ]
+ },
+ "summary-2|P:forhad hussain|1795910400|5b7a25f007b9": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:11Z",
+  "status": "ok",
+  "title": "경찰 보석 중 10대 소녀 살해 용의자 체포",
+  "lines": [
+   "16세 소녀 살해 용의자가 경찰 보석 상태에서 공격을 받은 것으로 알려졌다 [1].",
+   "용의자는 이스트 런던에서 10대 소녀 살해 혐의로 체포됐으며, 사망 전 보석 상태였던 것으로 전해졌다 [2][3]."
+  ],
+  "cited": [
+   1,
+   2,
+   3
+  ]
+ },
+ "summary-2|P:gloria gaynor|1795903200|45e78e1e22fe": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:16Z",
+  "status": "ok",
+  "title": "연기된 메이시스 추수감사절 퍼레이드, 재개되다",
+  "lines": [
+   "연기된 메이시스 100주년 추수감사절 퍼레이드가 다시 열린다 [1][2].",
+   "100개의 풍선과 1,000명의 광대와 함께 재개된다 [4][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:jo lloyd|1795903200|fb0dfda1ed92": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:20Z",
+  "status": "ok",
+  "title": "경찰 보석 중 10대 소녀 살해 용의자 체포",
+  "lines": [
+   "16세 소녀 살해 용의자가 경찰 보석 상태에서 체포됐다 [1][2].",
+   "스탠스테드 공항에서 체포된 용의자는 여전히 구금 상태다 [3][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   5
+  ]
+ },
+ "summary-2|L:niddrie, western australia, australia|1795899600|3d7d7b5e7f66": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:25Z",
+  "status": "ok",
+  "title": "빅토리아 노동당 참패, 여성 총리 등장",
+  "lines": [
+   "노동당이 빅토리아에서 큰 손실을 입으며 선거 결과가 나왔다 [3][4].",
+   "제스 윌슨이 총리로 취임하며, 문제 해결에 수년이 걸릴 것이라고 밝혔다 [3]."
+  ],
+  "cited": [
+   3,
+   4
+  ]
+ },
+ "summary-2|O:government cyber centre|1795892400|715274b86dcc": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:30Z",
+  "status": "ok",
+  "title": "DWP 사이버 공격 확인, 개인정보 유출 증거 없어",
+  "lines": [
+   "DWP는 사이버 공격을 확인했지만 개인정보 유출 증거는 없다고 밝혔다 [1].",
+   "국가 연금과 유니버설 크레딧 포털은 공격 확인 후 계속 오프라인 상태다 [3]."
+  ],
+  "cited": [
+   1,
+   3
+  ]
+ },
+ "summary-2|L:las malvinas, mendoza, argentina|1795885200|9e5eea4c4d15": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:32Z",
+  "status": "rejected",
+  "error": "'summary' is not 2 lines",
+  "raw": "{\n  \"title\": \"아르헨티나, 포클랜드 인근 유전 탐사 중단 요청 기각\",\n  \"summary\": [\n    \"아르헨티나가 영국 지원 유전 탐사 중단 요청을 기각당했다 [1].\",\n    \"포클랜드 유전 프로젝트가 법적 승리를 거두며 마우리시오 마크리 정부의 단호한 대응이 촉구된다 [2].\",\n    \"영국 법원은 아르헨티나의 경제적 압박 중단을 요구하며 판결 이후 압박을 강화한다 [3][4][5].\"\n  ]\n}"
+ },
+ "summary-2|P:jim mccabe|1795870800|c5d0aea2780a": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:39Z",
+  "status": "ok",
+  "title": "PJ 갤러거 별세, 51세",
+  "lines": [
+   "아일랜드 코미디언 PJ 갤러거가 51세의 나이로 세상을 떠났다 [1].",
+   "그는 아일랜드 방송의 진정한 보물로 기억되며, 웃음과 따뜻함을 전한 인물로 추모된다 [2][3]."
+  ],
+  "cited": [
+   1,
+   2,
+   3
+  ]
+ },
+ "summary-2|O:government cyber coordination centre|1795824000|c653a9cba502": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:41Z",
+  "status": "ok",
+  "title": "DWP 사이버 사고, 공격 가능성 제기",
+  "lines": [
+   "전 영국 기술 책임자는 DWP 사이버 사고가 공격일 가능성이 높다고 말했다 [1].",
+   "일부 DWP 온라인 서비스가 중단됐고, 연금과 급여 서비스는 해커 표적 의심 속에 여전히 중단 상태다 [3][4][5]."
+  ],
+  "cited": [
+   1,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|O:national cyber security centre|1795820400|563c2f2c2b1e": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:49Z",
+  "status": "ok",
+  "title": "영국 DWP 온라인 서비스 장애",
+  "lines": [
+   "국가 사이버 보안 센터 관련 사이버 사고로 일부 DWP 온라인 서비스가 중단됐다 [1].",
+   "전 영국 기술 책임자는 이번 DWP 사이버 사고가 아마도 공격일 가능성이 있다고 밝혔다 [2][4]."
+  ],
+  "cited": [
+   1,
+   2,
+   4
+  ]
+ },
+ "summary-2|O:national retail federation|1795806000|cf3410bd5326": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:43:54Z",
+  "status": "ok",
+  "title": "블랙프라이데이 소비 기록 전망",
+  "lines": [
+   "국가소매연맹 관련 기사에서 블랙프라이데이 소비가 기록을 경신할 것으로 예상된다 [1].",
+   "소매업체들은 긴축 예산과 AI에 능숙한 소비자 사이에서 새로운 판매 전략을 시험하고 있다 [3]."
+  ],
+  "cited": [
+   1,
+   3
+  ]
+ },
+ "summary-2|O:sensormatic solutions|1795798800|03c401e5efb6": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:44:00Z",
+  "status": "ok",
+  "title": "블랙프라이데이, 필수품 구매로 확산",
+  "lines": [
+   "shoppers are stocking up on everyday essentials [1]",
+   "Necessities join gifts in Black Friday shopping carts as AI and higher costs steer spending [5]"
+  ],
+  "cited": [
+   1,
+   5
+  ]
+ },
+ "summary-2|P:scott j wahl|1795795200|8bcb1932dcdd": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:44:10Z",
+  "status": "ok",
+  "title": "미국 동부 대규모 정전, 폭우·바람 지속",
+  "lines": [
+   "미국 동부에서 폭우와 강풍으로 수십만 명이 정전 피해를 겪고 있다 [1].",
+   "추수감사절 폭풍이 미국 전역에 영향을 주며 여행 혼란과 대규모 정전이 발생했다 [3]."
+  ],
+  "cited": [
+   1,
+   3
+  ]
+ },
+ "summary-2|P:aaron rodgers|1795773600|23c9efcee5fe": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:44:14Z",
+  "status": "ok",
+  "title": "브롱코스, 피츠버그 방문",
+  "lines": [
+   "마이크 톰린과 톰 브래디가 애런 로저스와 스틸러스 관련 논란을 논의했다 [1].",
+   "덴버 브롱코스가 피츠버그 스틸러스와 블랙 프라이데이 경기에서 맞붙는다 [2]."
+  ],
+  "cited": [
+   1,
+   2
+  ]
+ },
+ "summary-2|P:mike mccarthy|1795759200|aa460deb137d": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:58:05Z",
+  "status": "ok",
+  "title": "로저스, 스틸러스 방출로 자유계약선수 되다",
+  "lines": [
+   "마이크 매카시가 스틸러스에서 방출된 후 자유계약선수가 되었다 [1].",
+   "이 소식은 여러 라디오 방송국에서 보도되었다 [2][3][4][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:mason rudolph|1795737600|51c993258707": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:58:07Z",
+  "status": "ok",
+  "title": "로저스 옹호하는 전 NFL 선수들",
+  "lines": [
+   "전 NFL 선수들이 애런 로저스를 옹호하고 나섰다 [1].",
+   "스틸러스 회장은 로저스의 주장에 대해 입장을 명확히 했다 [2]."
+  ],
+  "cited": [
+   1,
+   2
+  ]
+ },
+ "summary-2|L:phoenix sky harbor international airport, arizona, united states|1795644000|ab680a0edd21": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:58:11Z",
+  "status": "ok",
+  "title": "피닉스행 diverted, 문 열려는 승객 때문에",
+  "lines": [
+   "시카고행 항공편이 피닉스로 회항했다 [1][4]",
+   "승객이 기내 문을 열려다 체포됐다 [2][5]"
+  ],
+  "cited": [
+   1,
+   2,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:neil kenward|1795629600|5005e4a5c1d0": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:58:14Z",
+  "status": "ok",
+  "title": "크리스마스 전 에너지 요금 26% 인상 공포",
+  "lines": [
+   "가계가 '크리스마스 전의 악몽'을 맞을 수 있다는 경고가 나왔다 [1].",
+   "에너지 요금이 26% 급등할 것으로 예상된다 [1]."
+  ],
+  "cited": [
+   1
+  ]
+ },
+ "summary-2|P:abrego garcia|1795618800|9adad72816b8": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:58:24Z",
+  "status": "ok",
+  "title": "킬마르 아브레고 가르시아, 미국 떠나 스페인 도착",
+  "lines": [
+   "아브레고 가르시아가 미국 내 법적 분쟁 이후 스페인에 도착했다 [1][4][5].",
+   "그는 미국에서의 법적 다툼을 거쳐 스페인으로 이동했다 [1][4]."
+  ],
+  "cited": [
+   1,
+   4,
+   5
+  ]
+ },
+ "summary-2|O:american christmas tree association|1795561200|d280541d8e86": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:58:28Z",
+  "status": "ok",
+  "title": "크리스마스 트리 가격 안정 전망",
+  "lines": [
+   "미국 크리스마스 트리 가격이 연휴 동안 안정적으로 유지될 것으로 예상된다 [1].",
+   "관련 소식으로는 새크라멘토 인근에서 크리스마스 트리를 구할 수 있는 장소 목록이 제공된다 [4]."
+  ],
+  "cited": [
+   1,
+   4
+  ]
+ },
+ "summary-2|P:guillermo alejandro batres|1795550400|547a8043a348": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:58:53Z",
+  "status": "ok",
+  "title": "캘리포니아 아버지, 500피트 빙하 정상에서 아들 구하려다 사망",
+  "lines": [
+   "캘리포니아의 한 아버지가 500피트 높이의 얼음 정상에서 아들을 구하려다 사망했다 [1].",
+   "이 사고는 빙하 정상에서 발생한 추락 사고로, 여러 라디오 방송국에서 보도되었다 [1][2][3][4][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:rodney johnson|1795546800|d4b122174f92": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:59:05Z",
+  "status": "ok",
+  "title": "미국 납아지드 비축분 폭파 계획, 패닉 불필요",
+  "lines": [
+   "미 육군은 납아지드 비축분 폭파 계획에 대해 패닉할 이유가 없다고 밝혔다 [1].",
+   "FEMA는 폭발 전 대피해야 할 아이오와 주민들을 지원하고 있다 [5]."
+  ],
+  "cited": [
+   1,
+   5
+  ]
+ },
+ "summary-2|O:national health interview|1795478400|5e751be8bc42": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:59:11Z",
+  "status": "ok",
+  "title": "심장질환자 장시간 수면, 사망 위험 높여",
+  "lines": [
+   "심장질환자가 더 오래 자면 사망률이 높아진다는 연구 결과가 나왔다 [1] [2] [3].",
+   "9시간 이상 잔 심장질환자는 약 15년 동안 사망 위험이 51% 더 높았다 [3]."
+  ],
+  "cited": [
+   1,
+   2,
+   3
+  ]
+ },
+ "summary-2|L:northlake, louisiana, united states|1795471200|ed91806825c4": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:59:30Z",
+  "status": "ok",
+  "title": "루이지애나 남성, 크로스보우로 동료 살해 혐의",
+  "lines": [
+   "루이지애나 남성이 자연 산책로에서 동료를 크로스보우로 살해하고 치명적으로 쏜 혐의로 기소됐다 [1].",
+   "관련 보도들은 해당 사건을 여러 라디오 방송국에서 다루고 있다 [2][3][4]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "summary-2|P:ceinwen giles|1795831200|9e81e755d54a": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:14:07Z",
+  "status": "ok",
+  "title": "케이트, 암 투병 다큐서 아이들 목소리에 눈물",
+  "lines": [
+   "케이트가 암 투병 다큐멘터리에서 아이들의 음성 메시지에 눈물을 흘렸다 [1].",
+   "다큐멘터리에서 케이트가 산을 오르고 암과 싸우는 모습이 소개됐다 [4]."
+  ],
+  "cited": [
+   1,
+   4
+  ]
+ },
+ "summary-2|O:edinburgh city chambers supreme court|1795791600|b1151b40f47b": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:14:12Z",
+  "status": "ok",
+  "title": "전 스코틀랜드 의원 음주 운전 재판 연기",
+  "lines": [
+   "전 스코틀랜드 의원 콜린 스미스의 음주 운전 재판이 1월로 연기됐다 [1].",
+   "재판은 에든버러 시 법원에서 대법원 심리 전 단계로 진행될 예정이다 [1]."
+  ],
+  "cited": [
+   1
+  ]
+ },
+ "summary-2|O:brexit party|1795734000|2084643ef791": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:14:20Z",
+  "status": "ok",
+  "title": "영국, 애너 위덱컴브 전 의원 추모",
+  "lines": [
+   "영국 정치 지도자들이 애너 위덱컴브 전 의원의 추모 행사에 참석해 애도를 표했다 [2][3][4][5].",
+   "전 총리 앤디 번햄을 비롯해 유명인과 정치인들이 추모 행사에 참여했다 [2][3]."
+  ],
+  "cited": [
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:kilmar abrego garcia|1795636800|51d8f43d53d8": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:27:37Z",
+  "status": "ok",
+  "title": "감사절 이야기와 신앙의 섭리",
+  "lines": [
+   "그리핀스 추수감사절 이야기에서 신앙과 섭리가 강조된다 [1].",
+   "마르코 루비오의 딸이 가족의 신앙과 아버지가 심어준 가치를 이야기한다 [3]."
+  ],
+  "cited": [
+   1,
+   3
+  ]
+ },
+ "summary-2|O:umatilla national forest|1795557600|6781628fa93e": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:27:42Z",
+  "status": "ok",
+  "title": "미국, 빅풋 목격 새 파일 공개",
+  "lines": [
+   "미국 정부가 빅풋 목격 관련 새 파일을 공개했다 [1].",
+   "여러 방송사가 해당 파일 공개 소식을 전했다 [2][3][4]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "summary-2|P:ian molly meldrum|1795431600|4161f5a0a6f4": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:27:53Z",
+  "status": "ok",
+  "title": "몰리 멜드럼 별세",
+  "lines": [
+   "호주 음악 TV 아이콘이자 카운트다운 진행자 몰리 멜드럼이 83세로 사망했다 [1].",
+   "케이트 미노루와 마이클 부블레 등 업계 거물들이 그를 추모하며, 지미 반스는 음악 전설의 죽음 이후 그들과의 불화를 밝혔다 [5]."
+  ],
+  "cited": [
+   1,
+   5
+  ]
+ },
+ "summary-2|P:pedro sanchez|1796040000|33a9fe9483bf": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:28:00Z",
+  "status": "ok",
+  "title": "스페인 우향우, 유럽 정치 균형 변화",
+  "lines": [
+   "스페인 우향우 흐름이 유럽 정치 균형에 영향을 주고 있다 [1].",
+   "보수당 승리 속 극우 Vox가 정책 중심에 섰다 [2][3]."
+  ],
+  "cited": [
+   1,
+   2,
+   3
+  ]
+ },
+ "summary-2|P:francisco franco|1796000400|dbf75fe24cf2": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:28:08Z",
+  "status": "ok",
+  "title": "스페인 총선, 보수·극우 정당 승리",
+  "lines": [
+   "보수와 극우 정당이 스페인 총선에서 승리해 산체스 총리를 패배시켰다 [1].",
+   "보수 국민당과 극우 복스 연정 가능성이 거론되는 선거 결과다 [2]."
+  ],
+  "cited": [
+   1,
+   2
+  ]
+ },
+ "summary-2|P:alberto nunez feijoo|1795996800|c1ce42cca647": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:28:13Z",
+  "status": "ok",
+  "title": "스페인 총선, 우파·극우 승리 전망",
+  "lines": [
+   "보수 및 극우 정당이 스페인 선거에서 승리할 가능성이 높다 [1].",
+   "보수와 극우 진영이 스페인 총선에서 승리했으며, 산체스 총리의 8년 집권이 균형을 잃을 수 있다 [2][4]."
+  ],
+  "cited": [
+   1,
+   2,
+   4
+  ]
+ },
+ "summary-2|P:andar ser|1795885200|b3d4194f0e0d": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:28:23Z",
+  "status": "rejected",
+  "error": "'summary' is not 2 lines",
+  "raw": "{\n  \"title\": \"아프가니스탄 학교 폭발로 10명 사망, 110명 부상\",\n  \"summary\": [\n    \"아프가니스탄 동부 학교 폭발로 10명이 사망하고 110명이 다쳤다고 여러 기사가 전한다 [1][3][4].\",\n    \"폭발물 저장소 인근 폭발로 10명이 숨지고 수십 명이 더 다쳤다는 보도도 있다 [2].\",\n    \"한 기사는 사망자가 7명, 부상자가 90명 이상이라고 다르게 전한다 [5].\"\n  ]\n}"
+ },
+ "summary-2|P:diana johnson|1795870800|21d690d18dfa": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:28:32Z",
+  "status": "ok",
+  "title": "약국, 품절 약 대체 가능",
+  "lines": [
+   "약국에서 품절된 약을 적합한 대체 약으로 바꿀 수 있게 된다 [1].",
+   "주요 약국 처방 변경이 지연을 줄일 수 있다는 보도가 여러 지역지에서 나왔다 [2][3][4][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:m v pacific archer|1795852800|c15568eaee2f": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:28:36Z",
+  "status": "ok",
+  "title": "이란, 미국 대규모 공격 시 추가 보복 경고",
+  "lines": [
+   "테헤란, 미국 대규모 공격 재개 시 더 많은 surprises가 있을 것이라고 이란 파키스탄 주재 대사가 경고했다 [1].",
+   "미국, 이란 봉쇄를 뚫으려는 선박을 무력화했고, 걸프만에서 또 다른 선박도 무력화했다고 미군이 밝혔다 [2][3]."
+  ],
+  "cited": [
+   1,
+   2,
+   3
+  ]
+ },
+ "summary-2|O:paris court|1795798800|7c2b01290194": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:28:41Z",
+  "status": "ok",
+  "title": "파리 법원, 제라르 드파르디외 강간 재판 유지",
+  "lines": [
+   "프랑스 영화배우 제라르 드파르디외가 강간 및 성폭행 혐의로 재판에 서게 됐다 [1].",
+   "파리 법원은 그의 강간 혐의에 대한 재판을 유지한다고 판결했다 [2]."
+  ],
+  "cited": [
+   1,
+   2
+  ]
+ },
+ "summary-2|O:american astronomical society|1795784400|b8061f3dcb19": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:28:48Z",
+  "status": "ok",
+  "title": "스페이스X, 우주 AI 데이터센터를 위한 위성 100만 개 승인",
+  "lines": [
+   "미국천문학회가 관련 이름으로 언급되며, 스페이스X가 우주 데이터센터를 위한 위성 100만 개 배치에 대한 정부 승인을 받았다 [2][3].",
+   "FCC가 스페이스X의 우주 기반 데이터센터를 위한 위성 배치 계획을 승인했으며, 이는 AI 데이터센터의 미래와 관련된 주요 변화로 평가된다 [3][4][5]."
+  ],
+  "cited": [
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|L:margate city, new jersey, united states|1795759200|ba960349db80": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:28:53Z",
+  "status": "ok",
+  "title": "추수감사절 미국 폭우·홍수·정전 피해",
+  "lines": [
+   "미국 추수감사절에 폭우와 홍수, 정전이 발생해 여행이 차질을 빚었다 [1].",
+   "미국 대부분 지역에 폭우, 강풍, 홍수가 닥쳤다 [2][3][4][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|L:stinson beach, california, united states|1795744800|49815046ff1c": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:29:00Z",
+  "status": "rejected",
+  "error": "'summary' is not 2 lines",
+  "raw": "{\n  \"title\": \"추수감사절 폭풍과 킹타이드로 미국 해안 피해\",\n  \"summary\": [\n    \"미국 추수감사절 연휴에 폭우, 강풍, 홍수가 광범위하게 발생했다 [1][3].\",\n    \"남부, 중서부, 동부 해안에서 100만 명 이상이 정전 피해를 입었고, 폭풍으로 여행 차질이 빚어졌다 [2].\",\n    \"마린 카운티의 스티슨 비치는 킹타이드의 영향을 받았다 [4].\",\n    \"킹타이드가 미국 해안을 강타하며 추수감사절 기념 행사에 위협이 되고 있다 [5].\"\n  ]\n}"
+ },
+ "summary-2|L:pacifica, california, united states|1795734000|16b6dc0be8a0": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:29:07Z",
+  "status": "rejected",
+  "error": "'summary' is not 2 lines",
+  "raw": "{\n  \"title\": \"미국 양해안 폭풍과 캘리포니아 해안 파도\",\n  \"summary\": [\n    \"미국 양해안 폭풍으로 84만 명 이상이 정전되고 추수감사절 여행이 차질을 빚었다 [1].\",\n    \"추수감사절 동안 미국 전역에 강풍, 홍수, 눈이 계속될 전망이다 [2].\",\n    \"캘리포니아 해안 지역은 역사적인 파도에 큰 피해를 입었다 [5].\"\n  ]\n}"
+ },
+ "summary-2|P:le bon|1795690800|bec55d8e3ed5": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:29:11Z",
+  "status": "ok",
+  "title": "듀란 듀란 기타리스트 앤디 테일러 사망",
+  "lines": [
+   "뉴웨이브 아이콘 듀란 듀란의 기타리스트 앤디 테일러가 65세로 사망했다 [1][2][3].",
+   "로드 스튜어트와 듀란 듀란 밴드 동료들이 추모 메시지를 전했다 [4]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "summary-2|P:loren alikhan|1795683600|07566a68ecf6": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:29:18Z",
+  "status": "rejected",
+  "error": "a summary line has no citation",
+  "raw": "{\"title\": \"법원, FCC의 ABC 방송 면허 검토 차단\", \"summary\": [\"미국 판사가 FCC가 ABC 방송사의 표현의 자유를 침해했다고 판결했다.\", \"판사는 FCC의 ABC 방송국 대상 조치를 차단하며 '이 사건은 명확하지 않은 사안이 아니다'라고 밝혔다.\"]}"
+ },
+ "summary-2|P:tracey taylor|1795658400|62f117ad4f0d": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:42:29Z",
+  "status": "ok",
+  "title": "듀란 듀란 기타리스트 앤디 테일러 사망",
+  "lines": [
+   "듀란 듀란의 기타리스트 앤디 테일러가 65세의 나이로 사망했다 [1].",
+   "여러 라디오 방송국에서 그의 사망 소식을 보도했다 [2][3][4][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:andy taylor|1795651200|8205b7fda727": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:42:34Z",
+  "status": "ok",
+  "title": "듀란 듀란 전 기타리스트 앤디 테일러 사망",
+  "lines": [
+   "듀란 듀란의 전 기타리스트 앤디 테일러가 65세로 사망했다 [1].",
+   "그는 4기 전립선암과 투병했으며, 65세의 나이로 세상을 떠났다 [3]."
+  ],
+  "cited": [
+   1,
+   3
+  ]
+ },
+ "summary-2|P:megan hilty|1795647600|063f4b0cc037": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:42:41Z",
+  "status": "ok",
+  "title": "메이시스 퍼레이드 토요일 연기",
+  "lines": [
+   "메이시스 퍼레이드가 토요일로 연기되었다 [1].",
+   "여러 라디오 방송국에서 같은 소식을 전했다 [2][3][4][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:eric shirley|1795636800|e1e987f6427a": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:42:45Z",
+  "status": "ok",
+  "title": "美 육군, 아이오와 폭탄 화학물질 폭파 성공",
+  "lines": [
+   "육군은 아이오와에서 폭탄 화학물질 폭파를 성공으로 평가했다 [1]",
+   "독성 납 아지트 재고가 아이오와에서 폭파됐다 [2][4]"
+  ],
+  "cited": [
+   1,
+   2,
+   4
+  ]
+ },
+ "summary-2|P:arilen ndoci|1795626000|2fdcce321fe7": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:42:47Z",
+  "status": "ok",
+  "title": "왕실 별장 침입·절도 용의자 2명 기소",
+  "lines": [
+   "윌리엄 부부 별장에서 커프스 단추와 시계를 훔친 혐의로 남성 2명이 기소됐다 [1][4].",
+   "영국 경찰은 앤머 홀 별장 침입 사건으로 남성 2명을 기소했다 [2][3][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|L:huntington woods, michigan, united states|1795575600|234a9e7a1890": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:42:51Z",
+  "status": "ok",
+  "title": "아마존 드론, 미시간 차고 충돌",
+  "lines": [
+   "아마존 배송 드론이 전선에 걸린 뒤 미시간 차고 위로 추락했다 [1].",
+   "이 사고는 미시간에서 발생한 드론 추락 사례로 보도됐다 [1][2][3]."
+  ],
+  "cited": [
+   1,
+   2,
+   3
+  ]
+ },
+ "summary-2|P:dan depodwin|1795543200|ef75f2698a98": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:42:55Z",
+  "status": "ok",
+  "title": "강풍, 메이시스 퍼레이드 풍선 위협",
+  "lines": [
+   "강한 바람이 메이시스 추수감사절 퍼레이드 풍선을 위협하고 있다 [1].",
+   "100주년 기념 퍼레이드에서 강풍으로 인해 풍선 운항이 위험해질 수 있다 [2][3]."
+  ],
+  "cited": [
+   1,
+   2,
+   3
+  ]
+ },
+ "summary-2|O:norfolk police|1795539600|0ffc15136e55": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:43:00Z",
+  "status": "ok",
+  "title": "앤머 홀 침입, 2명 체포",
+  "lines": [
+   "노퍽 경찰과 앰머 홀에서 마이클 패건이 관련된 침입 사건으로 2명이 체포됐다 [1][3].",
+   "프린스 윌리엄의 시골 저택이 masked intruders에 의해 침입당했고 2명이 체포됐다 [2][3][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   5
+  ]
+ },
+ "summary-2|O:confederation of british industry|1795464000|8aaef85abc0b": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:43:04Z",
+  "status": "ok",
+  "title": "경제 혁명 촉구, 브렉시트 논쟁 재개 반대",
+  "lines": [
+   "영국산업연맹 관련 기사에서 Badenoch는 브렉시트 논쟁을 다시 열기보다 경제 혁명을 요구한다 [1][3][5].",
+   "Andy Burnham은 새로운 합의가 EU 복귀 국민투표의 서막이라는 주장을 부인한다 [2][4]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|L:palm springs, california, united states|1795460400|2cdaa74ff598": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:43:07Z",
+  "status": "ok",
+  "title": "빌리 레이 커루스, 딸 마일리 결혼식 참석",
+  "lines": [
+   "빌리 레이 커루스가 딸 마일리 사이러스의 결혼식에 여자친구 엘리자베스 허리와 함께 참석했다 [1].",
+   "마일리 사이러스는 맥슨 모란도와 아름다운 결혼식에서 서약을 교환했다 [5]."
+  ],
+  "cited": [
+   1,
+   5
+  ]
+ },
+ "summary-2|P:theresa may|1795446000|d48391c631b6": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:43:09Z",
+  "status": "ok",
+  "title": "번햄, EU 리셋 환영하며 과거 총리들 무시",
+  "lines": [
+   "번햄은 영국의 EU 리셋을 환영하며 과거 총리들을 무시한다고 밝혔다 [1].",
+   "그는 EU 협정이 주간 식료품 비용을 줄일 것이라고 말했다 [2]."
+  ],
+  "cited": [
+   1,
+   2
+  ]
+ },
+ "summary-2|O:benghazi naval|1795438800|ef684c9d4a52": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:43:16Z",
+  "status": "ok",
+  "title": "리비아 해군기지 러시아 군함 드론 피격",
+  "lines": [
+   "우크라이나 드론이 리비아 해군기지의 러시아 군함을 타격했다고 젤렌스키 대통령이 밝혔다 [1].",
+   "젤렌스키 대통령은 우크라이나가 러시아 군함을 타격하는 드론 공격을 수행했다고 말했다 [3]."
+  ],
+  "cited": [
+   1,
+   3
+  ]
+ },
+ "summary-2|P:steph parker|1795438800|10f74c367001": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:43:26Z",
+  "status": "ok",
+  "title": "맨체스터 콘서트 1만 2천 명 대피",
+  "lines": [
+   "콘서트장에서 정체불명의 물질이 방출된 뒤 12,000명이 대피했다 [1][3].",
+   "도널 톨리버 콘서트에서 의심 물질 방출로 관객이 대피했고, 보안 점검이 논란이 됐다 [2][4][5]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|P:chuck hubbard|1795435200|9977576efd8a": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:43:35Z",
+  "status": "ok",
+  "title": "민주당, 1992년 이후 최대 하원 과반 유지",
+  "lines": [
+   "민주당이 1992년 이후 가장 큰 하원 과반을 유지할 것으로 보인다 [1][2][5].",
+   "코프31 회담이 합의 없이 결렬되어 지구 기후 미래에 타격을 주었다 [3][4]."
+  ],
+  "cited": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "summary-2|L:dandong, liaoning, china|1796122800|09f2386fc97b": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T11:12:46Z",
+  "status": "ok",
+  "title": "김정은, 중국 첫 국빈 방문",
+  "lines": [
+   "김정은이 armoured train을 타고 베이징에 도착해 첫 국빈 방문을 시작했다 [2][4][5].",
+   "시진핑과 베이징에서 핵심 회담을 하며 1982년 이후 첫 국빈 방문으로 주목받았다 [3]."
+  ],
+  "cited": [
+   2,
+   3,
+   4,
+   5
+  ]
+ }
+}

@@ -1,0 +1,36 @@
+/* Site keywords feature: its own classes only. Colors (--accent, --surface ...), .card, .btn,
+   .badge, .ask, .field, .caption come from the page's style.css. */
+.site-form { flex-wrap: wrap; align-items: center; }
+.site-form input[type="text"] { flex: 1 1 320px; }
+.site-llm { white-space: nowrap; }
+.site-out { margin-top: 12px; }
+.site-out:empty { display: none; }
+.site-src { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 8px; }
+.site-src a { color: var(--accent-ink); font-weight: 600; }
+.site-out .warn { color: var(--warn-ink); background: var(--warn-soft); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; margin: 0 0 8px; display: flex; gap: 6px; align-items: flex-start; }
+.site-out .warn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; flex: none; margin-top: 2px; }
+.site-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.site-grid.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.site-grid h3 { font-size: 13px; font-weight: 700; margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.site-kw { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.site-kw summary { display: grid; grid-template-columns: 24px minmax(0, auto) minmax(0, 1fr) 56px 44px; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 8px; cursor: pointer; list-style: none; }
+.site-kw summary::-webkit-details-marker { display: none; }
+.site-kw summary:hover { background: var(--surface-2); }
+.site-kw .rk { font: 600 12px var(--mono); color: var(--muted); text-align: right; }
+.site-kw .kw { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-kw .note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-kw summary:not(:has(.note)) .kw { grid-column: 2 / 4; }
+.site-kw .bar { height: 6px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+.site-kw .bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.site-kw .n { font: 12px var(--mono); color: var(--text-2); text-align: right; }
+.site-ev { margin: 4px 0 8px 32px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.45; }
+.site-ev a { color: var(--text); }
+.site-ev a:hover { color: var(--accent-ink); }
+.site-drop { margin-top: 8px; font-size: 12px; }
+.site-drop summary { color: var(--muted); cursor: pointer; }
+@media (max-width: 860px) {
+  .site-grid.two { grid-template-columns: minmax(0, 1fr); }
+  .site-kw summary { grid-template-columns: 22px minmax(0, 1fr) 40px; }
+  .site-kw .bar, .site-kw .note { display: none; }
+  .site-kw summary:not(:has(.note)) .kw { grid-column: auto; }
+}

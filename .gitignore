@@ -26,3 +26,19 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+/data/gdelt/
+
+# L0 check downloads (scripts/l0_check.py)
+/data/l0/
+
+# Live en/ko streams (scripts/gkg_streams.py)
+/data/gdelt_live/
+
+# Per-run live outputs and private judgment copies (the committed results are the eval_* files and *_final.csv)
+/experiments/results/gkg/live/live_update_*.json
+/experiments/results/gkg/live/llm_check_events_*.json
+/experiments/results/gkg/live/judge/*_judged.csv
+
+# Committed snapshot for python app_gkg.py --frozen (scripts/freeze_snapshot.py); not ignored on purpose
+!/data/frozen/

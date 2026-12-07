@@ -6,6 +6,8 @@
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Links come from the dataset: only http(s) becomes a clickable href.
+const safeHref = (u) => (typeof u === "string" && /^https?:\/\//i.test(u.trim()) ? u.trim() : null);
 const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("ko-KR"));
 const fmt1 = (n) => (n == null ? "–" : Number(n).toLocaleString("ko-KR", { maximumFractionDigits: 1 }));
 const compact = (n) => (n == null ? "–" : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${(n / 1e3).toFixed(0)}K` : fmt(n));
@@ -548,7 +550,7 @@ function renderDetail(d, msg) {
   const cats = d.categories.map(([c, n]) => `<span class="chip">${esc(c)} <b>${n}</b></span>`).join("");
   const news = d.related.length
     ? d.related.map((a, i) => `<li${i < 3 ? ' class="top"' : ""}><div class="meta">#${a.id} · ${esc(a.date)} · ${esc(a.category)}</div>
-        <a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.headline)}<svg><use href="#i-external"/></svg></a>
+        ${safeHref(a.link) ? `<a href="${esc(safeHref(a.link))}" target="_blank" rel="noopener noreferrer">${esc(a.headline)}<svg><use href="#i-external"/></svg></a>` : `<span>${esc(a.headline)}</span>`}
         ${a.description ? `<div class="desc">${esc(a.description)}</div>` : ""}</li>`).join("")
     : '<li class="empty">아직 스트림에 관련 기사가 없습니다.</li>';
   $("detailBody").innerHTML = `
@@ -713,7 +715,8 @@ function formatAnswer(text, cites) {
     .replace(/\[#(\d+)\]/g, (m, id) => {
       const c = byId.get(id);
       if (!c || !c.valid) return `<span class="cite bad" title="조회 결과에 없는 기사">[#${id}]</span>`;
-      return `<a class="cite" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer" title="${esc(c.date)} · ${esc(c.headline)}">[#${id}]</a>`;
+      if (!safeHref(c.link)) return `<span class="cite" title="${esc(c.date)} · ${esc(c.headline)}">[#${id}]</span>`;
+      return `<a class="cite" href="${esc(safeHref(c.link))}" target="_blank" rel="noopener noreferrer" title="${esc(c.date)} · ${esc(c.headline)}">[#${id}]</a>`;
     });
 }
 function renderSuggestions() {
@@ -748,11 +751,14 @@ async function askAgent(ev) {
   try {
     const r = await api("/api/ask", { question: q, keyword: S.selected });
     const trace = r.trace.map((t) => `<span class="chip" title="${esc(JSON.stringify(t.args))}">${esc(t.tool)} → ${esc(t.summary)}</span>`).join("");
-    const modeLabel = r.mode.startsWith("solar") ? `Solar 실시간 답변 · ${r.mode.slice(7, -1)}`
-      : r.mode === "offline" ? "오프라인 요약 (Solar 미사용)" : "오프라인 요약 (Solar 대체)";
+    const llmName = (r.provider && r.provider.label) || (S.info && S.info.llm && S.info.llm.label) || "언어 모델";
+    const online = r.mode.match(/^(solar|glm|claude|llm) \((.*)\)$/);
+    const modeLabel = online ? `${llmName} 실시간 답변 · ${online[2]}`
+      : r.mode === "offline" ? "오프라인 요약 (언어 모델 미사용)" : `오프라인 요약 (${llmName} 대체)`;
     pending.innerHTML = `
       <div class="asof"><span>기준 시점 ${esc(r.as_of.date)} (기사 #${fmt(r.as_of.t)})</span><span>${esc(modeLabel)}</span>
-        ${r.verified ? '<span class="ok" title="인용한 기사 id가 모두 도구 조회 결과에 있음"><svg><use href="#i-check"/></svg>근거 검증 통과</span>' : ""}</div>
+        ${r.verified ? '<span class="ok" title="인용한 기사 id가 모두 도구 조회 결과에 있음"><svg><use href="#i-check"/></svg>근거 검증 통과</span>' : ""}
+        ${online ? '<span class="ai-note" title="언어 모델이 쓴 문장입니다. 인용한 기사로 사실을 확인하세요.">AI 생성 · 오류 가능</span>' : ""}</div>
       ${r.warning ? `<p class="warn"><svg><use href="#i-alert"/></svg><span>${esc(r.warning)}</span></p>` : ""}
       <div class="text">${formatAnswer(r.answer, r.citations)}</div>
       <details><summary>도구 호출 ${r.trace.length}회 보기</summary><div class="trace">${trace}</div></details>`;
@@ -901,8 +907,9 @@ async function init() {
   S.info = info;
   buildTimeline(tl);
   syncSettings(st.config);
-  $("agentMode").textContent = info.solar_enabled ? `Solar · ${info.solar_model}` : "오프라인 요약 (API 키 없음)";
-  $("agentMode").classList.toggle("good", info.solar_enabled);
+  const llmOn = Boolean(info.llm && info.llm.enabled);
+  $("agentMode").textContent = llmOn ? `${info.llm.label} · ${info.llm.model}` : "오프라인 요약 (API 키 없음)";
+  $("agentMode").classList.toggle("good", llmOn);
   setPresetFromDate(st.clock.start_date);
   render(st);
   renderSuggestions();

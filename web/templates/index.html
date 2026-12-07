@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.2.6/index.min.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ version }}">
+  {{ tp_feature_styles() }}
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236250d6'/><path d='M4 18h6l3-8 5 14 3-6h7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 </head>
 <body>
@@ -202,7 +203,7 @@
 
   <section class="card agent" id="agentCard">
     <div class="card-head">
-      <div class="card-title"><h2><svg class="h-ic"><use href="#i-bot"/></svg>Solar 에이전트에게 묻기</h2><span class="badge soft" id="agentMode">확인 중…</span></div>
+      <div class="card-title"><h2><svg class="h-ic"><use href="#i-bot"/></svg>에이전트에게 묻기</h2><span class="badge soft" id="agentMode">확인 중…</span></div>
       <button class="btn ghost small" id="btnClearChat" hidden>대화 지우기</button>
     </div>
     <div class="chat" id="chat">
@@ -216,6 +217,9 @@
       <button class="btn primary" type="submit">질문</button>
     </form>
   </section>
+
+  <div data-tp-feature="alerts"></div>
+  <div data-tp-feature="site"></div>
 
   <footer class="notes">
     <p><b>해석의 한계</b> · 순위는 HuffPost 데이터 안에서 관찰한 화제이며 사회 전체의 관심도를 뜻하지 않습니다.
@@ -327,5 +331,6 @@
 <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 
 <script src="{{ url_for('static', filename='app.js') }}?v={{ version }}"></script>
+{{ tp_feature_scripts() }}
 </body>
 </html>

@@ -1,0 +1,838 @@
+{
+ "post_hoc": true,
+ "command": "python.exe scripts/gkg_eval_v3.py score",
+ "run_at_utc": "2026-12-01T08:18:46Z",
+ "scored_once": true,
+ "order": "search file saved before this run; L3h_final.csv first read by this run",
+ "prompt_note": "규칙 v3(커밋 abd3ca0)는 프롬프트 버전 terms-1을 적었으나, 이 채점은 terms-2(커밋 35ca714)로 검색어를 새로 만들었다. terms-2는 scripts/llm_check.py --events 5 의 개발 예시 5건(창이 닫힌 사건 중 해외 매체 수 상위 5건: E0092, E0030, E0069, E0075, E0120)의 terms-1 검색어를 보고 고쳤다(사건 중심 한국어, 영어 금지, 알파벳 들어간 검색어 버림). L3h 사람 판정은 보지 않았다. 다만 개발 예시 중 E0069, E0120 두 건은 L3h 표본에도 들어 있어, 그 두 사건의 검색어(정답 아님)는 프롬프트 수정 때 보았다.",
+ "search_note": "검색 단계는 2회 실행했다. 1회차(2026-12-01)에 E0069의 Google 뉴스 요청이 HTTP 429로 실패해, 규칙 v3(실패한 검색은 다음 실행에서 다시 시도)대로 2회차에 그 1건만 다시 검색했다(검색어는 1회차 캐시 그대로). 나머지 29건은 1회차 결과다.",
+ "latin_note": "llm_failed 4건(E0051, E0114, E0156, E0178)은 모델이 BBC·BAFTA·GTA·FBI 같은 영문 약어를 모든 검색어에 넣어, terms-2의 '알파벳이 들어간 검색어는 버린다' 규칙으로 검색어가 하나도 남지 않은 경우다. 한국 언론도 이 약어를 그대로 쓰므로 이 규칙이 v3 재현율을 낮췄을 수 있다. 규칙대로 '보도 없음'으로 채점했고 다시 돌리지 않았다.",
+ "llm": {
+  "provider": "solar",
+  "base_url": "https://api.upstage.ai/v1",
+  "model": "solar-mini4",
+  "prompt_version": "terms-2",
+  "cache": "data/gdelt_live/llm_eval_v3",
+  "stats": {
+   "cached": 1,
+   "ok": 0,
+   "invalid": 0,
+   "empty": 0,
+   "error": 0,
+   "skipped": 0
+  },
+  "calls_this_run": 0
+ },
+ "min_articles": 1,
+ "inputs": {
+  "L3h_final": {
+   "file": "experiments/results/gkg/live/judge/L3h_final.csv",
+   "sha256": "8c0439587dff560cb05319e7761343220677d535cdd76958573a9d532c80252f",
+   "rows": 30
+  },
+  "search": {
+   "file": "experiments/results/gkg/live/v3_L3h_search_2026-12-01.json",
+   "sha256": "32b3d4173689573d02bf97e270a27a2bf5be8fe342019a6f4b6b373ea5500f36",
+   "run_at_utc": "2026-12-01T08:18:28Z"
+  },
+  "eval_v1": {
+   "file": "experiments/results/gkg/live/eval_2026-11-30.json",
+   "sha256": "a34c21a703c192485fdc4b10621dd76d9dbeea5590d7df93c81da68da6afd8c3"
+  },
+  "eval_v2": {
+   "file": "experiments/results/gkg/live/eval_v2_2026-11-30.json",
+   "sha256": "e9b395bab9d215b9bf6cf49710c58d137151f4ca4e44402462884372f9ea388e"
+  },
+  "rules_v3": {
+   "file": "rules/live_rules_posthoc_v3.yaml",
+   "sha256": "d6e94b430831542cda91e9c33f20fa7b3efae092a070f58d44e4dc3fa7a17685"
+  },
+  "sample": {
+   "file": "experiments/results/gkg/live/judge/L3h_sample.json",
+   "sha256": "01fb7cb13ba36b15c3bb9ebc230aabc0063cf10b7304b42f2012121ac01c93bb"
+  }
+ },
+ "excluded_unsure": [
+  "E0057"
+ ],
+ "groups": {
+  "all": {
+   "scored": 29,
+   "human_covered": 18
+  },
+  "major": {
+   "scored": 15,
+   "human_covered": 13
+  },
+  "rest": {
+   "scored": 14,
+   "human_covered": 5
+  }
+ },
+ "score": {
+  "v1": {
+   "all": {
+    "n": 29,
+    "not_checked": 0,
+    "tp": 2,
+    "fn": 16,
+    "fp": 1,
+    "tn": 10,
+    "recall": 0.1111111111111111,
+    "specificity": 0.9090909090909091,
+    "accuracy": 0.41379310344827586
+   },
+   "major": {
+    "n": 15,
+    "not_checked": 0,
+    "tp": 2,
+    "fn": 11,
+    "fp": 0,
+    "tn": 2,
+    "recall": 0.15384615384615385,
+    "specificity": 1.0,
+    "accuracy": 0.26666666666666666
+   },
+   "rest": {
+    "n": 14,
+    "not_checked": 0,
+    "tp": 0,
+    "fn": 5,
+    "fp": 1,
+    "tn": 8,
+    "recall": 0.0,
+    "specificity": 0.8888888888888888,
+    "accuracy": 0.5714285714285714
+   }
+  },
+  "v2": {
+   "all": {
+    "n": 29,
+    "not_checked": 0,
+    "tp": 12,
+    "fn": 6,
+    "fp": 4,
+    "tn": 7,
+    "recall": 0.6666666666666666,
+    "specificity": 0.6363636363636364,
+    "accuracy": 0.6551724137931034
+   },
+   "major": {
+    "n": 15,
+    "not_checked": 0,
+    "tp": 9,
+    "fn": 4,
+    "fp": 1,
+    "tn": 1,
+    "recall": 0.6923076923076923,
+    "specificity": 0.5,
+    "accuracy": 0.6666666666666666
+   },
+   "rest": {
+    "n": 14,
+    "not_checked": 0,
+    "tp": 3,
+    "fn": 2,
+    "fp": 3,
+    "tn": 6,
+    "recall": 0.6,
+    "specificity": 0.6666666666666666,
+    "accuracy": 0.6428571428571429
+   }
+  },
+  "v3": {
+   "all": {
+    "n": 29,
+    "not_checked": 0,
+    "tp": 16,
+    "fn": 2,
+    "fp": 3,
+    "tn": 8,
+    "recall": 0.8888888888888888,
+    "specificity": 0.7272727272727273,
+    "accuracy": 0.8275862068965517
+   },
+   "major": {
+    "n": 15,
+    "not_checked": 0,
+    "tp": 11,
+    "fn": 2,
+    "fp": 1,
+    "tn": 1,
+    "recall": 0.8461538461538461,
+    "specificity": 0.5,
+    "accuracy": 0.8
+   },
+   "rest": {
+    "n": 14,
+    "not_checked": 0,
+    "tp": 5,
+    "fn": 0,
+    "fp": 2,
+    "tn": 7,
+    "recall": 1.0,
+    "specificity": 0.7777777777777778,
+    "accuracy": 0.8571428571428571
+   }
+  }
+ },
+ "v3_notes": {
+  "ok": 25,
+  "llm_failed": 4
+ },
+ "rows": [
+  {
+   "event_id": "E0013",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:yamandu orsi matilde campodonico"
+   ],
+   "outlets": 66,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "교황 우루과이 첫 미사",
+    "교황 남미 순방 미사",
+    "교황 우루과이 방문"
+   ],
+   "v3_count": 12,
+   "v3_count_label": "12"
+  },
+  {
+   "event_id": "E0014",
+   "label": "나머지",
+   "keys": [
+    "P:jacinto vera"
+   ],
+   "outlets": 24,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "교황 우루과이 첫 미사",
+    "교황 레오 14세 우루과이 방문",
+    "교황 우루과이 평화 메시지"
+   ],
+   "v3_count": 18,
+   "v3_count_label": "18"
+  },
+  {
+   "event_id": "E0023",
+   "label": "주요(N=50)",
+   "keys": [
+    "L:fermanagh, fermanagh, united kingdom",
+    "O:co fermanagh"
+   ],
+   "outlets": 84,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 없음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "포머나 엔니스킬렌 추모식",
+    "아일랜드 총리 엔니스킬렌 헌화"
+   ],
+   "v3_count": 0,
+   "v3_count_label": "0"
+  },
+  {
+   "event_id": "E0028",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:alice huang"
+   ],
+   "outlets": 768,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "0-6h",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "엔비디아 젠슨 황 중국 스파이 불륜 보안 조사",
+    "엔비디아 젠슨 황 중국 스파이 연루 보안 조사",
+    "엔비디아 젠슨 황 불륜 중국 스파이 보안 스캔들"
+   ],
+   "v3_count": 111,
+   "v3_count_label": "100+"
+  },
+  {
+   "event_id": "E0033",
+   "label": "나머지",
+   "keys": [
+    "L:marion county, florida, united states"
+   ],
+   "outlets": 6,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 없음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "플로리다 앨리게이터 공격 팔 절단",
+    "플로리다 앨리게이터 습격 팔 절단"
+   ],
+   "v3_count": 0,
+   "v3_count_label": "0"
+  },
+  {
+   "event_id": "E0039",
+   "label": "주요(N=50)",
+   "keys": [
+    "L:big bend, texas, united states"
+   ],
+   "outlets": 184,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "트럼프 국경 장벽 건설 텍사스 빅 벤드",
+    "미국 대법원 국경 장벽 건설 허용",
+    "텍사스 빅 벤드 국경 장벽 공사 재개"
+   ],
+   "v3_count": 6,
+   "v3_count_label": "6"
+  },
+  {
+   "event_id": "E0043",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:david walliams",
+    "O:harpercollins",
+    "P:matt lucas",
+    "P:sheridan smith"
+   ],
+   "outlets": 448,
+   "human": "보도 있음",
+   "v1": "보도 있음",
+   "v1_class": "6h-7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "데이비드 월리엄스 성추문 의혹",
+    "데이비드 월리엄스 가처분 신청",
+    "데이비드 월리엄스 책 판매"
+   ],
+   "v3_count": 5,
+   "v3_count_label": "5"
+  },
+  {
+   "event_id": "E0044",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:vladimir medinsky",
+    "P:rustem umerov"
+   ],
+   "outlets": 498,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "0-6h",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "러시아 우크라이나 미국 아부다비 평화회담",
+    "아부다비 러우미 평화회담"
+   ],
+   "v3_count": 41,
+   "v3_count_label": "41"
+  },
+  {
+   "event_id": "E0051",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:jeffrey kuntz"
+   ],
+   "outlets": 92,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 없음",
+   "v3_note": "llm_failed",
+   "v3_terms": null,
+   "v3_count": null,
+   "v3_count_label": null
+  },
+  {
+   "event_id": "E0052",
+   "label": "주요(N=50)",
+   "keys": [
+    "L:north hollywood, california, united states"
+   ],
+   "outlets": 53,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "로스앤젤레스 지하철역 차량 돌진 사망 사고",
+    "로스앤젤레스 지하철역 차량 돌진 운전자 체포",
+    "로스앤젤레스 메트로역 차량 돌진 3명 사망"
+   ],
+   "v3_count": 3,
+   "v3_count_label": "3"
+  },
+  {
+   "event_id": "E0054",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:stacy keach"
+   ],
+   "outlets": 188,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "배우 스테이시 키치 사망",
+    "마이크 해머 배우 사망",
+    "스테이시 키치 85세 사망"
+   ],
+   "v3_count": 2,
+   "v3_count_label": "2"
+  },
+  {
+   "event_id": "E0057",
+   "label": "나머지",
+   "keys": [
+    "P:jonathan roberts"
+   ],
+   "outlets": 26,
+   "human": "애매",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 없음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "아일랜드 우크라이나 드론 기술 공동 각서",
+    "아일랜드 우크라이나 드론 기술 협력"
+   ],
+   "v3_count": 0,
+   "v3_count_label": "0"
+  },
+  {
+   "event_id": "E0067",
+   "label": "주요(N=50)",
+   "keys": [
+    "L:flatbush, new york, united states"
+   ],
+   "outlets": 228,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "korea_first",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "브루클린 건물 붕괴",
+    "브루클린 건물 붕괴 사망",
+    "뉴욕 브루클린 건물 붕괴"
+   ],
+   "v3_count": 51,
+   "v3_count_label": "51"
+  },
+  {
+   "event_id": "E0069",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:colette kress"
+   ],
+   "outlets": 907,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "엔비디아 젠슨 황 사임",
+    "젠슨 황 중국 스파이 의혹",
+    "엔비디아 주가 급락"
+   ],
+   "v3_count": 239,
+   "v3_count_label": "100+"
+  },
+  {
+   "event_id": "E0073",
+   "label": "나머지",
+   "keys": [
+    "P:bruno mars"
+   ],
+   "outlets": 9,
+   "human": "보도 없음",
+   "v1": "보도 있음",
+   "v1_class": "korea_first",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "브루노 마스",
+    "티케팅",
+    "테디"
+   ],
+   "v3_count": 77,
+   "v3_count_label": "77"
+  },
+  {
+   "event_id": "E0078",
+   "label": "나머지",
+   "keys": [
+    "O:convention centre dublin european political community"
+   ],
+   "outlets": 24,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "우크라이나 대통령 러시아 포로 교환 환영",
+    "젤렌스키 러시아 포로 교환 성과",
+    "러시아 포로 교환 협상 타결"
+   ],
+   "v3_count": 14,
+   "v3_count_label": "14"
+  },
+  {
+   "event_id": "E0087",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:sam hartman"
+   ],
+   "outlets": 97,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "워싱턴 커맨더스 쿼터백 샘 하트먼 더 배철러 시즌 30",
+    "샘 하트먼 더 배철러 시즌 30 출연"
+   ],
+   "v3_count": 1,
+   "v3_count_label": "1"
+  },
+  {
+   "event_id": "E0093",
+   "label": "나머지",
+   "keys": [
+    "P:spacex kiko dontchev"
+   ],
+   "outlets": 46,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "스페이스엑스 스타십 궤도 진입",
+    "스타십 부스터 멕시코만 착륙",
+    "스타십 이중 포획 실패"
+   ],
+   "v3_count": 44,
+   "v3_count_label": "44"
+  },
+  {
+   "event_id": "E0114",
+   "label": "나머지",
+   "keys": [
+    "O:actor television",
+    "O:actress television"
+   ],
+   "outlets": 24,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 없음",
+   "v3_note": "llm_failed",
+   "v3_terms": null,
+   "v3_count": null,
+   "v3_count_label": null
+  },
+  {
+   "event_id": "E0120",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:barbara broccoli",
+    "P:david heyman",
+    "P:michael g wilson",
+    "P:daniel craig",
+    "P:george lazenby",
+    "P:sean connery",
+    "P:timothy dalton"
+   ],
+   "outlets": 792,
+   "human": "보도 있음",
+   "v1": "보도 있음",
+   "v1_class": "0-6h",
+   "v2": "보도 있음",
+   "v2_class": "0-6h",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "로버트 패틴슨 제임스 본드",
+    "제임스 본드 교체",
+    "다니엘 크레이그 후임"
+   ],
+   "v3_count": 69,
+   "v3_count_label": "69"
+  },
+  {
+   "event_id": "E0123",
+   "label": "나머지",
+   "keys": [
+    "P:mick neville"
+   ],
+   "outlets": 1,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "korea_first",
+   "v3": "보도 없음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "러셀 브랜드 무죄 선언",
+    "러셀 브랜드 교도소 무죄 주장"
+   ],
+   "v3_count": 0,
+   "v3_count_label": "0"
+  },
+  {
+   "event_id": "E0129",
+   "label": "나머지",
+   "keys": [
+    "P:reba mcentire"
+   ],
+   "outlets": 29,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "돌리 파튼 그래미 후보",
+    "리바 맥엔타이어 그래미 후보",
+    "돌리 파튼 사후 그래미 후보"
+   ],
+   "v3_count": 1,
+   "v3_count_label": "1"
+  },
+  {
+   "event_id": "E0143",
+   "label": "나머지",
+   "keys": [
+    "P:adam shulman"
+   ],
+   "outlets": 22,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "앤 해서웨이 셋째 아이",
+    "앤 해서웨이 남편 아담 슐먼",
+    "앤 해서웨이 셋째 아이 성별"
+   ],
+   "v3_count": 14,
+   "v3_count_label": "14"
+  },
+  {
+   "event_id": "E0147",
+   "label": "나머지",
+   "keys": [
+    "O:television studios",
+    "P:channing dungey",
+    "P:matt thunell"
+   ],
+   "outlets": 38,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "머스크 10억 달러 스카이댄스 투자 확인",
+    "스카이댄스 머스크 투자 확정"
+   ],
+   "v3_count": 5,
+   "v3_count_label": "5"
+  },
+  {
+   "event_id": "E0156",
+   "label": "나머지",
+   "keys": [
+    "P:al yankovic"
+   ],
+   "outlets": 45,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 없음",
+   "v3_note": "llm_failed",
+   "v3_terms": null,
+   "v3_count": null,
+   "v3_count_label": null
+  },
+  {
+   "event_id": "E0164",
+   "label": "나머지",
+   "keys": [
+    "L:atlantic beach, florida, united states",
+    "L:duval county, florida, united states"
+   ],
+   "outlets": 4,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 있음",
+   "v2_class": "6h-7d",
+   "v3": "보도 없음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "애틀랜틱 비치 선거 동전 던지기",
+    "듀발 카운티 선거 동전 던지기",
+    "플로리다 선거 동전 던지기"
+   ],
+   "v3_count": 0,
+   "v3_count_label": "0"
+  },
+  {
+   "event_id": "E0168",
+   "label": "나머지",
+   "keys": [
+    "L:nelson county, kentucky, united states"
+   ],
+   "outlets": 2,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 없음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "켄터키주 넬슨 카운티 근친상간 혐의",
+    "켄터키주 경찰 아내 근친상간 혐의",
+    "11세 아들 학대 근친상간"
+   ],
+   "v3_count": 0,
+   "v3_count_label": "0"
+  },
+  {
+   "event_id": "E0169",
+   "label": "나머지",
+   "keys": [
+    "L:bardstown, kentucky, united states"
+   ],
+   "outlets": 2,
+   "human": "보도 없음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 없음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "켄터키 바즈타운 근친상간 혐의",
+    "켄터키 주 경찰 남편 근친상간 혐의",
+    "신시내티 주간 베스트 경기"
+   ],
+   "v3_count": 0,
+   "v3_count_label": "0"
+  },
+  {
+   "event_id": "E0178",
+   "label": "주요(N=50)",
+   "keys": [
+    "O:national crime information center"
+   ],
+   "outlets": 125,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 없음",
+   "v3_note": "llm_failed",
+   "v3_terms": null,
+   "v3_count": null,
+   "v3_count_label": null
+  },
+  {
+   "event_id": "E0189",
+   "label": "주요(N=50)",
+   "keys": [
+    "P:maxx morando"
+   ],
+   "outlets": 218,
+   "human": "보도 있음",
+   "v1": "보도 없음",
+   "v1_class": "none_within_7d",
+   "v2": "보도 없음",
+   "v2_class": "none_within_7d",
+   "v3": "보도 있음",
+   "v3_note": "ok",
+   "v3_terms": [
+    "마일리 사이러스 맥스 모란도 결혼식",
+    "마일리 사이러스 빌리 레이 사이러스 결혼식",
+    "마일리 사이러스 캘리포니아 결혼식"
+   ],
+   "v3_count": 5,
+   "v3_count_label": "5"
+  }
+ ],
+ "seconds": 0.0
+}

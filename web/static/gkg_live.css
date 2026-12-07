@@ -1,0 +1,99 @@
+/* Trend Pulse live screen — only what style.css (v0.4, main) does not have. Every class is prefixed
+   .live- and every color is a style.css variable, so the light and dark themes follow v0.4. */
+
+.live-demo-banner {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  background: var(--bad-soft); color: var(--bad-ink); border-bottom: 3px solid var(--bad);
+  font-size: 24px; font-weight: 800; letter-spacing: .04em; padding: 12px 16px; text-align: center;
+}
+.live-demo-banner small { font-size: 13px; font-weight: 600; letter-spacing: 0; }
+.live-demo-banner svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.live-frozen-banner {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  background: var(--warn-soft); color: var(--warn-ink); border-bottom: 3px solid var(--warn-ink);
+  font-size: 16px; font-weight: 800; padding: 10px 16px; text-align: center;
+}
+.live-frozen-banner small { font-size: 13px; font-weight: 600; }
+.live-frozen-banner svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.live-archive-banner {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  background: var(--warn-soft); color: var(--warn-ink); border-bottom: 1px solid var(--border);
+  font-size: 13px; font-weight: 700; padding: 8px 16px; text-align: center;
+}
+.live-archive-banner svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+.live-archive-banner a { color: inherit; }
+
+/* status board: .kpis / .kpi from style.css */
+.kpi .value.live-held, .kpi .value.live-warn { color: var(--warn-ink); }
+.kpi .value.live-small { font-size: 17px; }
+.live-err { color: var(--bad-ink); font-size: 13px; }
+.live-err:empty { display: none; }
+.live-accuracy { display: flex; align-items: center; gap: 6px; margin: 0; }
+
+/* tabs: .seg from style.css, a little larger */
+.live-tabbar { display: grid; gap: 10px; }
+.live-tabs { align-self: start; justify-self: start; flex-wrap: wrap; }
+.live-tabs button { height: 36px; padding: 0 14px; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; }
+.live-tabs .badge:empty { display: none; }
+.live-tabs button[aria-selected="true"] { color: var(--accent-ink); box-shadow: inset 0 -2px 0 var(--accent), var(--shadow-1); }
+:root[data-theme="dark"] .live-tabs button[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .live-tabs button[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--accent); } }
+.live-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.live-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* cards: .card from style.css */
+.live-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+.live-card { display: flex; flex-direction: column; gap: 10px; }
+.live-card[data-class="uncovered"] { border-left: 4px solid var(--orange); }   /* not box-shadow: --shadow-1 is none in dark */
+.live-names { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.live-name { font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
+.live-plus { color: var(--muted); font-size: 12px; }
+.live-id { margin-left: auto; font: 11px var(--mono); color: var(--muted); }
+.live-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+.live-meta dt { color: var(--muted); white-space: nowrap; }
+.live-meta dd { margin: 0; color: var(--text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.live-basis-top { color: var(--text); }
+.live-time { color: var(--text-2); font-size: 12px; margin-left: 4px; }
+.live-summary { font-size: 14px; display: grid; gap: 2px; padding: 10px 12px; background: var(--surface-2); border-radius: var(--radius-sm); }
+.live-summary strong { font-weight: 700; }
+.live-evidence { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 3px; }
+.live-evidence li { overflow-wrap: anywhere; }
+.live-evidence a { color: var(--text); text-decoration: none; font-weight: 600; }
+.live-evidence a:hover { color: var(--accent-ink); text-decoration: underline; }
+.live-dom { color: var(--muted); font-size: 12px; }
+
+/* Korean coverage badges: .badge variants from style.css plus two roles */
+.badge.live-none { background: var(--orange-soft); color: var(--orange-ink); }
+.badge.live-bad { background: var(--bad-soft); color: var(--bad-ink); }
+
+/* tables: .rank-table from style.css */
+.rank-table tr.live-grp td { background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 700; height: 32px; cursor: default; }
+.rank-table td.live-name-cell { font-weight: 650; }
+.live-ready { border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 36px 16px; text-align: center; }
+.live-ready .live-big { font-size: 22px; font-weight: 800; }
+.live-ready .t-hint { display: block; margin-top: 6px; }
+
+/* key detail: .d-title / .d-sec / .chips from style.css */
+.live-chart { width: 100%; height: auto; display: block; overflow: visible; }
+.live-chart text { fill: var(--muted); font-size: 10px; font-family: var(--mono); }
+.live-chart .live-gridline { stroke: var(--grid); stroke-width: 1; }
+.live-chart .live-bar { fill: var(--accent); }
+.live-chart .r72 { stroke: var(--orange); fill: none; stroke-width: 1.6; }
+.live-chart .r168 { stroke: var(--accent); fill: none; stroke-width: 2.2; }
+.live-chart .r720 { stroke: var(--ctx); fill: none; stroke-width: 1.6; stroke-dasharray: 4 3; }
+.live-detail-list { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 3px; }
+.live-detail-list li { overflow-wrap: anywhere; }
+.live-detail-list a { color: var(--text); }
+
+/* questions: .ask from style.css */
+.live-answer { font-size: 14px; margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.live-answer .live-mode { color: var(--muted); font-size: 12px; white-space: normal; }
+.live-answer ol { margin: 6px 0 0; padding-left: 18px; font-size: 12px; white-space: normal; }
+
+@media (max-width: 860px) {
+  .live-cards { grid-template-columns: 1fr; }
+  .live-demo-banner { font-size: 18px; }
+}
+/* Shared keyword tools keep the live dashboard's card spacing and mobile width. */
+.live-features { display: grid; gap: 20px; margin-top: 24px; }
+.live-features > * { min-width: 0; }

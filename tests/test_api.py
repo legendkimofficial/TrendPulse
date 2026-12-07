@@ -51,7 +51,7 @@ class ApiTest(unittest.TestCase):
         self.assertTrue(res["citations"])
 
     def test_demo_endpoint(self):
-        res = self.client.post("/api/demo")
+        res = self.client.post("/api/demo", json={})
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.get_json()["demo"]["keyword"], "scalia")
 
