@@ -59,14 +59,60 @@ class LockTest(unittest.TestCase):
                 pass
         self.assertTrue(os.path.exists(self.path))          # someone else's lock is left alone
 
-    def test_lock_older_than_30_minutes_is_replaced(self):
-        self.write(os.getpid(), minutes_old=31)
+    def test_live_lock_is_never_replaced_because_of_age(self):
+        for age in (29, 31, 24 * 60):
+            with self.subTest(minutes_old=age):
+                self.write(os.getpid(), minutes_old=age)
+                with self.assertRaises(U.LockBusy):
+                    with U.Lock(self.path):
+                        pass
+                self.assertEqual(U.lock_pid(self.path), os.getpid())
+        os.remove(self.path)
+        with U.Lock(self.path):                         # failed acquisitions released their OS guard
+            pass
+
+    def child(self, body):
+        code = ("import os, sys\n"
+                "sys.path.insert(0, sys.argv[1])\n"
+                "from gkg_live_update import Lock, LockBusy\n" + body)
+        return subprocess.run([sys.executable, "-c", code, os.path.abspath(os.path.join(ROOT, "scripts")), self.path],
+                              capture_output=True, text=True, timeout=10)
+
+    def test_os_guard_blocks_another_process_even_if_metadata_is_removed(self):
+        with U.Lock(self.path):
+            os.remove(self.path)
+            p = self.child("try:\n    with Lock(sys.argv[2]): pass\nexcept LockBusy:\n    sys.exit(3)\n")
+            self.assertEqual(p.returncode, 3, p.stderr)
+        with U.Lock(self.path):                         # the first owner's release is safe and complete
+            pass
+
+    def test_abrupt_process_exit_releases_os_guard(self):
+        p = self.child("with Lock(sys.argv[2]):\n    os._exit(0)\n")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue(os.path.exists(self.path))
+        with U.Lock(self.path):                         # dead metadata recovered without waiting 30 minutes
+            self.assertEqual(U.lock_pid(self.path), os.getpid())
+
+    def test_release_preserves_replacement_metadata(self):
+        replacement = f"pid {os.getpid()} at replacement token another-owner\n"
+        with U.Lock(self.path):
+            with open(self.path, "w", encoding="utf-8") as f:
+                f.write(replacement)
+        with open(self.path, encoding="utf-8") as f:
+            self.assertEqual(f.read(), replacement)
+        os.remove(self.path)
         with U.Lock(self.path):
             pass
-        self.write(os.getpid(), minutes_old=29)
-        with self.assertRaises(U.LockBusy):
-            with U.Lock(self.path):
-                pass
+
+    def test_same_instance_cannot_be_reentered(self):
+        lock = U.Lock(self.path)
+        with lock:
+            with self.assertRaises(U.LockBusy):
+                lock.__enter__()
+            with self.assertRaises(U.LockBusy):
+                with U.Lock(self.path):
+                    pass
+        lock.__exit__()                                 # releasing twice is harmless
 
     def test_lock_without_pid_uses_age_only(self):
         open(self.path, "w").close()

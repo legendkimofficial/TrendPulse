@@ -21,10 +21,11 @@ Otherwise it is downloaded to <stream>/late/ (not slim/, which holds exactly wha
 the engine is not changed, and <stream>/late_slots.jsonl records it as "늦게 도착, 미반영"
 (status late_not_applied). Both cases are also in the run report (missing_retry).
 
-A slot whose download failed (not 404) stops that stream at that slot; the next run retries it. A lock file
-(data/gdelt_live/live_update.lock, created with O_EXCL) keeps two runs from overlapping; a
-lock whose pid is not running, or older than --stale-minutes (default 30), is treated as left over
-from a crash and replaced.
+A slot whose download failed (not 404) stops that stream at that slot; the next run retries it.
+An OS lock on data/gdelt_live/live_update.lock.guard keeps two runs from overlapping, including long
+catch-ups. live_update.lock records its owner; a dead owner's metadata can be recovered immediately,
+and metadata without a PID after --stale-minutes (default 30). A live owner's lock is never reclaimed
+because of its age. The guard file stays on disk; the OS releases its lock when the process exits.
 
   python scripts/gkg_live_update.py --init-start 2026-11-27      # first run (no state yet)
   python scripts/gkg_live_update.py                              # every later run
@@ -42,10 +43,12 @@ are written atomically (python app_gkg.py reads only these files).
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import sys
 import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -58,7 +61,7 @@ from trendpulse.gkg_live import SlotReader, load_state, save_state  # noqa: E402
 
 SLOT = timedelta(minutes=15)
 LASTUPDATE = {"en": "lastupdate.txt", "ko": "lastupdate-translation.txt"}
-STALE_MINUTES = 30.0      # a lock older than this (or whose pid is gone) is left over from a crash
+STALE_MINUTES = 30.0      # recovery age for legacy lock metadata without a readable owner PID
 RETRY_HOURS = 24          # .missing slots this recent are asked for again on every run
 
 
@@ -73,13 +76,22 @@ def pid_alive(pid: int) -> bool:
         return False
     if os.name == "nt":
         import ctypes
-        k32 = ctypes.windll.kernel32
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+        k32.GetExitCodeProcess.restype = wintypes.BOOL
+        k32.CloseHandle.argtypes = (wintypes.HANDLE,)
+        k32.CloseHandle.restype = wintypes.BOOL
         h = k32.OpenProcess(0x1000, False, pid)           # PROCESS_QUERY_LIMITED_INFORMATION
         if not h:
-            return ctypes.GetLastError() == 5             # access denied: exists but not ours
+            return ctypes.get_last_error() != 87          # ERROR_INVALID_PARAMETER: no such process
         try:
-            code = ctypes.c_ulong()
-            return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259   # STILL_ACTIVE
+            code = wintypes.DWORD()
+            if not k32.GetExitCodeProcess(h, ctypes.byref(code)):
+                return True                              # uncertain ownership: do not steal the lock
+            return code.value == 259                      # STILL_ACTIVE
         finally:
             k32.CloseHandle(h)
     try:
@@ -102,41 +114,95 @@ def lock_pid(path: str) -> int | None:
 
 
 class Lock:
-    """Exclusive lock file holding "pid <n> at <time>". An existing lock is stale and replaced when its
-    pid is not running or it is older than stale_minutes (default 30; a run takes 1-4 minutes)."""
+    """OS-backed exclusion plus owner metadata, with legacy stale-lock recovery.
+
+    The guard is never unlinked: deleting an OS-locked file could let a contender lock a different
+    inode on POSIX. A unique metadata token prevents a former owner from deleting a replacement.
+    """
 
     def __init__(self, path: str, stale_minutes: float = STALE_MINUTES, stale_hours: float | None = None) -> None:
         self.path = path
         self.stale = stale_hours * 3600 if stale_hours is not None else stale_minutes * 60
         self.held = False
+        self._guard = None
+        self._owner = None
+
+    def _acquire_guard(self):
+        guard = open(self.path + ".guard", "a+b")
+        try:
+            guard.seek(0)
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(guard.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(guard.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            guard.close()
+            if exc.errno in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                raise LockBusy(f"another update is running (lock {self.path})") from exc
+            raise
+        self._guard = guard
+
+    def _release_guard(self):
+        guard, self._guard = self._guard, None
+        if guard is not None:
+            try:
+                guard.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(guard.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(guard.fileno(), fcntl.LOCK_UN)
+            finally:
+                guard.close()
 
     def __enter__(self):
+        if self.held:
+            raise LockBusy(f"this lock is already held ({self.path})")
         os.makedirs(os.path.dirname(os.path.abspath(self.path)), exist_ok=True)
-        for attempt in (1, 2):
-            try:
-                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            except FileExistsError:
+        self._acquire_guard()
+        try:
+            for attempt in (1, 2):
                 try:
-                    age = time.time() - os.path.getmtime(self.path)
-                except FileNotFoundError:                   # released meanwhile
-                    continue
-                pid = lock_pid(self.path)
-                dead = pid is not None and not pid_alive(pid)
-                if attempt == 1 and (dead or age > self.stale):
-                    why = f"pid {pid} not running" if dead else f"{age / 60:.0f} min old"
-                    print(f"[lock] replacing stale lock ({why})")
-                    os.remove(self.path)
-                    continue
-                raise LockBusy(f"another update is running (lock {self.path}, pid {pid}, {age:.0f} s old)")
-            with os.fdopen(fd, "w") as f:
-                f.write(f"pid {os.getpid()} at {datetime.now(timezone.utc).isoformat()}\n")
-            self.held = True
-            return self
+                    fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                except FileExistsError:
+                    try:
+                        age = time.time() - os.path.getmtime(self.path)
+                    except FileNotFoundError:
+                        continue
+                    pid = lock_pid(self.path)
+                    dead = pid is not None and not pid_alive(pid)
+                    if attempt == 1 and (dead or (pid is None and age > self.stale)):
+                        why = f"pid {pid} not running" if dead else f"unowned, {age / 60:.0f} min old"
+                        print(f"[lock] replacing stale lock ({why})")
+                        os.remove(self.path)
+                        continue
+                    raise LockBusy(f"another update is running (lock {self.path}, pid {pid}, {age:.0f} s old)")
+                self._owner = f"pid {os.getpid()} at {datetime.now(timezone.utc).isoformat()} token {uuid.uuid4().hex}\n"
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write(self._owner)
+                self.held = True
+                return self
+            raise LockBusy(f"lock changed while acquiring it ({self.path})")
+        except BaseException:
+            self._release_guard()
+            raise
 
     def __exit__(self, *exc):
-        if self.held:
-            os.remove(self.path)
+        try:
+            if self.held:
+                try:
+                    with open(self.path, encoding="utf-8") as f:
+                        owned = f.read() == self._owner
+                    if owned:
+                        os.remove(self.path)
+                except FileNotFoundError:
+                    pass
+        finally:
             self.held = False
+            self._release_guard()
 
 
 def stamp_of(t: datetime) -> str:

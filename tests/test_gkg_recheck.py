@@ -112,6 +112,60 @@ class RecheckTest(unittest.TestCase):
         rows = [{"event_id": "C-x", "keys": ["P:kim"], "surge_time": S, "class": "none_within_7d"}]
         self.assertEqual(self.make(FakeWeb()).run(rows)["C-x"]["cached"], True)
 
+    def test_wikidata_zero_is_refreshed_after_six_hours(self):
+        class InvalidLlm:
+            def cached_terms(self, *args):
+                return {"status": "invalid"}
+
+            korean_terms = cached_terms
+
+        for llm in (None, InvalidLlm()):
+            with self.subTest(llm_fallback=llm is not None):
+                now = [NOW]
+                web = FakeWeb(search={"kim": "Q3"}, labels={"Q3": "김"}, feeds={'"김"': rss([])})
+                cache = os.path.join(self.dir, "invalid" if llm else "no_llm")
+                rc = R.Rechecker(cache, fetch=web, sleep=lambda _: None, clock=lambda: now[0], llm=llm)
+                rows = [{"event_id": "E1", "keys": ["P:kim"], "surge_time": S}]
+                first = rc.run(rows, all_classes=True)["E1"]
+                self.assertEqual((first["term_source"], first["count"]), ("wikidata_ko", 0))
+                n = len(web.calls)
+                now[0] += R.ZERO_REFRESH_SECONDS - 1
+                self.assertTrue(rc.run(rows, all_classes=True)["E1"]["cached"])
+                self.assertEqual(len(web.calls), n)
+                web.feeds['"김"'] = rss([("new Korean coverage", NOW + H, "a")])
+                now[0] += 2
+                updated = rc.run(rows, all_classes=True)["E1"]
+                self.assertEqual((updated["count"], updated["cached"]), (1, False))
+                self.assertEqual(len(web.calls), n + 1)           # Korean label reused; RSS searched again
+
+    def test_expired_zero_is_not_served_when_refresh_is_limited_or_fails(self):
+        now = [NOW]
+        web = FakeWeb(search={"kim": "Q3"}, labels={"Q3": "김"}, feeds={'"김"': rss([])})
+        rc = R.Rechecker(self.dir, fetch=web, sleep=lambda _: None, clock=lambda: now[0])
+        rows = [{"event_id": "E1", "keys": ["P:kim"], "surge_time": S}]
+        rc.run(rows, all_classes=True)
+        now[0] += R.ZERO_REFRESH_SECONDS + 1
+        rc.max_events = 0
+        waiting = rc.run(rows, all_classes=True)["E1"]
+        self.assertEqual(waiting["status"], "not_checked_limit")
+        self.assertNotIn("count", waiting)
+        rc.max_events = 1
+        web.feeds['"김"'] = OSError("RSS unavailable")
+        failed = rc.run(rows, all_classes=True)["E1"]
+        self.assertEqual(failed["status"], "check_failed")
+        self.assertNotIn("count", failed)
+
+    def test_closed_window_zero_remains_cached(self):
+        now = S + 8 * D
+        web = FakeWeb(search={"kim": "Q3"}, labels={"Q3": "김"}, feeds={'"김"': rss([])})
+        rc = R.Rechecker(self.dir, fetch=web, sleep=lambda _: None, clock=lambda: now)
+        first = rc.check_key("P:kim", S)
+        self.assertFalse(first["window_open"])
+        n = len(web.calls)
+        now += 2 * D
+        self.assertTrue(rc.check_key("P:kim", S)["cached"])
+        self.assertEqual(len(web.calls), n)
+
     def test_old_cache_entries_with_event_ids_are_found(self):
         old = {"status": "ok", "term": "박", "term_source": "wikidata_ko", "count": 4, "articles": []}
         c = R.JsonCache(os.path.join(self.dir, "rss_recheck.json"))

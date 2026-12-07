@@ -167,7 +167,10 @@ def validate(raw: dict, k_max: int, vocab: set[str] | None = None) -> tuple[Rule
         raise RuleError("keywords는 목록이어야 합니다.")
     keywords: list[str] = []
     for kw in kws_raw[:10]:
-        norm, why = normalize_keyword(kw)
+        exact = " ".join(str(kw).split()).casefold()
+        # Other stream adapters may count full entity names, Unicode names, or short
+        # names that the HuffPost tokenizer cannot produce. Accept their own vocabulary.
+        norm, why = (exact, None) if vocab is not None and exact in vocab else normalize_keyword(kw)
         if why:
             w.append(why)
         if norm and norm not in keywords:
@@ -505,8 +508,9 @@ class AlertBook:
             st = self._state.get(rule.id)
             if st is None:
                 continue
-            if self.status(rule) != "감시 중":
-                st["inside"].update((w, self._snap) for w, r in ranks.items() if r <= rule.top)
+            if self.status(rule) != "감시 중" and not rule.paused:
+                view = _with_hidden_words(ranks)
+                st["inside"].update((w, self._snap) for w, (r, _) in view.items() if r <= rule.top)
                 continue
             fired = 0
             hits: list[tuple[str, str, dict]] = []
@@ -555,6 +559,10 @@ class AlertBook:
                         if w not in st["on"]:
                             hits.append((w, f"최근 {rule.window_days}일 {n}건", {"count": n}, n))
                 st["on"] = now_on
+            if rule.paused:
+                # Track all trigger conditions while snoozed, including absorbed words,
+                # so resuming cannot replay changes that happened during the pause.
+                continue
             hits.sort(key=lambda h: -h[3])                     # strongest first
             if st["day"][0] != day:
                 st["day"] = (day, 0)
@@ -587,6 +595,20 @@ class AlertBook:
 MAX_BACKTEST_DAYS = 90
 
 
+class _PreviewBook(AlertBook):
+    """Full-run statistics alongside the bounded recent-alert history."""
+
+    def __init__(self, source):
+        super().__init__(source)
+        self.total = 0
+        self.keywords: set[str] = set()
+
+    def _fire(self, rule, w, detail, extra, t, today):
+        super()._fire(rule, w, detail, extra, t, today)
+        self.total += 1
+        self.keywords.add(w)
+
+
 def backtest(source, raw: dict, days: int = 30) -> dict:
     """What ``raw`` would have done if it had been armed ``days`` stream days ago.
 
@@ -602,14 +624,14 @@ def backtest(source, raw: dict, days: int = 30) -> dict:
     days = max(1, min(int(days), MAX_BACKTEST_DAYS))
     t0 = time.monotonic()
     copy, run, start, end = replay(days)
-    book = AlertBook(copy).attach()
+    book = _PreviewBook(copy).attach()
     rule, _ = book.add(dict(raw))
     run()
     fired = book.alerts
     span = max(1, _ord(end) - _ord(start))
-    return {"days": days, "from": start, "to": end, "count": len(fired),
-            "per_day": round(len(fired) / span, 2),
-            "keywords": len({a["keyword"] for a in fired}),
+    return {"days": days, "from": start, "to": end, "count": book.total,
+            "per_day": round(book.total / span, 2),
+            "keywords": len(book.keywords),
             "alerts": [{"date": a["date"], "keyword": a["keyword"], "detail": a["detail"]} for a in fired[-8:]],
             "description": describe(rule), "seconds": round(time.monotonic() - t0, 2)}
 

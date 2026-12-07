@@ -14,8 +14,8 @@
 Safety: the server fetches a URL typed into the dashboard, so it refuses schemes
 other than http(s), URLs with user:password@, and hosts that resolve to private,
 loopback, link-local or reserved addresses (SSRF), and re-checks every redirect.
-DNS can still change between the check and the connection (rebinding); that is
-acceptable for a dashboard bound to 127.0.0.1, not for a public server.
+Connections use the checked IP, so a second DNS answer cannot redirect the request.
+One absolute deadline covers DNS, connection setup, redirects, headers, and body.
 Feeds that declare XML entities are refused (entity-expansion attacks).
 Page text is untrusted: it only reaches the model as numbered data, and nothing
 the model returns is executed -- it is only matched against the headlines.
@@ -24,10 +24,13 @@ from __future__ import annotations
 
 import html
 import http.client
+import io
 import ipaddress
+import queue
 import re
 import socket
 import ssl
+import threading
 import time
 import unicodedata
 import urllib.error
@@ -66,6 +69,89 @@ class SiteError(Exception):
 _IPV6_REFUSED = [ipaddress.ip_network(n) for n in ("2002::/16", "2001::/32")]   # 6to4, Teredo
 _SAFE_PATH = "/%:@!$&'()*+,;=-._~"
 _SAFE_QUERY = _SAFE_PATH + "?"
+_DNS_SLOTS = threading.BoundedSemaphore(4)  # abandoned OS DNS lookups cannot create unlimited threads
+
+
+def _remaining(deadline: float) -> float:
+    seconds = deadline - time.monotonic()
+    if seconds <= 0:
+        raise TimeoutError("site fetch deadline exceeded")
+    return seconds
+
+
+def _resolve_before(resolver: Callable, deadline: float, *args, **kwargs):
+    """Wait for DNS only until the request deadline. OS resolvers cannot be cancelled;
+    late workers only finish DNS, and the semaphore bounds their number."""
+    slots = _DNS_SLOTS
+    if not slots.acquire(timeout=_remaining(deadline)):
+        raise TimeoutError("DNS lookup deadline exceeded")
+    result = queue.Queue(maxsize=1)
+
+    def run():
+        try:
+            try:
+                value = (True, resolver(*args, **kwargs))
+            except Exception as exc:
+                value = (False, exc)
+            result.put_nowait(value)
+        finally:
+            slots.release()
+
+    try:
+        threading.Thread(target=run, name="trendpulse-site-dns", daemon=True).start()
+    except Exception:
+        slots.release()
+        raise
+    try:
+        ok, value = result.get(timeout=_remaining(deadline))
+    except queue.Empty:
+        raise TimeoutError("DNS lookup deadline exceeded") from None
+    if not ok:
+        raise value
+    return value
+
+
+class _DeadlineReader(io.RawIOBase):
+    """Reset the timeout before each socket read, including reads hidden in header parsing."""
+
+    def __init__(self, sock, deadline: float):
+        self._sock = sock
+        self._deadline = deadline
+        # The socket file keeps its descriptor alive when HTTPConnection closes a
+        # Connection: close socket before the response body has been consumed.
+        self._raw = sock.makefile("rb", buffering=0)
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        self._sock.settimeout(_remaining(self._deadline))
+        return self._raw.readinto(buffer)
+
+    def close(self):
+        if not self.closed:
+            try:
+                self._raw.close()
+            finally:
+                super().close()
+
+
+class _DeadlineSocket:
+    def __init__(self, sock, deadline: float):
+        self._sock = sock
+        self._deadline = deadline
+
+    def __getattr__(self, name):
+        return getattr(self._sock, name)
+
+    def sendall(self, data):
+        self._sock.settimeout(_remaining(self._deadline))
+        return self._sock.sendall(data)
+
+    def makefile(self, mode="rb"):
+        if mode != "rb":
+            raise ValueError("HTTP response reader must be binary")
+        return io.BufferedReader(_DeadlineReader(self._sock, self._deadline))
 
 
 def _ip_allowed(raw: str) -> bool:
@@ -124,24 +210,33 @@ def check_url(url: str, resolver: Callable = socket.getaddrinfo) -> urllib.parse
 class _PinnedHTTP(http.client.HTTPConnection):
     """HTTP to a pre-vetted IP; the Host header still names the site."""
 
-    def __init__(self, host: str, ip: str, **kw):
+    def __init__(self, host: str, ip: str, deadline: float, **kw):
         super().__init__(host, **kw)
         self._ip = ip
+        self._deadline = deadline
 
     def connect(self):
-        self.sock = socket.create_connection((self._ip, self.port), self.timeout)
+        sock = socket.create_connection((self._ip, self.port), _remaining(self._deadline))
+        self.sock = _DeadlineSocket(sock, self._deadline)
 
 
 class _PinnedHTTPS(http.client.HTTPSConnection):
     """HTTPS to a pre-vetted IP; SNI and certificate checks use the site's name."""
 
-    def __init__(self, host: str, ip: str, **kw):
+    def __init__(self, host: str, ip: str, deadline: float, **kw):
         super().__init__(host, context=ssl.create_default_context(), **kw)
         self._ip = ip
+        self._deadline = deadline
 
     def connect(self):
-        sock = socket.create_connection((self._ip, self.port), self.timeout)
-        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+        sock = socket.create_connection((self._ip, self.port), _remaining(self._deadline))
+        try:
+            sock.settimeout(_remaining(self._deadline))
+            secured = self._context.wrap_socket(sock, server_hostname=self.host)
+        except Exception:
+            sock.close()
+            raise
+        self.sock = _DeadlineSocket(secured, self._deadline)
 
 
 def _target(parts: urllib.parse.SplitResult) -> str:
@@ -158,12 +253,14 @@ def fetch(url: str, max_bytes: int = MAX_BYTES, resolver: Callable = socket.geta
     deadline = time.monotonic() + timeout
     current = url
     for _ in range(MAX_REDIRECTS + 1):
-        parts, ip = vet(current, resolver)
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
+        try:
+            parts, ip = vet(current, lambda *a, **kw: _resolve_before(resolver, deadline, *a, **kw))
+            remaining = _remaining(deadline)
+        except TimeoutError:
             raise SiteError(f"사이트가 {timeout:.0f}초 안에 응답하지 않았습니다.", 504)
         cls = _PinnedHTTPS if parts.scheme == "https" else _PinnedHTTP
-        conn = cls(parts.hostname, ip, port=parts.port, timeout=remaining)
+        conn = cls(parts.hostname, ip, deadline, port=parts.port, timeout=remaining)
+        resp = None
         try:
             conn.request("GET", _target(parts), headers={
                 "User-Agent": USER_AGENT, "Accept-Encoding": "identity",
@@ -199,6 +296,8 @@ def fetch(url: str, max_bytes: int = MAX_BYTES, resolver: Callable = socket.geta
             # timeouts, refused connections, TLS errors, bad status lines, truncated bodies ...
             raise SiteError(f"사이트에 연결하지 못했습니다: {type(exc).__name__} {str(exc)[:120]}", 502) from None
         finally:
+            if resp is not None:
+                resp.close()
             conn.close()
     raise SiteError("리디렉션이 너무 많습니다.", 502)
 
@@ -516,7 +615,16 @@ LLM_SYSTEM = """너는 뉴스 제목 목록에서 화제 키워드를 뽑는 도
 
 def _contains(keyword: str, title: str) -> bool:
     k, t = _norm(keyword), _norm(title)
-    return bool(k) and (k in t or k.replace(" ", "") in t.replace(" ", ""))
+    if not k:
+        return False
+    if re.search(r"[a-z0-9]", k):
+        # An English keyword must occur as a complete expression: AI in "said",
+        # war in "awards", or New York in "NewYork" is not headline evidence.
+        # Keep the boundary after punctuation too: "U.S." in "U.S.S.R."
+        # is not evidence about the United States.
+        return re.search(r"(?<!\w)" + re.escape(k) + r"(?!\w)", t) is not None
+    # Korean compounds are often written with different spacing in headlines.
+    return k.replace(" ", "") in t.replace(" ", "")
 
 
 def llm_keywords(items: list[dict], prov: dict, k: int = 15, post: Callable = llm.post) -> dict:

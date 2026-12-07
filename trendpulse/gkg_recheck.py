@@ -123,7 +123,7 @@ class _Http:
 RETRY_WAITS = (2.0, 4.0, 8.0)
 RETRY_AFTER_MAX = 20.0      # a longer Retry-After is not waited for (the lookup fails, retried next run)
 BUDGET_SECONDS = 180.0      # all rechecks of one run
-ZERO_REFRESH_SECONDS = 6 * 3600   # a cached LLM-term count of 0 whose window was still open is searched again
+ZERO_REFRESH_SECONDS = 6 * 3600   # a cached count of 0 whose window was still open is searched again
                                   # after this (the card status is v3: 0 -> 미보도 추정 must not freeze)
 
 
@@ -294,16 +294,16 @@ class Rechecker:
         return None, lt
 
     def _wiki_cached(self, key: str, surge_time: float) -> dict | None:
-        """The cached Wikidata-term result of (key, surge_time). An entry stored under the old key form
-        (version|event id|key|surge) is copied to the new key the first time it is looked up."""
+        """A fresh cached Wikidata-term result of (key, surge_time). Open-window zero counts expire
+        just like LLM-term results. Old event-id cache keys are migrated on their first lookup."""
         got = self.cache.get(rss_cache_key(key, surge_time))
         if got is not None:
-            return got
+            return self._fresh(got)
         head, tail = f"{RSS_QUERY_VERSION}|", f"|{key}|{surge_time}"
         for k, v in list(self.cache.data.items()):
             if k.startswith(head) and k.endswith(tail) and k.count("|") == 3 + key.count("|"):
                 self.cache.set(rss_cache_key(key, surge_time), v)
-                return v
+                return self._fresh(v)
         return None
 
     def check_key(self, key: str, surge_time: float, row_id: str | None = None, row: dict | None = None) -> dict:
