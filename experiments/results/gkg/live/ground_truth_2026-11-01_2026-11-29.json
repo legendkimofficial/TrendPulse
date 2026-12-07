@@ -1,0 +1,252 @@
+{
+  "command": "python.exe scripts/gkg_ground_truth.py --start 2026-11-01 --end 2026-11-29",
+  "run_at_utc": "2026-11-30T11:52:43Z",
+  "range": [
+    "2026-11-01",
+    "2026-11-29"
+  ],
+  "rules": {
+    "path": "rules/live_rules_v1.yaml",
+    "sha256": "8d732523fb2fd68da0a377450cc5c767c4a10989d652c55a7f5d9522f1d7e0dd",
+    "usgs_magnitude_min": 6.0,
+    "gdacs_alert_levels": [
+      "orange",
+      "red"
+    ],
+    "dedup_hours": 1.0,
+    "dedup_km": 100.0,
+    "exclude_gdacs_types": [
+      "DR"
+    ]
+  },
+  "eval_start_utc": "2026-11-01",
+  "sources": {
+    "usgs": {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventtype=earthquake&orderby=time-asc&starttime=2026-11-01T00%3A00%3A00&endtime=2026-11-29T23%3A59%3A59.999&minmagnitude=6.0",
+      "file": "data/gdelt_live/ground_truth_raw/2026-11-01_2026-11-29/usgs.geojson",
+      "bytes": 9246,
+      "sha256": "a7ef2b1aec098d84a529fb08780a74a01c09827e5eadd62a7a20576d7ccc6cfe",
+      "count": 11
+    },
+    "gdacs_pages": [
+      {
+        "url": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&fromDate=2026-11-01&toDate=2026-11-29&alertlevel=Orange;Red&pagenumber=1",
+        "file": "data/gdelt_live/ground_truth_raw/2026-11-01_2026-11-29/gdacs_p1.json",
+        "bytes": 12237,
+        "sha256": "34231e3a395a2e97bf3ad1f607b05468d1c658481500d6d381b4f48dfacc5887",
+        "count": 5
+      }
+    ]
+  },
+  "notes": [
+    "GDACS returns events active in the range; occurrence = fromdate, taken as UTC",
+    "GDACS event types requested: EQ;TC;FL;VO;DR;WF"
+  ],
+  "counts": {
+    "usgs": 11,
+    "gdacs": 5,
+    "gdacs_by_type_alert": {
+      "DR/Orange": 4,
+      "TC/Red": 1
+    },
+    "gdacs_earthquakes_merged_into_usgs": 0,
+    "excluded": 4,
+    "total_after_dedup_and_exclusions": 12,
+    "occurred_in_range": 12,
+    "by_type": {
+      "tropical_cyclone": 1,
+      "earthquake": 11
+    }
+  },
+  "merged": [],
+  "excluded": [
+    {
+      "id": "gdacs:DR:1023877",
+      "reason": "gdacs type DR excluded"
+    },
+    {
+      "id": "gdacs:DR:1018332",
+      "reason": "gdacs type DR excluded"
+    },
+    {
+      "id": "gdacs:DR:1027449",
+      "reason": "gdacs type DR excluded"
+    },
+    {
+      "id": "gdacs:DR:1027450",
+      "reason": "gdacs type DR excluded"
+    }
+  ],
+  "events": [
+    {
+      "id": "gdacs:TC:1001346",
+      "source": "gdacs",
+      "type": "tropical_cyclone",
+      "gdacs_type": "TC",
+      "time": 1793491200.0,
+      "to_time": 1793685600.0,
+      "lat": 15.8,
+      "lon": 80.2,
+      "alert_level": "Red",
+      "episode_id": 10,
+      "title": "Tropical Cyclone MURASU-26",
+      "url": "https://www.gdacs.org/report.aspx?eventid=1001346&episodeid=10&eventtype=TC",
+      "occurred_utc": "2026-11-01T00:00:00Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us7000tupl",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1793533624.007,
+      "lat": -14.1881,
+      "lon": 165.8237,
+      "magnitude": 6,
+      "title": "M 6.0 - 164 km NW of Port-Olry, Vanuatu",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tupl",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-01T11:47:04Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us7000tw8r",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1793899305.397,
+      "lat": -21.1407,
+      "lon": -178.6552,
+      "magnitude": 6.1,
+      "title": "M 6.1 - Fiji region",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tw8r",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-05T17:21:45Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us7000twg9",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1793961567.869,
+      "lat": 34.9677,
+      "lon": 142.1175,
+      "magnitude": 6.1,
+      "title": "M 6.1 - 144 km SE of Hasaki, Japan",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000twg9",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-06T10:39:27Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us7000tx16",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1794195299.466,
+      "lat": -10.8669,
+      "lon": 165.5616,
+      "magnitude": 6.4,
+      "title": "M 6.4 - 30 km WSW of Lata, Solomon Islands",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tx16",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-09T03:34:59Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us7000tymu",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1794863480.489,
+      "lat": -6.0196,
+      "lon": 131.4829,
+      "magnitude": 6.6,
+      "title": "M 6.6 - 147 km WSW of Tual, Indonesia",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tymu",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-16T21:11:20Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us7000tz37",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1795029263.203,
+      "lat": -57.5192,
+      "lon": -146.8744,
+      "magnitude": 6,
+      "title": "M 6.0 - Pacific-Antarctic Ridge",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tz37",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-18T19:14:23Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us6000ucfm",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1795219761.81,
+      "lat": -10.8889,
+      "lon": -75.966,
+      "magnitude": 6.7,
+      "title": "M 6.7 - 7 km ENE of Carhuamayo, Peru",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucfm",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-21T00:09:21Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us6000ucij",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1795254129.12,
+      "lat": -7.7324,
+      "lon": 127.5407,
+      "magnitude": 6.8,
+      "title": "M 6.8 - 105 km NE of Lospalos, Timor Leste",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucij",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-21T09:42:09Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us6000ucvm",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1795401658.052,
+      "lat": -13.5846,
+      "lon": 172.2672,
+      "magnitude": 6.5,
+      "title": "M 6.5 - Vanuatu region",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucvm",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-23T02:40:58Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us6000ud6h",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1795518374.036,
+      "lat": -17.7049,
+      "lon": 65.6995,
+      "magnitude": 6.4,
+      "title": "M 6.4 - Mauritius - Reunion region",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud6h",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-24T11:06:14Z",
+      "occurred_in_range": true
+    },
+    {
+      "id": "usgs:us6000ue3p",
+      "source": "usgs",
+      "type": "earthquake",
+      "time": 1795871707.475,
+      "lat": 53.7048,
+      "lon": 157.9928,
+      "magnitude": 6.7,
+      "title": "M 6.7 - 62 km NNW of Yelizovo, Russia",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue3p",
+      "gdacs_ids": [],
+      "occurred_utc": "2026-11-28T13:15:07Z",
+      "occurred_in_range": true
+    }
+  ]
+}

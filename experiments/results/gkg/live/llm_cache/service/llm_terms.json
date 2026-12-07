@@ -1,0 +1,1816 @@
+{
+ "terms-2|O:iowa environmental council|1795424400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:56:53Z",
+  "titles": [
+   "Army Moves Detonation To Wednesday | News Radio 101.9 Big WAAX",
+   "Army Moves Detonation To Wednesday",
+   "Army Moves Detonation To Wednesday | News Radio 94.3 WSC",
+   "Army Moves Detonation To Wednesday | NewsRadio 910 WLTP",
+   "Army Moves Detonation To Wednesday | Talk Radio 105.9"
+  ],
+  "status": "ok",
+  "terms": [
+   "아이오와 환경위원회 폭발물 철거",
+   "아이오와 환경위원회 폭발물 이동"
+  ]
+ },
+ "terms-2|P:maxx morando|1795428000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:56:57Z",
+  "titles": [
+   "Pop star Miley Cyrus weds drummer Maxx Morando in California",
+   "Miley Cyrus marries Maxx Morando in California ceremony",
+   "Miley Cyrus marries Maxx Morando in California ceremony - The Ghanaian Chronicle",
+   "Miley Cyrus marries Maxx Morando in emotional ceremony attended by Billy Ray Cyrus",
+   "Elizabeth Hurley Helped Miley Cyrus and Billy Ray Reconnect Before Wedding"
+  ],
+  "status": "ok",
+  "terms": [
+   "마일리 사이러스 맥스 모란도 결혼",
+   "마일리 사이러스 캘리포니아 결혼식",
+   "빌리 레이 사이러스 재결합"
+  ]
+ },
+ "terms-2|P:ian molly meldrum|1795431600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:57:04Z",
+  "titles": [
+   "Molly Meldrum, Australian Music Television Icon and Countdown Host, Dies at 83",
+   "Strictly's Delta Goodrem says 'this is hard' as she joins stars in mourning sad death",
+   "Remembering Molly Meldrum - ABC listen",
+   "The power and the passion of Molly Meldrum",
+   "Industry titans including Kylie Minogue and Michael Bublé share unseen side to Molly Meldrum - as Jimmy Barnes details their feud after music legend's death at age 83: 'He was the enemy'"
+  ],
+  "status": "ok",
+  "terms": [
+   "몰리 멜드럼 사망",
+   "호주 음악 아이콘 몰리 멜드럼",
+   "카운트다운 진행자 몰리 멜드럼"
+  ]
+ },
+ "terms-2|P:steph parker|1795438800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:57:13Z",
+  "titles": [
+   "UK police evacuate 12,000 people from concert after 'unknown substance' release | 96.3 Jack FM | Playing What We Want",
+   "Audience evacuated from Don Toliver concert after unknown substance released in the crowd",
+   "Panic at 12,000-strong concert as suspected chemical attack sparks mass evacuation - London Business News",
+   "Don Toliver Concert in Manchester Evacuated After Suspected Tear Gas Incident",
+   "'No one checked a single bag': Questions raised over security after thousands evacuated from gig at Manchester Co-op arena"
+  ],
+  "status": "ok",
+  "terms": [
+   "맨체스터 돈 톨리버 콘서트 대피",
+   "맨체스터 콘서트 의심 화학 물질 방출",
+   "맨체스터 콘서트 1만2000명 대피"
+  ]
+ },
+ "terms-2|P:theresa may|1795446000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:57:25Z",
+  "titles": [
+   "Burnham to ignore 'stuck in the past' ex-PMs as he hails UK's EU reset",
+   "Andy Burnham says EU deal will cut cost of the weekly shop",
+   "Badenoch: Rejoining EU won't fix Britain's economic woes – POLITICO",
+   "EU deal cost savings should be passed on to consumers, says Downing Street",
+   "Early Edition: November 23, 2026"
+  ],
+  "status": "invalid",
+  "error": "no Korean search term in 'terms'",
+  "raw": "{\"terms\": [\"테레사 메이 EU 합의\", \"영국 EU 재가입 경제 영향\", \"영국 EU 합의 소비자 비용\"]}"
+ },
+ "terms-2|L:palm springs, california, united states|1795460400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:57:29Z",
+  "titles": [
+   "Billy Ray Cyrus Attends Daughter Miley's Wedding With Girlfriend Elizabeth Hurley",
+   "Miley Marries Maxx Morando In 'Beautiful' Wedding Ceremony",
+   "ABC Music News - Mixx 99.3",
+   "ABC News Entertainment - Mixx 99.3",
+   "Miley Cyrus, Maxx Morando exchange vows in intimate wedding"
+  ],
+  "status": "ok",
+  "terms": [
+   "빌리 레이 사이러스 딸 마일리 결혼식",
+   "마일리 사이러스 결혼",
+   "마일리 사이러스 맥선 모란도 결혼식"
+  ]
+ },
+ "terms-2|O:confederation of british industry|1795464000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:57:46Z",
+  "titles": [
+   "Badenoch calls for 'economic revolution' rather than reopening Brexit debate",
+   "Andy Burnham denies new deal is 'prelude' to referendum on UK's return to EU",
+   "Badenoch calls for 'economic revolution' rather than reopening Brexit debate | Harwich and Manningtree Standard",
+   "Andy Burnham denies new deal is 'prelude' to referendum on UK's return to EU | Harwich and Manningtree Standard",
+   "Badenoch calls for 'economic revolution' rather than reopening Brexit debate | Wilts and Gloucestershire Standard"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 경제 혁명 주장",
+   "영국 브렉시트 재개 반대"
+  ]
+ },
+ "terms-2|L:northlake, louisiana, united states|1795471200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:57:51Z",
+  "titles": [
+   "Louisiana Man Charged For Nature Trail Killing And Fatally Shooting Coworker With Crossbow",
+   "Louisiana Man Charged For Nature Trail Killing And Fatally Shooting Coworker With Crossbow | Talk Radio 105.9",
+   "Louisiana Man Charged For Nature Trail Killing And Fatally Shooting Coworker With Crossbow | Magic 107.7",
+   "Louisiana Man Charged For Nature Trail Killing And Fatally Shooting Coworker With Crossbow | NewsTalk WMEQ",
+   "Flock cameras credited in connecting recent Northshore murders"
+  ],
+  "status": "ok",
+  "terms": [
+   "루이지애나 노스레이크 자연센터 크로스보우 살인",
+   "펄리버 카운티 크로스보우 동료 살해",
+   "노스레이크 자연센터 크로스보우 살인 사건"
+  ]
+ },
+ "terms-2|O:national health interview|1795478400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:57:58Z",
+  "titles": [
+   "Sleeping longer linked to higher mortality rates for those with heart disease",
+   "Long Sleep Tied To 50% Higher Death Risk For Heart Patients",
+   "Heart Disease Patients Who Slept Nine or More Hours Had 51% Higher Death Risk Over About 15 Years",
+   "Rural residents with disabilities face greater barriers to health care, study finds"
+  ],
+  "status": "ok",
+  "terms": [
+   "심장질환 환자 수면 시간 사망 위험",
+   "심장질환 환자 장시간 수면 사망 위험",
+   "심장질환 환자 수면 9시간 이상 사망 위험"
+  ]
+ },
+ "terms-2|P:rodney johnson|1795546800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:58:06Z",
+  "titles": [
+   "Army says there's no reason to panic over plan to blow up US stockpile of lead azide despite fears",
+   "US Releases New Files On Bigfoot Sightings",
+   "US Releases New Files On Bigfoot Sightings | Today's KOOL 105.5",
+   "US Releases New Files On Bigfoot Sightings | News Radio 1400 WRAK",
+   "FEMA supporting Iowans who should evacuate before detonation"
+  ],
+  "status": "ok",
+  "terms": [
+   "로드니 존슨",
+   "미국 비축 납아지드 폭파",
+   "아이오와 주민 대피"
+  ]
+ },
+ "terms-2|P:guillermo alejandro batres|1795550400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:58:17Z",
+  "titles": [
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak",
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak | The Bay's Greatest Hits 103.7",
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak | Sunny 102.3 FM",
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak | News Radio 1410 AM & 100.9 FM",
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak | Magic 107.7"
+  ],
+  "status": "ok",
+  "terms": [
+   "캘리포니아 아버지 빙하 추락 사망",
+   "캘리포니아 아버지 아들 구하려다 추락사",
+   "500피트 빙하 추락 사망 사건"
+  ]
+ },
+ "terms-2|O:umatilla national forest|1795557600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:58:24Z",
+  "titles": [
+   "US Releases New Files On Bigfoot Sightings",
+   "US Releases New Files On Bigfoot Sightings | NewsRadio 910 WLTP",
+   "US Releases New Files On Bigfoot Sightings | News Radio 103.1 and 810 WGY",
+   "US Releases New Files On Bigfoot Sightings | NewsTalk WMEQ",
+   "Federal government quietly releases new files on Bigfoot"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 빅풋 목격 파일 공개"
+  ]
+ },
+ "terms-2|O:american christmas tree association|1795561200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:58:33Z",
+  "titles": [
+   "Real Christmas Tree Prices Expected To Hold Steady For Holidays",
+   "Real Christmas Tree Prices Expected To Hold Steady For Holidays | 100.1 FM // Mega 100 Stockton",
+   "Real Christmas Tree Prices Expected To Hold Steady For Holidays | WJBO Newsradio 1150 AM & 98.7 FM",
+   "List | Where to get a Christmas tree near Sacramento in 2026",
+   "Real Christmas Tree Prices Expected To Hold Steady For Holidays | PowerTalk 1460 AM & 101.1 FM"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 크리스마스 트리 가격 동향",
+   "크리스마스 트리 가격 안정",
+   "미국 크리스마스 트리 협회"
+  ]
+ },
+ "terms-2|P:abrego garcia|1795618800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T07:58:40Z",
+  "titles": [
+   "Abrego Garcia Arrives In Spain After U.S. Legal Battle",
+   "Kilmar Abrego Garcia Self Deports to Spain",
+   "ABC National News - Beach 95.1 - WBPC The Gulf Coast's Classic Hits",
+   "Kilmar Abrego Garcia arrives in Spain after leaving US amid deportation fight",
+   "Abrego Garcia Arrives In Spain After U.S. Legal Battle | NewsRadio WKCY"
+  ],
+  "status": "ok",
+  "terms": [
+   "킬마르 압레고 가르시아 스페인 추방",
+   "압레고 가르시아 미국 추방 스페인"
+  ]
+ },
+ "terms-2|P:neil kenward|1795629600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:12:35Z",
+  "titles": [
+   "Households face 'nightmare before Christmas' as energy bills to soar 26%",
+   "Households face 'nightmare before Christmas' as energy bills to soar 26% | Harwich and Manningtree Standard",
+   "Households face 'nightmare before Christmas' as energy bills to soar 26% | Wilts and Gloucestershire Standard",
+   "Oxfordshire households set to see energy prices soar",
+   "Households face 'nightmare before Christmas' as energy bills to soar 26% | Burnham and Highbridge Weekly News"
+  ],
+  "status": "ok",
+  "terms": [
+   "에너지 요금 26% 인상",
+   "크리스마스 앞두고 에너지 요금 급등",
+   "옥스퍼드셔 에너지 가격 상승"
+  ]
+ },
+ "terms-2|L:phoenix sky harbor international airport, arizona, united states|1795644000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:12:45Z",
+  "titles": [
+   "Chicago-Bound Flight Diverted To Phoenix After Unruly Passenger Tried To Open Door",
+   "American Airlines Passenger Zip-Tied After Allegedly Trying to Open Plane Door Mid-Flight",
+   "Cactus Corn and Restoration HQ find common ground in community",
+   "Chicago-Bound Flight Diverted To Phoenix After Unruly Passenger Tried To Open Door | Sunny 102.3 FM",
+   "American Airlines flight diverted to Phoenix Sky Harbor after passenger tried to open exit door"
+  ],
+  "status": "ok",
+  "terms": [
+   "피닉스 스카이 하버 공항 항공기 문 개방 시도",
+   "시카고행 항공편 피닉스 회항",
+   "아메리칸 항공 승객 문 개방 시도"
+  ]
+ },
+ "terms-2|P:mason rudolph|1795737600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:12:52Z",
+  "titles": [
+   "Former NFL players come to Aaron Rodgers' defense",
+   "Steelers President Sets the Record Straight",
+   "Aaron Rodgers officially a free agent after clearing waivers",
+   "NFL-Steelers owner backs head coach McCarthy after Rodgers' accusations",
+   "Steelers owner 'disappointed' in Aaron Rodgers, 100% backs Mike McCarthy"
+  ],
+  "status": "ok",
+  "terms": [
+   "애런 로저스 자유계약선수",
+   "스틸러스 감독 마이크 매카시 지지",
+   "애런 로저스 비난"
+  ]
+ },
+ "terms-2|L:margate city, new jersey, united states|1795759200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:13:01Z",
+  "titles": [
+   "US Thanksgiving Storms: Heavy Rain, Floods, and Power Outages Disrupt Travel",
+   "Heavy rain, wind and flooding hit much of the US on Thanksgiving",
+   "For much of the country, Thanksgiving featured nasty weather",
+   "Heavy rain, wind and flooding plague much of US on Thanksgiving holiday | News, Sports, Jobs",
+   "Heavy rain, wind and flooding hit much of US on Thanksgiving"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 추수감사절 폭우 홍수",
+   "미국 추수감사절 폭풍 피해",
+   "미국 추수감사절 악천후"
+  ]
+ },
+ "terms-2|P:mike mccarthy|1795759200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:13:06Z",
+  "titles": [
+   "Rodgers A Free Agent After Steelers Release | News Radio 1410 WDOV",
+   "Rodgers A Free Agent After Steelers Release",
+   "Rodgers A Free Agent After Steelers Release | News Talk 99.5 WRNO",
+   "Rodgers A Free Agent After Steelers Release | NewsTalk 1240 WSFC",
+   "Rodgers A Free Agent After Steelers Release | News Radio 101.9 Big WAAX"
+  ],
+  "status": "ok",
+  "terms": [
+   "로저스 피츠버그 스틸러스 방출 자유계약선수"
+  ]
+ },
+ "terms-2|P:aaron rodgers|1795773600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:13:09Z",
+  "titles": [
+   "Mike Tomlin, Tom Brady discuss Aaron Rodgers-Steelers kerfuffle",
+   "Denver Broncos Visit Pittsburgh For Black Friday Showdown Against The Steelers",
+   "Broncos vs. Steelers Score Prediction for NFL Week 12 (Can Denver Stay Hot?)",
+   "AP News in Brief at 12:04 a.m. EST",
+   "Denver Broncos Visit Pittsburgh For Black Friday Showdown Against The Steelers | NewsTalk WMEQ"
+  ],
+  "status": "ok",
+  "terms": [
+   "애런 로저스 스틸러스 충돌",
+   "덴버 브롱코스 피츠버그 방문",
+   "브롱코스 피츠버그 블랙프라이데이"
+  ]
+ },
+ "terms-2|P:scott j wahl|1795795200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:13:16Z",
+  "titles": [
+   "Heavy rain winds down as power remains out for hundreds of thousands on the East Coast",
+   "Heavy rain winds down as power remains out for hundreds of thousands on the East Coast - Boston News, Weather, Sports",
+   "Nearly a million people without power and travel chaos as Thanksgiving storm lashes US",
+   "Heavy rain winds down as power remains out for hundreds of thousands",
+   "Severe weather: Heavy rain, wind, flooding hit much of US on Thanksgiving, snarling holiday travel, knocking out power"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 추수감사절 폭우 정전",
+   "미국 동부 지역 대규모 정전",
+   "미국 추수감사절 폭풍 피해"
+  ]
+ },
+ "terms-2|O:sensormatic solutions|1795798800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:13:23Z",
+  "titles": [
+   "Black Friday isn't just about gifts. Shoppers are stocking up on everyday essentials",
+   "Shoppers target big savings on tech and home essentials",
+   "Before sunrise at Macy's, a familiar Black Friday ritual returns",
+   "Before sunrise at Macy's, a familiar Black Friday ritual returns despite weeks of online deals | Business",
+   "Necessities join gifts in Black Friday shopping carts as AI and higher costs steer spending"
+  ],
+  "status": "ok",
+  "terms": [
+   "블랙프라이데이 생필품 쇼핑",
+   "블랙프라이데이 할인 행사",
+   "메이시스 블랙프라이데이"
+  ]
+ },
+ "terms-2|O:national cyber security centre|1795820400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:13:51Z",
+  "titles": [
+   "Cyber incident takes some UK DWP online services offline-Xinhua",
+   "DWP cyber incident 'probably an attack', former UK technology chief says",
+   "Black Friday Online Shopping: How to Tell If a Website Is Worth Trusting",
+   "DWP cyber incident 'probably an attack', former UK technology chief says | Dumbarton and Vale of Leven Reporter",
+   "Travellers could be putting their personal data at risk by overlooking these phone safety steps"
+  ],
+  "status": "invalid",
+  "error": "no Korean search term in 'terms'",
+  "raw": "{\"terms\": [\"영국 DWP 사이버 공격 서비스 중단\", \"영국 DWP 사이버 사고 서비스 마비\"]}"
+ },
+ "terms-2|O:government cyber coordination centre|1795824000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:13:59Z",
+  "titles": [
+   "DWP cyber incident 'probably an attack', former UK technology chief says",
+   "DWP cyber incident 'probably an attack', former UK technology chief says | Dumbarton and Vale of Leven Reporter",
+   "Cyber incident takes some UK DWP online services offline",
+   "DWP 'cyber incident' takes some services offline",
+   "Pensions and benefits services still offline amid 'strong suspicion' government department was targeted by hackers"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 연금 복지부 사이버 사고 서비스 중단",
+   "영국 정부 부처 해커 사이버 침해"
+  ]
+ },
+ "terms-2|P:jim mccabe|1795870800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:14:05Z",
+  "titles": [
+   "'Devastating loss' as Irish comedian and presenter PJ Gallagher dies aged 51",
+   "PJ Gallagher remembered as 'true treasure of Irish broadcasting'",
+   "PJ Gallagher remembered as someone 'who brought laughter and warmth' – The Irish Times",
+   "PJ Gallagher remembered as 'true treasure of Irish broadcasting' | Clacton and Frinton Gazette",
+   "'Devastating loss' as Irish comedian and presenter PJ Gallagher dies aged 51 | Harwich and Manningtree Standard"
+  ],
+  "status": "invalid",
+  "error": "no Korean search term in 'terms'",
+  "raw": "{\"terms\": [\"아일랜드 코미디언 PJ 갤러거 사망\", \"아일랜드 방송 진행자 PJ 갤러거 별세\", \"PJ 갤러거 사망 51세\"]}"
+ },
+ "terms-2|L:las malvinas, mendoza, argentina|1795885200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:14:09Z",
+  "titles": [
+   "Argentina loses bid to halt UK-backed oil exploration near contested Falkland Islands",
+   "'If we do not act with firmness and speed': Milei's threat as Falklands oil project wins major legal victory - London Business News",
+   "UK demands Argentina ends 'economic pressure' on Falklands after court ruling | Burnham and Highbridge Weekly News",
+   "UK demands Argentina ends 'economic pressure' on Falklands after court ruling",
+   "UK demands Argentina ends 'economic pressure' on Falklands after court ruling | East London and West Essex Guardian Series"
+  ],
+  "status": "ok",
+  "terms": [
+   "포클랜드 제도 석유 탐사 아르헨티나 패소",
+   "아르헨티나 포클랜드 유전 개발 법적 분쟁",
+   "아르헨티나 포클랜드 경제 압박 중단 요구"
+  ]
+ },
+ "terms-2|O:government cyber centre|1795892400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:14:18Z",
+  "titles": [
+   "DWP confirms cyber attack but says 'no evidence' of personal details being compromised",
+   "DWP confirms it was targeted by cyber attack",
+   "State pension and Universal Credit portals remain offline after confirmed DWP cyber attack - London Business News",
+   "State pension online service is STILL down as DWP admits it was the victim of a deliberate cyber attack",
+   "World News: Cyberattack hits British pensions department"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 정부 사이버 공격",
+   "영국 연금부 사이버 공격",
+   "국가연금 온라인 서비스 중단"
+  ]
+ },
+ "terms-2|O:national retail federation|1795806000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:27:34Z",
+  "titles": [
+   "Fact Check Team: Black Friday spending expected to hit records",
+   "Are banks open Black Friday? What about the stock market?",
+   "Black Friday test for retailers as tight budgets meet AI-savvy shoppers",
+   "Black Friday's new playbook: Early deals, essentials in carts and AI nudging clicks",
+   "Familiar Black Friday rituals observed in Arkansas despite weeks of online deals | Northwest Arkansas Democrat-Gazette"
+  ],
+  "status": "ok",
+  "terms": [
+   "블랙프라이데이 소비 기록",
+   "블랙프라이데이 소매업체",
+   "블랙프라이데이 은행 영업"
+  ]
+ },
+ "terms-2|L:niddrie, western australia, australia|1795899600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:27:42Z",
+  "titles": [
+   "Blue wave as Labor counts the cost in Victoria",
+   "Victoria has its first elected female premier. How did Labor lose so badly?",
+   "Victoria election results 2026 LIVE: Jess Wilson becomes premier, says fixing Victoria will take years; Ben Carroll laments Labor loss; One Nation picks up votes",
+   "Victoria's state election has brought electoral annihilation for Labor",
+   "Locals in Ben Carroll's former seat not surprised by result"
+  ],
+  "status": "ok",
+  "terms": [
+   "빅토리아 주 선거 노동당 참패",
+   "빅토리아 주 선거 여성 총리 취임",
+   "벤 캐럴 지역구 선거 결과"
+  ]
+ },
+ "terms-2|P:gloria gaynor|1795903200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:27:51Z",
+  "titles": [
+   "In Pictures: Postponed Macy's 100th Thanksgiving Day parade gets a do-over",
+   "Postponed Macy's 100th Thanksgiving Day parade gets a do-over",
+   "In Pictures: Postponed Macy's 100th Thanksgiving Day parade gets a do-over | Harwich and Manningtree Standard",
+   "Postponed Macy's 100th Thanksgiving Day parade gets a do-over with 100 balloons and 1,000 clowns - WSVN 7News | Miami News, Weather, Sports",
+   "Postponed Macy's Thanksgiving Day parade gets do-over with 100 balloons, 1,000 clowns"
+  ],
+  "status": "ok",
+  "terms": [
+   "메이시스 추수감사절 퍼레이드 연기 후 재실시",
+   "메이시스 100주년 추수감사절 퍼레이드 재실시",
+   "추수감사절 퍼레이드 100개 풍선 1000명 광대 재실시"
+  ]
+ },
+ "terms-2|P:jo lloyd|1795903200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:27:59Z",
+  "titles": [
+   "Man arrested for murder of 16-year-old girl was on police bail at time of attack",
+   "Man remains in custody on suspicion of murdering girl, 16, while on police bail",
+   "Man arrested at Stansted Airport on suspicion of murdering teenage girl in east London",
+   "Grosvenor Gardens East Ham murder- Teen girl named",
+   "Murder suspect arrested at airport over death of girl, 16, remains in custody"
+  ],
+  "status": "ok",
+  "terms": [
+   "이스트 런던 10대 소녀 살인",
+   "스탠스테드 공항 살인 용의자 체포",
+   "경찰 보석 중 10대 소녀 살인"
+  ]
+ },
+ "terms-2|P:forhad hussain|1795910400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:28:07Z",
+  "titles": [
+   "Man arrested for murder of 16-year-old girl was on police bail at time of attack",
+   "Man arrested at Stansted Airport on suspicion of murdering teenage girl in east London",
+   "Murder suspect on bail before girl's death in East Ham",
+   "Man, 46, charged with murdering 16-year-old girl at home in London",
+   "Milon Matubber charged with murder of Wania Islam, 16"
+  ],
+  "status": "ok",
+  "terms": [
+   "런던 16세 소녀 살인 사건",
+   "스탠스테드 공항 살인 용의자 체포",
+   "이스트햄 소녀 사망 전 보석 상태"
+  ]
+ },
+ "terms-2|L:herald square, new york, united states|1795917600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:28:13Z",
+  "titles": [
+   "After historic Macy's Parade postponement, marching bands fundraise to stay in New York",
+   "Postponed Macy's Thanksgiving Day parade gets do-over with 100 balloons, 1,000 clowns",
+   "Postponed Macy's 100th Thanksgiving Day parade gets a do-over with 100 balloons and 1,000 clowns",
+   "Feature: Millions gather for 100th Macy's Thanksgiving Day Parade in New York after postponement--China Economic Net",
+   "Marching Illini overcomes Macy's Thanksgiving Day Parade postponement for a weekend to remember"
+  ],
+  "status": "ok",
+  "terms": [
+   "메이시스 추수감사절 퍼레이드 연기",
+   "메이시스 100주년 퍼레이드 재개",
+   "뉴욕 메이시스 퍼레이드 연기"
+  ]
+ },
+ "terms-2|O:grosvenor gardens police|1795921200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:28:20Z",
+  "titles": [
+   "Man remains in custody on suspicion of murdering girl, 16, while on police bail",
+   "East Ham teen 'murder' victim was studying for mock exams when she died",
+   "Grosvenor Gardens East Ham murder- Teen girl named",
+   "Murder suspect arrested at airport over death of girl, 16, remains in custody",
+   "Man charged with murder of Newham girl after Stansted arrest"
+  ],
+  "status": "ok",
+  "terms": [
+   "그로브너 가든스 이스트햄 살인",
+   "뉴엄 10대 소녀 살인",
+   "경찰 보석 중 살인 혐의"
+  ]
+ },
+ "terms-2|P:brian wilson|1795939200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:28:29Z",
+  "titles": [
+   "Beach Boys Frontman Mike Love Dies At 85",
+   "Beach Boys Frontman Mike Love Dies at Age 85",
+   "Mike Love, founding member of The Beach Boys, dies at 85",
+   "INT: Mike Love, Beach Boys co-founder, dies at 85",
+   "Mike Love, Beach Boys co-founder, dead at 85"
+  ],
+  "status": "ok",
+  "terms": [
+   "비치 보이스 마이크 러브 사망",
+   "마이크 러브 85세 별세",
+   "비치 보이스 공동 창립자 사망"
+  ]
+ },
+ "terms-2|P:vitalii dyakivnych|1795971600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:28:35Z",
+  "titles": [
+   "Russian Strikes Kill at Least 3 in Ukraine, Moscow Downs over 2,000 Drones",
+   "Six killed in Ukraine and Russia attacks as Moscow says it downed 1,000 drones",
+   "Radio Station WHMI 93.5 FM — Livingston County Michigan News, Weather, Traffic, Sports, School Updates, and the Best Classic Hit",
+   "Moscow says its downed over 1,000 drones in Ukraine amid deadly attacks",
+   "4 dead in attacks in Ukraine, Russia as Moscow says it downed 1,000 drones"
+  ],
+  "status": "ok",
+  "terms": [
+   "우크라이나 크렘린치 공격",
+   "우크라이나 크렘린치 사망",
+   "러시아 드론 공격 우크라이나"
+  ]
+ },
+ "terms-2|O:transpennine express|1796068800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:28:42Z",
+  "titles": [
+   "Rail and road disruption as heavy rain sweeps western Scotland",
+   "Met Office issues amber weather warning as heavy rain sweeps through parts of UK",
+   "Deluged, blown about and stranded in travel chaos... now get ready for power cuts!",
+   "I visited Agatha Christie's Devon home she called 'the loveliest place in the world'",
+   "I visited charming riverside spot Agatha Christie called 'the loveliest in the world'"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 폭우 교통 대란",
+   "영국 기상청 호우 경보",
+   "영국 폭우 전력 대란"
+  ]
+ },
+ "terms-2|L:bhangazi, kwazulu-natal, south africa|1796076000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:28:48Z",
+  "titles": [
+   "Tourist Killed By Mother Hippo In South Africa After Petting Calf",
+   "Hippo kills Russian tourist in South Africa",
+   "Tourist Killed By Mother Hippo In South Africa After Petting Calf | The Bay's Greatest Hits 103.7",
+   "Tourist Killed By Mother Hippo In South Africa After Petting Calf | Rock 105.1",
+   "ABC World - WOND"
+  ],
+  "status": "ok",
+  "terms": [
+   "남아공 콰줄루나탈 하마 관광객 사망",
+   "콰줄루나탈 하마 습격 관광객 사망",
+   "반가지 로지 하마 관광객 사망"
+  ]
+ },
+ "terms-2|P:brittney spencer|1796090400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:28:54Z",
+  "titles": [
+   "Mickey Guyton Teases What To Expect On Her First-Ever Holiday Tour"
+  ],
+  "status": "ok",
+  "terms": [
+   "브리트니 스펜서 홀리데이 투어"
+  ]
+ },
+ "terms-2|L:fort leavenworth, kansas, united states|1796097600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:28:58Z",
+  "titles": [
+   "Judge halts firing-squad execution of Fort Hood shooter",
+   "US judge delays execution of Fort Hood shooter Nidal Hasan",
+   "Fort Hood gunman goes to court in last-minute bid to stop execution",
+   "Pete Hegseth's 'huge unforced error' comes back to haunt Trump's DOJ: military law expert",
+   "Judge halts firing squad execution of Fort Hood gunman"
+  ],
+  "status": "ok",
+  "terms": [
+   "포트 후드 총격범 사형 집행 중단",
+   "포트 후드 총격범 사형 연기",
+   "포트 후드 총격범 사형 집행 저지"
+  ]
+ },
+ "terms-2|P:tony mattivi|1796097600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:29:05Z",
+  "titles": [
+   "Judge halts firing-squad execution of Fort Hood shooter",
+   "Fort Hood gunman goes to court in last-minute bid to stop execution",
+   "Judge pauses Nidal Hasan's execution this week for killing 13 at Fort Hood in Texas in 2009 – KTBB News, Weather, Talk",
+   "Judge pauses Nidal Hasan's execution this week for killing 13 at Fort Hood in Texas in 2009 – The Frontier Post",
+   "Plot Twist as Judge Halts Execution Days Before Firing Squad"
+  ],
+  "status": "ok",
+  "terms": [
+   "포트 후드 총기난사 사형 집행 중단",
+   "니달 하산 사형 집행 중단",
+   "포트 후드 총격범 사형 집행 보류"
+  ]
+ },
+ "terms-2|O:union territories laws amendment second|1796112000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T08:29:12Z",
+  "titles": [
+   "'Kalyan Banerjee was suspended before this session, not to obstruct debate on bills': Kiren Rijiju in Lok Sabha",
+   "Centre committed to restoring JK's statehood: Amit Shah",
+   "Modi interacts with women MPs at Parliament canteen",
+   "If they have numbers, why seek Uddhav Thackeray's support, says Kharge on Delimitation Bill",
+   "No MP can be stopped from entering Parliament: Rijiju slams Congress over 'rumours'"
+  ],
+  "status": "ok",
+  "terms": [
+   "연방 직할지 법률 개정",
+   "잠무카슈미르 주 지위 복원",
+   "의회 법안 토론 방해"
+  ]
+ },
+ "terms-3|P:brian wilson|1795939200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:08:20Z",
+  "titles": [
+   "Beach Boys Frontman Mike Love Dies At 85",
+   "Beach Boys Frontman Mike Love Dies at Age 85",
+   "Mike Love, founding member of The Beach Boys, dies at 85",
+   "INT: Mike Love, Beach Boys co-founder, dies at 85",
+   "Mike Love, Beach Boys co-founder, dead at 85"
+  ],
+  "status": "ok",
+  "terms": [
+   "비치 보이스 마이크 러브 사망",
+   "마이크 러브 85세 사망",
+   "비치 보이스 공동 창립자 마이크 러브 사망"
+  ]
+ },
+ "terms-3|P:andy taylor|1795651200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:08:26Z",
+  "titles": [
+   "Duran Duran's former guitarist Andy Taylor dies aged 65",
+   "Duran Duran Guitarist Andy Taylor Dies At 65",
+   "Duran Duran guitarist Andy Taylor, who battled stage 4 prostate cancer, dies at 65",
+   "Andy Taylor, guitarist of new wave icons Duran Duran, dies at 65",
+   "Andy Taylor, original guitarist for Duran Duran, dies at 65 - LocalNews8.com"
+  ],
+  "status": "ok",
+  "terms": [
+   "듀란 듀란 기타리스트 앤디 테일러 사망",
+   "앤디 테일러 65세 사망",
+   "듀란 듀란 앤디 테일러 전립선암"
+  ]
+ },
+ "terms-3|P:francisco franco|1796000400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:08:33Z",
+  "titles": [
+   "Conservative and far-right parties win Spain's national election, defeating Sánchez | National News",
+   "Spain election led by conservative People's Party as coalition with far-right Vox looms",
+   "Conservative and far-right parties poised for victory in Spanish elections",
+   "Conservative and far-right parties secure victory in Spain's national election",
+   "Pedro Sánchez says it's a 'sad night' for Spain as conservatives win election majority – The Irish Times"
+  ],
+  "status": "ok",
+  "terms": [
+   "스페인 총선 보수·극우 승리",
+   "스페인 국민당 극우 연합 승리",
+   "페드로 산체스 총선 패배"
+  ]
+ },
+ "terms-3|O:norfolk police|1795539600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:08:42Z",
+  "titles": [
+   "Two Arrested For Break-In At Prince William's Country Home",
+   "UK police arrest two after break-in at Prince William's country residence - Dominican Republic Post – Caribbean News, Business, Travel & Culture",
+   "Prince William and Kate Middleton's country home, Anmer Hall broken into by masked intruders, 2 arrested",
+   "Two Arrested For Break-In At Prince William's Country Home | Newsradio WOOD 1300 and 106.9 FM",
+   "Two held over burglary at Prince William's country home"
+  ],
+  "status": "ok",
+  "terms": [
+   "윈저성 침입 절도",
+   "앤머홀 침입",
+   "노퍽 경찰 침입 사건"
+  ]
+ },
+ "terms-3|L:pacifica, california, united states|1795734000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:08:49Z",
+  "titles": [
+   "Storms on both US coasts leave 840,000 without power and disrupt Thanksgiving travel",
+   "Wind, flooding and snow to continue across US on Thanksgiving",
+   "Heavy rain, wind and flooding plague much of US on Thanksgiving holiday",
+   "Heavy rain, wind and flooding plague much of the US on Thanksgiving",
+   "California's coastal communities rocked by historic waves"
+  ],
+  "status": "ok",
+  "terms": [
+   "캘리포니아 해안 역사 파도",
+   "미국 추수감사절 폭풍 홍수",
+   "미국 해안 폭풍 피해"
+  ]
+ },
+ "terms-3|P:alberto nunez feijoo|1795996800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:08:57Z",
+  "titles": [
+   "Conservative and far-right parties poised for victory in Spanish elections",
+   "Conservative and far-right parties secure victory in Spain's national election",
+   "Spain's conservatives and far-right win general election",
+   "Spain closes polls as Sanchez's eight-year rule hangs in the balance",
+   "Explainer-What happens now after Spain's general election?"
+  ],
+  "status": "ok",
+  "terms": [
+   "스페인 총선 보수·극우 승리",
+   "스페인 총선 사파테로 정권 위기",
+   "스페인 총선 결과 분석"
+  ]
+ },
+ "terms-3|O:national retail federation|1795806000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:09:04Z",
+  "titles": [
+   "Fact Check Team: Black Friday spending expected to hit records",
+   "Are banks open Black Friday? What about the stock market?",
+   "Black Friday test for retailers as tight budgets meet AI-savvy shoppers",
+   "Black Friday's new playbook: Early deals, essentials in carts and AI nudging clicks",
+   "Familiar Black Friday rituals observed in Arkansas despite weeks of online deals | Northwest Arkansas Democrat-Gazette"
+  ],
+  "status": "ok",
+  "terms": [
+   "블랙프라이데이 소비 기록",
+   "블랙프라이데이 소매업체 시험",
+   "블랙프라이데이 조기 할인"
+  ]
+ },
+ "terms-3|P:steph parker|1795438800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:09:13Z",
+  "titles": [
+   "UK police evacuate 12,000 people from concert after 'unknown substance' release | 96.3 Jack FM | Playing What We Want",
+   "Audience evacuated from Don Toliver concert after unknown substance released in the crowd",
+   "Panic at 12,000-strong concert as suspected chemical attack sparks mass evacuation - London Business News",
+   "Don Toliver Concert in Manchester Evacuated After Suspected Tear Gas Incident",
+   "'No one checked a single bag': Questions raised over security after thousands evacuated from gig at Manchester Co-op arena"
+  ],
+  "status": "ok",
+  "terms": [
+   "맨체스터 도날드 톨리버 콘서트 대피",
+   "맨체스터 콘서트 의심 화학 물질 살포",
+   "맨체스터 코옵 아레나 콘서트 대피"
+  ]
+ },
+ "terms-3|P:maxx morando|1795428000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:09:20Z",
+  "titles": [
+   "Pop star Miley Cyrus weds drummer Maxx Morando in California",
+   "Miley Cyrus marries Maxx Morando in California ceremony",
+   "Miley Cyrus marries Maxx Morando in California ceremony - The Ghanaian Chronicle",
+   "Miley Cyrus marries Maxx Morando in emotional ceremony attended by Billy Ray Cyrus",
+   "Elizabeth Hurley Helped Miley Cyrus and Billy Ray Reconnect Before Wedding"
+  ],
+  "status": "ok",
+  "terms": [
+   "마일리 사이러스 맥스 모란도 결혼",
+   "마일리 사이러스 빌리 레이 사이러스 결혼식",
+   "마일리 사이러스 캘리포니아 결혼식"
+  ]
+ },
+ "terms-3|O:national cyber security centre|1795820400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:09:28Z",
+  "titles": [
+   "Cyber incident takes some UK DWP online services offline-Xinhua",
+   "DWP cyber incident 'probably an attack', former UK technology chief says",
+   "Black Friday Online Shopping: How to Tell If a Website Is Worth Trusting",
+   "DWP cyber incident 'probably an attack', former UK technology chief says | Dumbarton and Vale of Leven Reporter",
+   "Travellers could be putting their personal data at risk by overlooking these phone safety steps"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 DWP 사이버 사고 온라인 서비스 중단",
+   "영국 DWP 사이버 공격 가능성",
+   "영국 국가사이버안보센터 사이버 사고"
+  ]
+ },
+ "terms-3|O:benghazi naval|1795438800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:09:38Z",
+  "titles": [
+   "Ukrainian drones hit Russian warship at naval base in Libya, says Zelensky",
+   "Ukrainian drones hit a Russian warship at a naval base in Libya, Zelenskyy says",
+   "Zelenskyy: Ukraine carried out drone attack that hit Russian warship",
+   "Ukraine claims sea drone attack sank Russian warship at Libya port",
+   "Latest Articles"
+  ],
+  "status": "ok",
+  "terms": [
+   "우크라이나 드론 리비아 러시아 군함 공격",
+   "우크라이나 드론 러시아 군함 격침 리비아",
+   "젤렌스키 러시아 군함 드론 공격 리비아"
+  ]
+ },
+ "terms-3|P:theresa may|1795446000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:10:10Z",
+  "titles": [
+   "Burnham to ignore 'stuck in the past' ex-PMs as he hails UK's EU reset",
+   "Andy Burnham says EU deal will cut cost of the weekly shop",
+   "Badenoch: Rejoining EU won't fix Britain's economic woes – POLITICO",
+   "EU deal cost savings should be passed on to consumers, says Downing Street",
+   "Early Edition: November 23, 2026"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 EU 재가입 협상",
+   "영국 EU 관계 재설정",
+   "영국 경제 EU 협정 비용 절감"
+  ]
+ },
+ "terms-3|O:government cyber centre|1795892400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:27:28Z",
+  "titles": [
+   "DWP confirms cyber attack but says 'no evidence' of personal details being compromised",
+   "DWP confirms it was targeted by cyber attack",
+   "State pension and Universal Credit portals remain offline after confirmed DWP cyber attack - London Business News",
+   "State pension online service is STILL down as DWP admits it was the victim of a deliberate cyber attack",
+   "World News: Cyberattack hits British pensions department"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 연금부 사이버 공격",
+   "DWP 사이버 공격",
+   "국가 연금 포털 마비"
+  ]
+ },
+ "terms-3|P:vitalii dyakivnych|1795971600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:27:35Z",
+  "titles": [
+   "Russian Strikes Kill at Least 3 in Ukraine, Moscow Downs over 2,000 Drones",
+   "Six killed in Ukraine and Russia attacks as Moscow says it downed 1,000 drones",
+   "Radio Station WHMI 93.5 FM — Livingston County Michigan News, Weather, Traffic, Sports, School Updates, and the Best Classic Hit",
+   "Moscow says its downed over 1,000 drones in Ukraine amid deadly attacks",
+   "4 dead in attacks in Ukraine, Russia as Moscow says it downed 1,000 drones"
+  ],
+  "status": "ok",
+  "terms": [
+   "우크라이나 크렘린치 공격",
+   "우크라이나 러시아 드론 공격",
+   "우크라이나 러시아 공습 사망"
+  ]
+ },
+ "terms-3|P:eric shirley|1795636800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:27:43Z",
+  "titles": [
+   "Army calls detonation of bomb chemicals in Iowa a success after earlier fears of a toxic plume",
+   "US Army destroys toxic lead azide stockpile in Iowa",
+   "National News - Glenora Radio Network - WWSE | WJTN | WHUG | WKSN | WQFX",
+   "U.S. Army detonates 5 tons of lead azide in Iowa",
+   "Army detonates lead explosives in Iowa"
+  ],
+  "status": "ok",
+  "terms": [
+   "아이오와 납 폭약 군사 폭파",
+   "미국 육군 아이오와 납 아지드 폭파"
+  ]
+ },
+ "terms-3|P:jo lloyd|1795903200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:27:49Z",
+  "titles": [
+   "Man arrested for murder of 16-year-old girl was on police bail at time of attack",
+   "Man remains in custody on suspicion of murdering girl, 16, while on police bail",
+   "Man arrested at Stansted Airport on suspicion of murdering teenage girl in east London",
+   "Grosvenor Gardens East Ham murder- Teen girl named",
+   "Murder suspect arrested at airport over death of girl, 16, remains in custody"
+  ],
+  "status": "ok",
+  "terms": [
+   "이스트 런던 10대 소녀 살인",
+   "경찰 보석 중 살인 혐의",
+   "스탠스테드 공항 살인 용의자 체포"
+  ]
+ },
+ "terms-3|P:arilen ndoci|1795626000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:28:02Z",
+  "titles": [
+   "Two accused of stealing cufflinks at William's home",
+   "Two men charged with break-in at Prince and Princess of Wales' Anmer Hall country home",
+   "UK police charge 2 men over a break-in at Prince William and Princess Catherine's country home",
+   "2 men charged with stealing cufflinks and a clock in break-in at British royal couple's country home",
+   "UK police charge 2 men over a break-in at Prince William and Princess Catherine's country home - Boston News, Weather, Sports"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 왕실 별장 침입 절도",
+   "프린스 윌리엄 부부 별장 침입",
+   "영국 왕실 집 절도 사건"
+  ]
+ },
+ "terms-3|P:abrego garcia|1795618800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:28:12Z",
+  "titles": [
+   "Abrego Garcia Arrives In Spain After U.S. Legal Battle",
+   "Kilmar Abrego Garcia Self Deports to Spain",
+   "ABC National News - Beach 95.1 - WBPC The Gulf Coast's Classic Hits",
+   "Kilmar Abrego Garcia arrives in Spain after leaving US amid deportation fight",
+   "Abrego Garcia Arrives In Spain After U.S. Legal Battle | NewsRadio WKCY"
+  ],
+  "status": "ok",
+  "terms": [
+   "킬마르 아브레고 가르시아 스페인 추방",
+   "아브레고 가르시아 미국 출국 스페인"
+  ]
+ },
+ "terms-3|P:dan depodwin|1795543200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:28:18Z",
+  "titles": [
+   "Strong Winds Threaten Macy's Thanksgiving Day Parade Balloons For 100th Anniversary",
+   "Strong Winds Threaten Macy's Parade Balloons For 100th Anniversary | Elvis Duran and the Morning Show",
+   "Strong Winds Threaten Macy's Parade Balloons For 100th Anniversary",
+   "Storm Threatens 2026 Macy's Thanksgiving Day Parade Balloons",
+   "Strong winds could ground Macy's Thanksgiving Day Parade balloons"
+  ],
+  "status": "ok",
+  "terms": [
+   "메이시스 추수감사절 퍼레이드 풍선 강풍 위협",
+   "메이시스 퍼레이드 풍선 강풍 취소",
+   "2026 메이시스 추수감사절 퍼레이드 풍선"
+  ]
+ },
+ "terms-3|O:grosvenor gardens police|1795921200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:28:26Z",
+  "titles": [
+   "Man remains in custody on suspicion of murdering girl, 16, while on police bail",
+   "East Ham teen 'murder' victim was studying for mock exams when she died",
+   "Grosvenor Gardens East Ham murder- Teen girl named",
+   "Murder suspect arrested at airport over death of girl, 16, remains in custody",
+   "Man charged with murder of Newham girl after Stansted arrest"
+  ],
+  "status": "ok",
+  "terms": [
+   "그로브너 가든스 이스트햄 살인",
+   "경찰 보석 중 10대 소녀 살해",
+   "스탠스테드 공항에서 체포된 살인 용의자"
+  ]
+ },
+ "terms-3|P:pedro sanchez|1796040000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:28:34Z",
+  "titles": [
+   "World Insights: Spain's rightward shift puts European political balance in focus",
+   "Spain's swing to the right puts Vox center stage on policy",
+   "Spain's Conservatives Win Election as Far-Right Surge Reverberates Across Europe",
+   "World Insights: Spain's rightward shift puts European political balance in focus-Xinhua",
+   "Urgent: Spanish PM Sanchez steps down as Socialist Workers' Party leader after election defeat -- media-Xinhua"
+  ],
+  "status": "ok",
+  "terms": [
+   "스페인 총선 보수당 승리",
+   "스페인 페드로 산체스 총리 사임"
+  ]
+ },
+ "terms-3|P:ceinwen giles|1795831200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:28:48Z",
+  "titles": [
+   "Kate in tears over children's voice messages in documentary about cancer journey",
+   "Kate in tears over children's voice messages in documentary about cancer journey | Wilts and Gloucestershire Standard",
+   "Kate in tears over children's voice messages in documentary about cancer journey | East London and West Essex Guardian Series",
+   "Kate climbs mountains, fights cancer in new documentary",
+   "What we know about the Princess of Wales' new documentary | National and World News"
+  ],
+  "status": "ok",
+  "terms": [
+   "케임브리지 공작부인 다큐멘터리 암 투병",
+   "케임브리지 공작부인 산악 등반 다큐멘터리",
+   "스켈펠 피크 산악인 제임스 미들턴"
+  ]
+ },
+ "terms-3|P:ian molly meldrum|1795431600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:28:58Z",
+  "titles": [
+   "Molly Meldrum, Australian Music Television Icon and Countdown Host, Dies at 83",
+   "Strictly's Delta Goodrem says 'this is hard' as she joins stars in mourning sad death",
+   "Remembering Molly Meldrum - ABC listen",
+   "The power and the passion of Molly Meldrum",
+   "Industry titans including Kylie Minogue and Michael Bublé share unseen side to Molly Meldrum - as Jimmy Barnes details their feud after music legend's death at age 83: 'He was the enemy'"
+  ],
+  "status": "ok",
+  "terms": [
+   "몰리 멜드럼 사망",
+   "호주 음악 프로그램 카운트다운 진행자 사망",
+   "몰리 멜드럼 부고"
+  ]
+ },
+ "terms-3|L:palm springs, california, united states|1795460400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:29:06Z",
+  "titles": [
+   "Billy Ray Cyrus Attends Daughter Miley's Wedding With Girlfriend Elizabeth Hurley",
+   "Miley Marries Maxx Morando In 'Beautiful' Wedding Ceremony",
+   "ABC Music News - Mixx 99.3",
+   "ABC News Entertainment - Mixx 99.3",
+   "Miley Cyrus, Maxx Morando exchange vows in intimate wedding"
+  ],
+  "status": "ok",
+  "terms": [
+   "빌리 레이 사이러스 딸 결혼식에 참석",
+   "마일리 사이러스 결혼",
+   "마일리 사이러스 맥스포 랜도 결혼"
+  ]
+ },
+ "terms-3|P:andar ser|1795885200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:29:12Z",
+  "titles": [
+   "Ten killed, 110 wounded in explosion at Afghan primary school",
+   "Blast at explosives depot next to school leaves 10 dead and injures dozens more",
+   "An explosion at a school in eastern Afghanistan kills 10, wounds 110",
+   "An explosion at a school in eastern Afghanistan kills 10, wounds 110 – Brandon Sun",
+   "An explosion at a school in eastern Afghanistan kills 7, wounds more than 90"
+  ],
+  "status": "ok",
+  "terms": [
+   "아프가니스탄 초등학교 폭발 사고",
+   "아프가니스탄 동부 학교 폭발",
+   "아프가니스탄 학교 폭발 10명 사망"
+  ]
+ },
+ "terms-3|P:jim mccabe|1795870800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:42:23Z",
+  "titles": [
+   "'Devastating loss' as Irish comedian and presenter PJ Gallagher dies aged 51",
+   "PJ Gallagher remembered as 'true treasure of Irish broadcasting'",
+   "PJ Gallagher remembered as someone 'who brought laughter and warmth' – The Irish Times",
+   "PJ Gallagher remembered as 'true treasure of Irish broadcasting' | Clacton and Frinton Gazette",
+   "'Devastating loss' as Irish comedian and presenter PJ Gallagher dies aged 51 | Harwich and Manningtree Standard"
+  ],
+  "status": "ok",
+  "terms": [
+   "아일랜드 코미디언 PJ 갤러거 별세",
+   "아일랜드 방송 진행자 PJ 갤러거 사망",
+   "PJ 갤러거 사망 51세"
+  ]
+ },
+ "terms-3|P:loren alikhan|1795683600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:42:27Z",
+  "titles": [
+   "U.S. Judge rules FCC violated ABC's free speech rights to please Trump",
+   "AP News in Brief at 12:04 a.m. EST",
+   "Judge blocks FCC review of ABC broadcast licenses in First Amendment ruling",
+   "AP News Summary at 12:54 a.m. EST",
+   "Judge blocks Trump's FCC from targeting ABC stations: 'This is not a close case' | National"
+  ],
+  "status": "ok",
+  "terms": [
+   "ABC 방송국 FCC 제재 저지 판결",
+   "FCC ABC 방송사 제1차 수정헌법 판결",
+   "트럼프 FCC ABC 방송국 소송 판결"
+  ]
+ },
+ "terms-3|O:confederation of british industry|1795464000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:42:34Z",
+  "titles": [
+   "Badenoch calls for 'economic revolution' rather than reopening Brexit debate",
+   "Andy Burnham denies new deal is 'prelude' to referendum on UK's return to EU",
+   "Badenoch calls for 'economic revolution' rather than reopening Brexit debate | Harwich and Manningtree Standard",
+   "Andy Burnham denies new deal is 'prelude' to referendum on UK's return to EU | Harwich and Manningtree Standard",
+   "Badenoch calls for 'economic revolution' rather than reopening Brexit debate | Wilts and Gloucestershire Standard"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 경제 혁명 주장",
+   "영국 브렉시트 재개 논쟁",
+   "영국 EU 복귀 국민투표"
+  ]
+ },
+ "terms-3|P:aaron rodgers|1795773600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:42:43Z",
+  "titles": [
+   "Mike Tomlin, Tom Brady discuss Aaron Rodgers-Steelers kerfuffle",
+   "Denver Broncos Visit Pittsburgh For Black Friday Showdown Against The Steelers",
+   "Broncos vs. Steelers Score Prediction for NFL Week 12 (Can Denver Stay Hot?)",
+   "AP News in Brief at 12:04 a.m. EST",
+   "Denver Broncos Visit Pittsburgh For Black Friday Showdown Against The Steelers | NewsTalk WMEQ"
+  ],
+  "status": "ok",
+  "terms": [
+   "애런 로저스 스틸러스 충돌",
+   "덴버 브롱코스 피츠버그 방문",
+   "브롱코스 피츠버그 블랙프라이데이 더비"
+  ]
+ },
+ "terms-3|P:chuck hubbard|1795435200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:42:50Z",
+  "titles": [
+   "Democrats Set To Hold Largest House Majority Since 1992 | News Radio 920 AM & 104.7 FM",
+   "Democrats Set To Hold Largest House Majority Since 1992",
+   "First Thing: Cop31 talks collapse without deal in blow to planet's future climate",
+   "First Thing: Cop31 talks collapse without deal in blow to planet's future climate | US news",
+   "Democrats Set To Hold Largest House Majority Since 1992 | News Radio 103.1 and 810 WGY"
+  ],
+  "status": "ok",
+  "terms": [
+   "민주당 하원 다수당 유지",
+   "하원 다수당 민주당"
+  ]
+ },
+ "terms-3|P:kilmar abrego garcia|1795636800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:42:55Z",
+  "titles": [
+   "From Grievance to Gratitude: The Faith and the 'Providence' Behind America's Thanksgiving Story | CBN",
+   "GOP senators aim to close hemp loophole for good",
+   "Marco Rubio's daughter opens up about family's faith in Jesus, values father instilled in her",
+   "Public library to pay $45K after barring Christian group from meeting space",
+   "Texas Supreme Court unanimously dismisses challenge to heartbeat abortion law"
+  ],
+  "status": "ok",
+  "terms": [
+   "킬마르 아바레고 가르시아",
+   "시몬 산도발 모셴버그"
+  ]
+ },
+ "terms-3|P:gloria gaynor|1795903200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:43:06Z",
+  "titles": [
+   "In Pictures: Postponed Macy's 100th Thanksgiving Day parade gets a do-over",
+   "Postponed Macy's 100th Thanksgiving Day parade gets a do-over",
+   "In Pictures: Postponed Macy's 100th Thanksgiving Day parade gets a do-over | Harwich and Manningtree Standard",
+   "Postponed Macy's 100th Thanksgiving Day parade gets a do-over with 100 balloons and 1,000 clowns - WSVN 7News | Miami News, Weather, Sports",
+   "Postponed Macy's Thanksgiving Day parade gets do-over with 100 balloons, 1,000 clowns"
+  ],
+  "status": "ok",
+  "terms": [
+   "메이시스 추수감사절 퍼레이드 연기 후 재실시",
+   "메이시스 100주년 추수감사절 퍼레이드 재실시",
+   "추수감사절 퍼레이드 100개 풍선 1000명 광대"
+  ]
+ },
+ "terms-3|P:mike mccarthy|1795759200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:43:12Z",
+  "titles": [
+   "Rodgers A Free Agent After Steelers Release | News Radio 1410 WDOV",
+   "Rodgers A Free Agent After Steelers Release",
+   "Rodgers A Free Agent After Steelers Release | News Talk 99.5 WRNO",
+   "Rodgers A Free Agent After Steelers Release | NewsTalk 1240 WSFC",
+   "Rodgers A Free Agent After Steelers Release | News Radio 101.9 Big WAAX"
+  ],
+  "status": "ok",
+  "terms": [
+   "로저스 피츠버그 스틸러스 방출 자유계약선수"
+  ]
+ },
+ "terms-3|O:government cyber coordination centre|1795824000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:43:14Z",
+  "titles": [
+   "DWP cyber incident 'probably an attack', former UK technology chief says",
+   "DWP cyber incident 'probably an attack', former UK technology chief says | Dumbarton and Vale of Leven Reporter",
+   "Cyber incident takes some UK DWP online services offline",
+   "DWP 'cyber incident' takes some services offline",
+   "Pensions and benefits services still offline amid 'strong suspicion' government department was targeted by hackers"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 DWP 사이버 공격",
+   "영국 연금부 사이버 사고",
+   "DWP 온라인 서비스 중단"
+  ]
+ },
+ "terms-3|O:sensormatic solutions|1795798800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:43:22Z",
+  "titles": [
+   "Black Friday isn't just about gifts. Shoppers are stocking up on everyday essentials",
+   "Shoppers target big savings on tech and home essentials",
+   "Before sunrise at Macy's, a familiar Black Friday ritual returns",
+   "Before sunrise at Macy's, a familiar Black Friday ritual returns despite weeks of online deals | Business",
+   "Necessities join gifts in Black Friday shopping carts as AI and higher costs steer spending"
+  ],
+  "status": "ok",
+  "terms": [
+   "블랙프라이데이 필수품 쇼핑",
+   "블랙프라이데이 할인 쇼핑"
+  ]
+ },
+ "terms-3|L:niddrie, western australia, australia|1795899600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:43:28Z",
+  "titles": [
+   "Blue wave as Labor counts the cost in Victoria",
+   "Victoria has its first elected female premier. How did Labor lose so badly?",
+   "Victoria election results 2026 LIVE: Jess Wilson becomes premier, says fixing Victoria will take years; Ben Carroll laments Labor loss; One Nation picks up votes",
+   "Victoria's state election has brought electoral annihilation for Labor",
+   "Locals in Ben Carroll's former seat not surprised by result"
+  ],
+  "status": "ok",
+  "terms": [
+   "빅토리아 주 선거 노동당 참패",
+   "빅토리아 주 선거 결과",
+   "벤 캐럴 지역구 선거 결과"
+  ]
+ },
+ "terms-3|P:neil kenward|1795629600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:43:34Z",
+  "titles": [
+   "Households face 'nightmare before Christmas' as energy bills to soar 26%",
+   "Households face 'nightmare before Christmas' as energy bills to soar 26% | Harwich and Manningtree Standard",
+   "Households face 'nightmare before Christmas' as energy bills to soar 26% | Wilts and Gloucestershire Standard",
+   "Oxfordshire households set to see energy prices soar",
+   "Households face 'nightmare before Christmas' as energy bills to soar 26% | Burnham and Highbridge Weekly News"
+  ],
+  "status": "ok",
+  "terms": [
+   "에너지 요금 26% 인상",
+   "크리스마스 앞두고 에너지 요금 급등",
+   "옥스퍼드셔 에너지 가격 상승"
+  ]
+ },
+ "terms-3|P:mason rudolph|1795737600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:43:37Z",
+  "titles": [
+   "Former NFL players come to Aaron Rodgers' defense",
+   "Steelers President Sets the Record Straight",
+   "Aaron Rodgers officially a free agent after clearing waivers",
+   "NFL-Steelers owner backs head coach McCarthy after Rodgers' accusations",
+   "Steelers owner 'disappointed' in Aaron Rodgers, 100% backs Mike McCarthy"
+  ],
+  "status": "ok",
+  "terms": [
+   "애런 로저스 자유계약선수",
+   "스틸러스 구단주 로저스 비난",
+   "마이크 매카시 감독 지지"
+  ]
+ },
+ "terms-3|P:rodney johnson|1795546800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:43:45Z",
+  "titles": [
+   "Army says there's no reason to panic over plan to blow up US stockpile of lead azide despite fears",
+   "US Releases New Files On Bigfoot Sightings",
+   "US Releases New Files On Bigfoot Sightings | Today's KOOL 105.5",
+   "US Releases New Files On Bigfoot Sightings | News Radio 1400 WRAK",
+   "FEMA supporting Iowans who should evacuate before detonation"
+  ],
+  "status": "ok",
+  "terms": [
+   "로드니 존슨",
+   "미국 납아지드 비축분 폭파 계획",
+   "아이오와 주민 대피 명령"
+  ]
+ },
+ "terms-3|P:scott j wahl|1795795200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:44:00Z",
+  "titles": [
+   "Heavy rain winds down as power remains out for hundreds of thousands on the East Coast",
+   "Heavy rain winds down as power remains out for hundreds of thousands on the East Coast - Boston News, Weather, Sports",
+   "Nearly a million people without power and travel chaos as Thanksgiving storm lashes US",
+   "Heavy rain winds down as power remains out for hundreds of thousands",
+   "Severe weather: Heavy rain, wind, flooding hit much of US on Thanksgiving, snarling holiday travel, knocking out power"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 추수감사절 폭우 정전",
+   "미국 동부 지역 대규모 정전",
+   "미국 추수감사절 폭풍 피해"
+  ]
+ },
+ "terms-3|P:le bon|1795690800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:44:03Z",
+  "titles": [
+   "Andy Taylor, guitarist of new wave icons Duran Duran, dies at 65",
+   "Birmingham band Duran Duran guitarist Andy Taylor dies aged 65",
+   "Duran Duran Guitarist Andy Taylor Dead at 65",
+   "Andy Taylor death: Rod Stewart and Duran Duran bandmates pay tribute",
+   "Andy Taylor obituary"
+  ],
+  "status": "ok",
+  "terms": [
+   "듀란 듀란 기타리스트 앤디 테일러 사망",
+   "앤디 테일러 듀란 듀란 사망",
+   "듀란 듀란 앤디 테일러 부고"
+  ]
+ },
+ "terms-3|L:herald square, new york, united states|1795917600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:44:10Z",
+  "titles": [
+   "After historic Macy's Parade postponement, marching bands fundraise to stay in New York",
+   "Postponed Macy's Thanksgiving Day parade gets do-over with 100 balloons, 1,000 clowns",
+   "Postponed Macy's 100th Thanksgiving Day parade gets a do-over with 100 balloons and 1,000 clowns",
+   "Feature: Millions gather for 100th Macy's Thanksgiving Day Parade in New York after postponement--China Economic Net",
+   "Marching Illini overcomes Macy's Thanksgiving Day Parade postponement for a weekend to remember"
+  ],
+  "status": "ok",
+  "terms": [
+   "메이시스 추수감사절 퍼레이드 연기",
+   "뉴욕 메이시스 퍼레이드 재개",
+   "메이시스 100주년 퍼레이드 연기"
+  ]
+ },
+ "terms-3|P:diana johnson|1795870800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:57:35Z",
+  "titles": [
+   "Pharmacies can swap out-of-stock medicines for suitable alternatives",
+   "Major pharmacy prescription change could mean fewer delays | Clacton and Frinton Gazette",
+   "Major pharmacy prescription change could mean fewer delays | Harwich and Manningtree Standard",
+   "Major pharmacy prescription change could mean fewer delays | Maldon and Burnham Standard",
+   "Major pharmacy prescription change could mean fewer delays"
+  ],
+  "status": "ok",
+  "terms": [
+   "약국 처방 변경 지연 감소",
+   "약국 처방 변경 소식"
+  ]
+ },
+ "terms-3|P:megan hilty|1795647600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:57:41Z",
+  "titles": [
+   "Macy's Parade Postponed Until Saturday",
+   "Macy's Parade Postponed Until Saturday | 104.3 Hallelujah-FM",
+   "Macy's Parade Postponed Until Saturday | 92.9 The Big Dog",
+   "Macy's Parade Postponed Until Saturday | 96.1 The Rocket",
+   "Macy's Parade Postponed Until Saturday | Classic Country 95.7"
+  ],
+  "status": "ok",
+  "terms": [
+   "메이시스 퍼레이드 연기",
+   "메이시스 추수감사절 퍼레이드 연기"
+  ]
+ },
+ "terms-3|O:transpennine express|1796068800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:57:50Z",
+  "titles": [
+   "Rail and road disruption as heavy rain sweeps western Scotland",
+   "Met Office issues amber weather warning as heavy rain sweeps through parts of UK",
+   "Deluged, blown about and stranded in travel chaos... now get ready for power cuts!",
+   "I visited Agatha Christie's Devon home she called 'the loveliest place in the world'",
+   "I visited charming riverside spot Agatha Christie called 'the loveliest in the world'"
+  ],
+  "status": "ok",
+  "terms": [
+   "트랜스펜인 익스프레스 운행 중단",
+   "영국 서부 폭우 운행 차질",
+   "영국 폭우 항공 철도 운행 중단"
+  ]
+ },
+ "terms-3|P:m v pacific archer|1795852800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:57:59Z",
+  "titles": [
+   "Tehran has 'more surprises' if US resumes large-scale attacks: Iranian envoy to Pakistan amid slowed-down talks",
+   "US disables ship trying to breach blockade in Iran",
+   "US military says it disabled another ship in the Gulf of Oman",
+   "Iranian Army claims control over strategic waters from Strait of Hormuz to northern Indian Ocean",
+   "AP News Summary at 12:38 a.m. EST"
+  ],
+  "status": "ok",
+  "terms": [
+   "이란 호르무즈 해협 선박 차단",
+   "미국 선박 차단 작전",
+   "이란군 전략 수로 통제 주장"
+  ]
+ },
+ "terms-3|L:margate city, new jersey, united states|1795759200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:58:06Z",
+  "titles": [
+   "US Thanksgiving Storms: Heavy Rain, Floods, and Power Outages Disrupt Travel",
+   "Heavy rain, wind and flooding hit much of the US on Thanksgiving",
+   "For much of the country, Thanksgiving featured nasty weather",
+   "Heavy rain, wind and flooding plague much of US on Thanksgiving holiday | News, Sports, Jobs",
+   "Heavy rain, wind and flooding hit much of US on Thanksgiving"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 추수감사절 폭우 홍수",
+   "미국 추수감사절 폭우 피해",
+   "미국 추수감사절 홍수 피해"
+  ]
+ },
+ "terms-3|O:american astronomical society|1795784400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:58:19Z",
+  "titles": [
+   "Why does Elon Musk want to put a million satellite data centres in space? - Dominican Republic Post – Caribbean News, Business, Travel & Culture",
+   "SpaceX wins government approval to launch space data centers | Jefferson City News Tribune",
+   "FCC authorizes SpaceX to deploy 1 million satellites for AI data centers in space",
+   "What SpaceX's FCC Approval for 1 Million Satellites Means for the Future of AI: Key Takeaways",
+   "FCC greenlights SpaceX plan to deploy satellites for space-based data centers – NaturalNews.com"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 천문학회 위성 데이터 센터"
+  ]
+ },
+ "terms-3|P:forhad hussain|1795910400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:58:23Z",
+  "titles": [
+   "Man arrested for murder of 16-year-old girl was on police bail at time of attack",
+   "Man arrested at Stansted Airport on suspicion of murdering teenage girl in east London",
+   "Murder suspect on bail before girl's death in East Ham",
+   "Man, 46, charged with murdering 16-year-old girl at home in London",
+   "Milon Matubber charged with murder of Wania Islam, 16"
+  ],
+  "status": "ok",
+  "terms": [
+   "런던 16세 소녀 살인 사건",
+   "스탠스테드 공항 살인 용의자 체포",
+   "이스트햄 소녀 사망 용의자 보석"
+  ]
+ },
+ "terms-3|O:union territories laws amendment second|1796112000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:58:31Z",
+  "titles": [
+   "'Kalyan Banerjee was suspended before this session, not to obstruct debate on bills': Kiren Rijiju in Lok Sabha",
+   "Centre committed to restoring JK's statehood: Amit Shah",
+   "Modi interacts with women MPs at Parliament canteen",
+   "If they have numbers, why seek Uddhav Thackeray's support, says Kharge on Delimitation Bill",
+   "No MP can be stopped from entering Parliament: Rijiju slams Congress over 'rumours'"
+  ],
+  "status": "ok",
+  "terms": [
+   "연방 직할지 법률 개정안",
+   "잠무 카슈미르 주 지위 복원",
+   "로크 사바 법안 토론 방해"
+  ]
+ },
+ "terms-3|L:stinson beach, california, united states|1795744800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:58:40Z",
+  "titles": [
+   "Heavy rain, wind and flooding plague much of US on Thanksgiving holiday",
+   "More than one million Americans from the South, Midwest and to the East Coast without power as Thanksgiving storm slams the US sparking holiday travel nightmare",
+   "Heavy rain, wind and flooding plague much of US on Thanksgiving holiday | News, Sports, Jobs",
+   "Stinson Beach bears brunt as Marin endures more king tides",
+   "King tides batter US coasts as storms threaten Thanksgiving celebrations"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 추수감사절 폭풍 홍수 피해",
+   "미국 추수감사절 폭풍 정전",
+   "스토닝 비치 킹타이드 피해"
+  ]
+ },
+ "terms-3|L:fort leavenworth, kansas, united states|1796097600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:58:48Z",
+  "titles": [
+   "Judge halts firing-squad execution of Fort Hood shooter",
+   "US judge delays execution of Fort Hood shooter Nidal Hasan",
+   "Fort Hood gunman goes to court in last-minute bid to stop execution",
+   "Pete Hegseth's 'huge unforced error' comes back to haunt Trump's DOJ: military law expert",
+   "Judge halts firing squad execution of Fort Hood gunman"
+  ],
+  "status": "ok",
+  "terms": [
+   "포트 레번워스 사형 집행 중단",
+   "포트 후드 총격범 사형 연기",
+   "포트 후드 총격범 사형 집행 저지"
+  ]
+ },
+ "terms-3|P:tracey taylor|1795658400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:58:53Z",
+  "titles": [
+   "Duran Duran Guitarist Andy Taylor Dies At 65 | News Radio 101.9 Big WAAX",
+   "Duran Duran Guitarist Andy Taylor Dies At 65",
+   "Duran Duran Guitarist Andy Taylor Dies At 65 | KASH Country 107.5",
+   "Duran Duran Guitarist Andy Taylor Dies At 65 | News Talk 550 KFYI",
+   "Duran Duran Guitarist Andy Taylor Dies At 65 | 105.5 & 106.3 KISS FM"
+  ],
+  "status": "ok",
+  "terms": [
+   "듀란 듀란 기타리스트 앤디 테일러 사망",
+   "앤디 테일러 65세 사망"
+  ]
+ },
+ "terms-3|P:tony mattivi|1796097600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:58:58Z",
+  "titles": [
+   "Judge halts firing-squad execution of Fort Hood shooter",
+   "Fort Hood gunman goes to court in last-minute bid to stop execution",
+   "Judge pauses Nidal Hasan's execution this week for killing 13 at Fort Hood in Texas in 2009 – KTBB News, Weather, Talk",
+   "Judge pauses Nidal Hasan's execution this week for killing 13 at Fort Hood in Texas in 2009 – The Frontier Post",
+   "Plot Twist as Judge Halts Execution Days Before Firing Squad"
+  ],
+  "status": "ok",
+  "terms": [
+   "포트 후드 총격범 사형 집행 중단",
+   "니달 하산 사형 집행 유예"
+  ]
+ },
+ "terms-3|L:las malvinas, mendoza, argentina|1795885200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:59:03Z",
+  "titles": [
+   "Argentina loses bid to halt UK-backed oil exploration near contested Falkland Islands",
+   "'If we do not act with firmness and speed': Milei's threat as Falklands oil project wins major legal victory - London Business News",
+   "UK demands Argentina ends 'economic pressure' on Falklands after court ruling | Burnham and Highbridge Weekly News",
+   "UK demands Argentina ends 'economic pressure' on Falklands after court ruling",
+   "UK demands Argentina ends 'economic pressure' on Falklands after court ruling | East London and West Essex Guardian Series"
+  ],
+  "status": "ok",
+  "terms": [
+   "포클랜드 제도 석유 탐사 아르헨티나 패소",
+   "아르헨티나 포클랜드 유전 탐사 중단 요구",
+   "아르헨티나 포클랜드 경제 압박"
+  ]
+ },
+ "terms-3|L:bhangazi, kwazulu-natal, south africa|1796076000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T09:59:12Z",
+  "titles": [
+   "Tourist Killed By Mother Hippo In South Africa After Petting Calf",
+   "Hippo kills Russian tourist in South Africa",
+   "Tourist Killed By Mother Hippo In South Africa After Petting Calf | The Bay's Greatest Hits 103.7",
+   "Tourist Killed By Mother Hippo In South Africa After Petting Calf | Rock 105.1",
+   "ABC World - WOND"
+  ],
+  "status": "ok",
+  "terms": [
+   "남아공 콰줄루나탈 하마 관광객 사망",
+   "콰줄루나탈 하마 관광객 습격",
+   "남아공 하마 관광객 사망 사건"
+  ]
+ },
+ "terms-3|L:phoenix sky harbor international airport, arizona, united states|1795644000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:12:40Z",
+  "titles": [
+   "Chicago-Bound Flight Diverted To Phoenix After Unruly Passenger Tried To Open Door",
+   "American Airlines Passenger Zip-Tied After Allegedly Trying to Open Plane Door Mid-Flight",
+   "Cactus Corn and Restoration HQ find common ground in community",
+   "Chicago-Bound Flight Diverted To Phoenix After Unruly Passenger Tried To Open Door | Sunny 102.3 FM",
+   "American Airlines flight diverted to Phoenix Sky Harbor after passenger tried to open exit door"
+  ],
+  "status": "ok",
+  "terms": [
+   "피닉스 스카이 하버 공항 항공기 문 개방 시도",
+   "시카고행 항공편 피닉스 회항",
+   "아메리칸 항공 승객 문 개방 시도"
+  ]
+ },
+ "terms-3|O:umatilla national forest|1795557600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:12:42Z",
+  "titles": [
+   "US Releases New Files On Bigfoot Sightings",
+   "US Releases New Files On Bigfoot Sightings | NewsRadio 910 WLTP",
+   "US Releases New Files On Bigfoot Sightings | News Radio 103.1 and 810 WGY",
+   "US Releases New Files On Bigfoot Sightings | NewsTalk WMEQ",
+   "Federal government quietly releases new files on Bigfoot"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 빅풋 목격 파일 공개"
+  ]
+ },
+ "terms-3|P:guillermo alejandro batres|1795550400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:12:47Z",
+  "titles": [
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak",
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak | The Bay's Greatest Hits 103.7",
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak | Sunny 102.3 FM",
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak | News Radio 1410 AM & 100.9 FM",
+   "California Father Dies Saving Son After 500-Foot Fall On Icy Peak | Magic 107.7"
+  ],
+  "status": "ok",
+  "terms": [
+   "캘리포니아 아버지 빙하 추락 사망",
+   "500피트 빙하 추락 아들 구하려다 사망",
+   "캘리포니아 산악 추락 사고"
+  ]
+ },
+ "terms-3|O:national health interview|1795478400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:12:58Z",
+  "titles": [
+   "Sleeping longer linked to higher mortality rates for those with heart disease",
+   "Long Sleep Tied To 50% Higher Death Risk For Heart Patients",
+   "Heart Disease Patients Who Slept Nine or More Hours Had 51% Higher Death Risk Over About 15 Years",
+   "Rural residents with disabilities face greater barriers to health care, study finds"
+  ],
+  "status": "ok",
+  "terms": [
+   "심장질환 환자 수면 시간 사망 위험",
+   "심장질환 환자 장시간 수면 사망 위험",
+   "심장질환 환자 9시간 이상 수면 사망 위험"
+  ]
+ },
+ "terms-3|L:northlake, louisiana, united states|1795471200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:13:09Z",
+  "titles": [
+   "Louisiana Man Charged For Nature Trail Killing And Fatally Shooting Coworker With Crossbow",
+   "Louisiana Man Charged For Nature Trail Killing And Fatally Shooting Coworker With Crossbow | Talk Radio 105.9",
+   "Louisiana Man Charged For Nature Trail Killing And Fatally Shooting Coworker With Crossbow | Magic 107.7",
+   "Louisiana Man Charged For Nature Trail Killing And Fatally Shooting Coworker With Crossbow | NewsTalk WMEQ",
+   "Flock cameras credited in connecting recent Northshore murders"
+  ],
+  "status": "ok",
+  "terms": [
+   "루이지애나 크로스보우 동료 살해",
+   "펄리버 카운티 크로스보우 살인",
+   "노스레이크 자연센터 크로스보우 사건"
+  ]
+ },
+ "terms-3|O:brexit party|1795734000": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:13:16Z",
+  "titles": [
+   "JAN MOIR: Traduced, ridiculed Ann Widdecombe's final indignation. I could weep.",
+   "Andy Burnham among former PMs to pay respects at Ann Widdecombe memorial service",
+   "This Morning star, celebrities and politicians attend packed memorial service for Ann Widdecombe",
+   "Emotional Boris Johnson pays respects after tragic death",
+   "UK leaders honor murdered Christian politician Ann Widdecombe"
+  ],
+  "status": "ok",
+  "terms": [
+   "영국 정치인 앤 위너데버 추모",
+   "영국 총리 보리스 존슨 추모",
+   "영국 정치인 앤 위너데버 사망"
+  ]
+ },
+ "terms-3|L:huntington woods, michigan, united states|1795575600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:13:27Z",
+  "titles": [
+   "Amazon Delivery Drone Crashes Onto Michigan Garage After Snagging Wire",
+   "Amazon Delivery Drone Crashes Onto Michigan Garage After Snagging Wire | NewsTalk WMEQ",
+   "Amazon Delivery Drone Crashes Onto Michigan Garage After Snagging Wire | Talk Radio 105.9",
+   "Amazon Prime Air Drone Crashes on Garage After Flying Into Cable",
+   "The Mosquito Bowl: The True Story Behind Netflix's WWII Movie"
+  ],
+  "status": "ok",
+  "terms": [
+   "아마존 드론 미시간 차고 추락",
+   "아마존 프라임 에어 드론 차고 충돌",
+   "미시간 헌팅턴 우즈 드론 추락"
+  ]
+ },
+ "terms-3|O:american christmas tree association|1795561200": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:13:37Z",
+  "titles": [
+   "Real Christmas Tree Prices Expected To Hold Steady For Holidays",
+   "Real Christmas Tree Prices Expected To Hold Steady For Holidays | 100.1 FM // Mega 100 Stockton",
+   "Real Christmas Tree Prices Expected To Hold Steady For Holidays | WJBO Newsradio 1150 AM & 98.7 FM",
+   "List | Where to get a Christmas tree near Sacramento in 2026",
+   "Real Christmas Tree Prices Expected To Hold Steady For Holidays | PowerTalk 1460 AM & 101.1 FM"
+  ],
+  "status": "ok",
+  "terms": [
+   "미국 크리스마스 트리 가격 동향",
+   "크리스마스 트리 가격 안정",
+   "아메리칸 크리스마스 트리 협회"
+  ]
+ },
+ "terms-3|O:paris court|1795798800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:13:43Z",
+  "titles": [
+   "French cinema star Gérard Depardieu ordered to stand trial for rape and sexual assault",
+   "Paris Court Upholds Trial Against Actor Gérard Depardieu on Rape Charges"
+  ],
+  "status": "ok",
+  "terms": [
+   "파리 법원 제라르 드파르디외 강간 재판",
+   "드파르디외 강간 혐의 재판"
+  ]
+ },
+ "terms-3|P:brittney spencer|1796090400": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:13:51Z",
+  "titles": [
+   "Mickey Guyton Teases What To Expect On Her First-Ever Holiday Tour"
+  ],
+  "status": "ok",
+  "terms": [
+   "브리트니 스펜서 홀리데이 투어"
+  ]
+ },
+ "terms-3|O:edinburgh city chambers supreme court|1795791600": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T10:13:53Z",
+  "titles": [
+   "Drink-driving trial for former MSP Colin Smyth adjourned to January"
+  ],
+  "status": "ok",
+  "terms": [
+   "에든버러 시의회 음주운전 재판 연기",
+   "콜린 스미스 음주운전 재판 연기"
+  ]
+ },
+ "terms-3|L:dandong, liaoning, china|1796122800": {
+  "model": "solar-mini4",
+  "created_utc": "2026-12-01T11:12:31Z",
+  "titles": [
+   "North Korea's Kim heads to China for first state visit",
+   "North Korea's Kim arrives in Beijing by armoured train for state visit",
+   "Xi Jinping Meets Kim Jong Un In Beijing For Key Talks As North Korean Leader Begins First State Visit To China Since 1982",
+   "Kim Jong-un arrives in Beijing on armoured train for first state visit to China",
+   "North Korean leader Kim Jong Un arrives in Beijing for his first state visit to China"
+  ],
+  "status": "ok",
+  "terms": [
+   "북한 김정은 중국 국빈 방문",
+   "김정은 중국 방문",
+   "북한 최고지도자 중국 국빈 방문"
+  ]
+ }
+}

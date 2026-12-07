@@ -1,0 +1,105 @@
+{
+ "command": "python.exe scripts/llm_check.py --cards 5",
+ "run_at_utc": "2026-12-01T06:42:05Z",
+ "inputs": {
+  "en": "0034da96aeb58283243365bf40c2d7b46d27b9d3165648bf3c09a93591c02287",
+  "ko": "ee1e07b564a205c31795f925e9047354f76d1c0c311da02dbfaf84cad49a1ca8"
+ },
+ "data_end_utc": "2026-11-30T23:00:00Z",
+ "model": "solar-mini4",
+ "hello_call_ok": false,
+ "cards": 67,
+ "llm": {
+  "provider": "Solar",
+  "model": "solar-mini4",
+  "terms_calls": 3,
+  "summary_calls": 3,
+  "stats": {
+   "terms": {
+    "cached": 0,
+    "ok": 0,
+    "invalid": 0,
+    "error": 3,
+    "skipped": 2
+   },
+   "summary": {
+    "cached": 0,
+    "ok": 0,
+    "rejected": 0,
+    "error": 3,
+    "skipped": 63
+   }
+  }
+ },
+ "summary_modes": {
+  "llm": 0,
+  "offline": 67
+ },
+ "summary_status": [
+  "error",
+  "no_titles",
+  "skipped"
+ ],
+ "recheck_ok": 5,
+ "recheck_term_sources": {
+  "no_entity": 3,
+  "no_ko_label": 2
+ },
+ "llm_log": [
+  {
+   "utc": "2026-12-01T06:41:49Z",
+   "purpose": "korean_terms",
+   "event": "P:molly meldrum|1795413600",
+   "model": "solar-mini4",
+   "status": "error",
+   "error": "HTTPError 403: API key suspended due to insufficient credit. Register your payment method at https://console.upstage.ai/billing to continue.",
+   "seconds": 0.05
+  },
+  {
+   "utc": "2026-12-01T06:41:52Z",
+   "purpose": "korean_terms",
+   "event": "O:iowa environmental council|1795424400",
+   "model": "solar-mini4",
+   "status": "error",
+   "error": "HTTPError 403: API key suspended due to insufficient credit. Register your payment method at https://console.upstage.ai/billing to continue.",
+   "seconds": 0.04
+  },
+  {
+   "utc": "2026-12-01T06:41:55Z",
+   "purpose": "korean_terms",
+   "event": "P:maxx morando|1795428000",
+   "model": "solar-mini4",
+   "status": "error",
+   "error": "HTTPError 403: API key suspended due to insufficient credit. Register your payment method at https://console.upstage.ai/billing to continue.",
+   "seconds": 0.04
+  },
+  {
+   "utc": "2026-12-01T06:42:05Z",
+   "purpose": "card_summary",
+   "event": "L:bhangazi, kwazulu-natal, south africa|1796076000",
+   "model": "solar-mini4",
+   "status": "error",
+   "error": "HTTPError 403: API key suspended due to insufficient credit. Register your payment method at https://console.upstage.ai/billing to continue.",
+   "seconds": 0.07
+  },
+  {
+   "utc": "2026-12-01T06:42:05Z",
+   "purpose": "card_summary",
+   "event": "O:transpennine express|1796068800",
+   "model": "solar-mini4",
+   "status": "error",
+   "error": "HTTPError 403: API key suspended due to insufficient credit. Register your payment method at https://console.upstage.ai/billing to continue.",
+   "seconds": 0.04
+  },
+  {
+   "utc": "2026-12-01T06:42:05Z",
+   "purpose": "card_summary",
+   "event": "P:vitalii dyakivnych|1795971600",
+   "model": "solar-mini4",
+   "status": "error",
+   "error": "HTTPError 403: API key suspended due to insufficient credit. Register your payment method at https://console.upstage.ai/billing to continue.",
+   "seconds": 0.04
+  }
+ ],
+ "seconds": 65.9
+}

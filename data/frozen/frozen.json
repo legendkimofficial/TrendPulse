@@ -1,0 +1,24 @@
+{
+ "generated_utc": "2026-12-01T12:57:43Z",
+ "frozen_utc": "2026-12-01T12:58:25Z",
+ "source": "data/gdelt_live",
+ "command": "python scripts/freeze_snapshot.py",
+ "files": {
+  "cards.json": {
+   "sha256": "205f7a7af6401fddad83c32e6463b16b516ef51b393f6f644dbf56336f578ef9",
+   "bytes": 1104035
+  },
+  "snapshot.json": {
+   "sha256": "0a11e302c818b858019208946d77c2ce197adc0891e285520682454fc67fb2fc",
+   "bytes": 1271093
+  },
+  "status.json": {
+   "sha256": "8e9fcc017ee379ea0448a68b6d6957bbaf1b9175fae2d3917cad451f5ce137b5",
+   "bytes": 3518
+  }
+ },
+ "cards_built_utc": "2026-12-01T12:56:53Z",
+ "cards": 66,
+ "snapshot_built_utc": "2026-12-01T12:57:21Z",
+ "snapshot_t_utc": "2026-12-01T12:00:00Z"
+}
