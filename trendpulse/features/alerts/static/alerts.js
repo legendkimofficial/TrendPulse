@@ -35,7 +35,7 @@
       <div class="card-title"><h2 id="alertTitle">${svg("bell", "h-ic")}키워드 알림</h2><span class="badge soft" id="alertCount">규칙 0개</span></div>
       <span class="t-hint" id="alertParser"></span>
     </div>
-    <p class="caption">조건을 문장으로 쓰면 해석해서 보여 줍니다. <b>알림 켜기</b>를 눌러야 감시를 시작하며, 시간은 재생 중인 스트림의 날짜 기준입니다(시간 단위는 일로 올림).</p>
+    <p class="caption" id="alertContext">조건을 문장으로 쓰면 해석해서 보여 줍니다. <b>알림 켜기</b>를 눌러야 감시를 시작하며, 시간은 재생 중인 스트림의 날짜 기준입니다(시간 단위는 일로 올림).</p>
     <form id="alertForm" class="ask">
       <input id="alertInput" placeholder="예: scalia가 Top 10에 처음 들어오면 알려줘" autocomplete="off" aria-label="알림 조건">
       <button class="btn primary" type="submit" id="alertParse">해석</button>
@@ -50,6 +50,7 @@
   const el = (id) => card.querySelector(`#${id}`);
 
   let draft = null;
+  let previewEnabled = true;
   let lastId = 0;
   let rulesKey = "";
   let feed = [];
@@ -81,13 +82,13 @@
         <div class="desc">${escHtml(draft.description)}</div>
         <div class="meta">${escHtml(PARSER[draft.parser] || draft.parser)}${LLM_PARSERS.has(draft.parser) ? " (AI 생성 · 오류 가능)" : ""} · 이렇게 이해했어요. 맞으면 켜세요.</div>
         ${warns}
-        <div class="preview" id="alertPreview"><span class="spinner"></span>지난 30일에 켜 두었다면 몇 번 울렸을지 계산하는 중…</div>
+        ${previewEnabled ? '<div class="preview" id="alertPreview"><span class="spinner"></span>지난 30일에 켜 두었다면 몇 번 울렸을지 계산하는 중…</div>' : ''}
         <details><summary>규칙 원본(JSON)</summary><pre>${escHtml(JSON.stringify(draft.rule, null, 2))}</pre></details>
         <div class="row"><button type="button" class="btn primary small" id="alertArm">알림 켜기</button>
           <button type="button" class="btn ghost small" id="alertCancel">취소</button></div>`);
       el("alertArm").addEventListener("click", arm);
       el("alertCancel").addEventListener("click", () => { draft = null; showDraft(""); });
-      preview(draft);
+      if (previewEnabled) preview(draft);
     } catch (e) {
       draft = null;
       showDraft(warnBox(e.message));
@@ -196,12 +197,21 @@
   }
 
   el("alertForm").addEventListener("submit", interpret);
-  el("alertExamples").innerHTML = EXAMPLES.map((t) => `<button type="button">${escHtml(t)}</button>`).join("");
-  el("alertExamples").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-    el("alertInput").value = b.textContent;
-    interpret();
-  }));
+  function examples(rows) {
+    el("alertExamples").innerHTML = rows.map((t) => `<button type="button">${escHtml(t)}</button>`).join("");
+    el("alertExamples").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      el("alertInput").value = b.textContent;
+      interpret();
+    }));
+  }
+  examples(EXAMPLES);
   call(`${API}/info`).then((info) => {
+    previewEnabled = info.preview !== false;
+    if (!previewEnabled) el("alertFeed").firstElementChild.textContent = info.monitoring === false
+      ? "고정 스냅샷에서는 새 알림이 발생하지 않습니다."
+      : "새 스냅샷이 도착하면 조건이 맞을 때 여기에 쌓입니다.";
+    if (info.description) el("alertContext").textContent = info.description;
+    if (info.examples) examples(info.examples);
     const on = info.llm && info.llm.enabled;
     el("alertParser").textContent = on ? `해석: ${info.llm.label}` : "해석: 간단한 규칙 해석기 (API 키 없음)";
   }).catch(() => {});

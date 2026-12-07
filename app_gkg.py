@@ -27,9 +27,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import threading
 
 from flask import Flask, jsonify, render_template, request
 
+from trendpulse import webguard
+from trendpulse.webguard import body as json_body, text
 from trendpulse.gkg import DEFAULT_ROOT, REPO_ROOT
 from trendpulse.gkg_agent import ask as gkg_ask
 from trendpulse.gkg_agent import public_provider
@@ -118,6 +121,7 @@ def create_app(cache_path: str | None = None, evidence_path: str | None = None, 
 
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static")
     app.json.ensure_ascii = False
+    webguard.install(app)
     app.config["READER"] = readers[default]
     app.config["READERS"] = readers
 
@@ -290,8 +294,8 @@ def create_app(cache_path: str | None = None, evidence_path: str | None = None, 
 
     @app.post("/api/gkg/ask")
     def ask_agent():
-        body = request.get_json(silent=True) or {}
-        q = str(body.get("question", "")).strip()
+        body = json_body()
+        q = text(body.get("question"), "question", 1000)
         if not q:
             return bad("question required")
         t = body.get("t")
@@ -299,10 +303,11 @@ def create_app(cache_path: str | None = None, evidence_path: str | None = None, 
             t = int(t) if t not in (None, "") else None
         except (TypeError, ValueError):
             return bad("t must be epoch seconds")
-        v = body.get("v") or default
+        v = text(body.get("v"), "v", 80) or default
         if v not in readers:
             return bad(f"v must be one of {sorted(readers)}")
-        return jsonify(gkg_ask(readers[v], q, t, body.get("key")))
+        key = text(body.get("key"), "key", 200) or None
+        return jsonify(gkg_ask(readers[v], q, t, key))
 
     return app
 
@@ -385,6 +390,7 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
     major_n = load_posthoc(os.path.join(REPO_ROOT, "rules", "live_rules_posthoc_v1.yaml"))["default"]
     app = Flask(__name__, template_folder="web/templates", static_folder="web/static")
     app.json.ensure_ascii = False
+    webguard.install(app)
     app.config["LIVE_DEMO"] = demo
     app.config["LIVE_FROZEN"] = fz
 
@@ -395,6 +401,32 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
 
     def live_reader():
         return demo_reader if demo else snap_file.get()
+
+    from trendpulse.features import alerts, site_keywords
+    from trendpulse.gkg_alerts import GkgAlertSource
+    alert_lock = threading.RLock()
+    alert_source = GkgAlertSource(live_reader)
+    if frozen:
+        alert_source.monitoring = False
+        alert_source.description = ("고정 스냅샷에서 알림 조건을 해석하고 확인할 수 있습니다. "
+                                    "새 데이터가 도착하지 않으므로 새 알림은 발생하지 않습니다. "
+                                    "조건 해석도 외부 API 없이 처리합니다.")
+    app.config["GKG_ALERT_SOURCE"] = alert_source
+    app.config["ALERTS"] = alerts.install(app, alert_source, alert_lock, allow_llm=not frozen)
+    site_keywords.install(app, allow_network=not frozen)
+
+    @app.before_request
+    def refresh_alerts():
+        if request.path.startswith("/api/alerts"):
+            with alert_lock:
+                alert_source.refresh()
+
+    @app.get("/api/live/resolve")
+    def resolve_alert_keyword():
+        keyword = text(request.args.get("keyword"), "keyword", 200).lower()
+        with alert_lock:
+            alert_source.refresh()
+            return jsonify({"key": alert_source.resolve(keyword)})
 
     def waiting(**extra):
         return jsonify({"status": "waiting", "demo": demo, "frozen": fz, **extra,
@@ -489,14 +521,15 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
 
     @app.post("/api/live/ask")
     def live_ask():
-        body = request.get_json(silent=True) or {}
-        q = str(body.get("question", "")).strip()
+        body = json_body()
+        q = text(body.get("question"), "question", 1000)
         if not q:
             return jsonify({"error": "question required"}), 400
         reader = live_reader()
         if reader is None or reader.t is None:
             return waiting()
-        return jsonify({**gkg_ask(reader, q, None, body.get("key"), offline=bool(fz)), "demo": demo})
+        key = text(body.get("key"), "key", 200) or None
+        return jsonify({**gkg_ask(reader, q, None, key, offline=frozen), "demo": demo})
 
     return app
 

@@ -399,6 +399,20 @@
     try { localStorage.setItem("tp-theme", next); } catch (e) {}
   });
   // appbar clock: KST time, every second (like the v0.4 clock)
+  // Shared alert buttons open the corresponding GKG entity, including names
+  // whose rule follows a hidden word (e.g. trump -> donald trump).
+  window.select = async (keyword) => {
+    const response = await fetch("/api/live/resolve?keyword=" + encodeURIComponent(keyword));
+    if (!response.ok) return;
+    const result = await response.json();
+    if (!result.key) return;
+    tab = "new";
+    document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    setMode();
+    await load();
+    await selectKey(result.key);
+    document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
   const CLOCK = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
   const tick = () => { document.getElementById("clockDate").textContent = CLOCK.format(new Date()); };
   tick();

@@ -25,7 +25,8 @@ __all__ = ["install", "analyze", "SiteError", "core"]
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 
 
-def install(app: Flask, *, api: str = "/api/site", name: str = "tp_site") -> None:
+def install(app: Flask, *, api: str = "/api/site", name: str = "tp_site",
+            allow_network: bool = True) -> None:
     bp = Blueprint(name, __name__, static_folder="static", static_url_path="/features/site/static")
     webguard.install_blueprint(bp)
     busy = threading.Lock()          # one fetch at a time: the server makes the outbound request
@@ -35,11 +36,15 @@ def install(app: Flask, *, api: str = "/api/site", name: str = "tp_site") -> Non
 
     @bp.get(f"{api}/info")
     def info():
-        return jsonify({"llm": llm.public(llm.provider())})
+        return jsonify({"llm": llm.public(llm.provider() if allow_network else None),
+                        "enabled": allow_network,
+                        "reason": None if allow_network else "고정 스냅샷 모드에서는 외부 사이트를 조회하지 않습니다."})
 
     @bp.post(api)
     def site():
         body = json_body()
+        if not allow_network:
+            return bad("고정 스냅샷 모드에서는 외부 사이트를 조회하지 않습니다.", 403)
         url = text(body.get("url"), "url", 2001)
         if not url:
             return bad("url required")

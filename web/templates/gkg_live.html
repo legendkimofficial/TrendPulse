@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.2.6/index.min.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ version }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gkg_live.css') }}?v={{ version }}">
+  {{ tp_feature_styles() }}
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236250d6'/><path d='M4 18h6l3-8 5 14 3-6h7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 </head>
 <body>
@@ -121,6 +122,11 @@
     </div>
   </section>
 
+  <section class="live-features" aria-label="키워드 도구">
+    <div data-tp-feature="alerts"></div>
+    <div data-tp-feature="site"></div>
+  </section>
+
   <p class="foot">
     화면은 60초마다 status.json·cards.json·snapshot.json 을 다시 읽습니다. 신규 이슈·반짝·꾸준은 해외(en) 엔진의 마지막 판정 시점(1시간 간격) 기준이며,
     신규 이슈는 스트림 시작 7일, 반짝·꾸준은 21일이 지나야 판정합니다. 시각은 한국 시간(KST). 카드의 한국 보도 상태와 시간은 Google 뉴스 한국판 기간 검색(급부상 1일 전 ~ 7일 뒤,
@@ -128,5 +134,6 @@
   </p>
 </main>
 <script src="{{ url_for('static', filename='gkg_live.js') }}?v={{ version }}"></script>
+{{ tp_feature_scripts() }}
 </body>
 </html>

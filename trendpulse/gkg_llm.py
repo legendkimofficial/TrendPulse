@@ -1,9 +1,7 @@
 """LLM for the live cards: Korean search terms and Korean card summaries (step 14).
 
-Provider, from the environment only, same order as the question agent (trendpulse/gkg_agent.provider):
-  1. LLM_API_KEY + LLM_BASE_URL + LLM_MODEL   any OpenAI-compatible chat/completions API (all three needed)
-  2. UPSTAGE_API_KEY (+ UPSTAGE_MODEL default solar-pro2, UPSTAGE_BASE_URL default https://api.upstage.ai/v1)
-  3. none -> no LLM (Wikidata terms, offline summaries)
+Provider selection and generation are shared with the question agents through
+trendpulse.llm (LLM / GLM / Claude / Solar). No key means Wikidata terms and offline summaries.
 The key is sent in the Authorization header
 and is never printed, logged or written to a file (every logged text is also scrubbed of it).
 
@@ -51,7 +49,8 @@ import urllib.error
 import urllib.parse
 from datetime import datetime, timezone
 
-from trendpulse.agent import DEFAULT_BASE_URL, DEFAULT_MODEL, _post
+from trendpulse import llm
+from trendpulse.agent import _post
 
 TIMEOUT = 20.0
 GEMINI_TIMEOUT = 60.0
@@ -107,13 +106,12 @@ def now_iso(t: float | None = None) -> str:
 
 
 def llm_config(env=None) -> dict | None:
-    """{"key", "base", "model", "name", "label", "note"} from gkg_agent.provider (LLM_* -> UPSTAGE_*);
-    None when offline. Keep the result private (it holds the key)."""
+    """The shared private provider configuration, or None when offline."""
     from trendpulse.gkg_agent import provider
     p = provider(env)
     if p["name"] == "offline":
         return None
-    return {k: p[k] for k in ("key", "base", "model", "name", "label", "note")}
+    return dict(p)
 
 
 solar_config = llm_config  # old name (step 14)
@@ -154,7 +152,8 @@ def is_gemini(base: str | None) -> bool:
 
 def retryable(exc) -> bool:
     """HTTP 429 or 5xx."""
-    return isinstance(exc, urllib.error.HTTPError) and (exc.code == 429 or 500 <= exc.code <= 599)
+    status = exc.code if isinstance(exc, urllib.error.HTTPError) else getattr(exc, "status", None)
+    return isinstance(status, int) and (status == 429 or 500 <= status <= 599)
 
 
 def http_error_message(exc) -> str:
@@ -199,7 +198,8 @@ class SolarClient:
                  sleep=time.sleep, timeout: float | None = None, max_calls: int = MAX_CALLS,
                  budget_seconds: float | None = BUDGET_SECONDS, max_failures: int = MAX_FAILURES,
                  retry_delays=RETRY_DELAYS) -> None:
-        self.cfg, self.log_path, self.purpose = cfg, log_path, purpose
+        self.cfg, self.log_path, self.purpose = dict(cfg), log_path, purpose
+        self.cfg["extra"] = dict(cfg.get("extra") or {})
         self.gemini = is_gemini(cfg.get("base"))
         if timeout is None:
             timeout = GEMINI_TIMEOUT if self.gemini else TIMEOUT
@@ -235,12 +235,42 @@ class SolarClient:
             f.write(json.dumps(scrub(entry, self.cfg.get("key")), ensure_ascii=False) + "\n")
 
     def payload(self, messages: list[dict], max_tokens: int) -> dict:
-        p = {"model": self.model, "messages": messages, "temperature": 0, "max_tokens": max_tokens}
+        p = {"model": self.model, "messages": messages, "temperature": 0,
+             **self.cfg["extra"], "max_tokens": max_tokens}
         if is_zai(self.cfg.get("base")):
             p["thinking"] = {"type": "disabled"}
         if self.effort:
             p["reasoning_effort"] = self.effort
         return p
+
+    def _generate(self, messages: list[dict], payload: dict, timeout: float) -> tuple[dict, dict]:
+        """Use the common chat adapter; keep raw OpenAI metadata for the existing audit log."""
+        prov = {**self.cfg, "timeout": timeout,
+                "extra": {k: v for k, v in payload.items()
+                          if k not in ("model", "messages", "temperature", "max_tokens")}}
+        system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+        turns = [m for m in messages if m["role"] != "system"]
+        raw = {}
+
+        def post(url, key, body, timeout=timeout):
+            response = self.post(url, key, body, timeout=timeout)
+            raw.update(response)
+            return response
+
+        client = None
+        max_tokens = payload["max_tokens"]
+        if prov.get("api") == "anthropic":
+            # The outer loop owns retry counts and the deadline. SDK retries would
+            # otherwise multiply the number of attempts and exceed that budget.
+            try:
+                client = llm._claude_client(prov).with_options(max_retries=0, timeout=timeout)
+            except ImportError as exc:
+                raise llm.LLMError("Claude를 쓰려면 anthropic 패키지가 필요합니다.") from exc
+            # Claude's output allowance includes thinking as well as the short JSON.
+            max_tokens = max(max_tokens, 4000)
+        reply = llm.chat(prov, system, turns, json_mode=True, temperature=0,
+                         effort="low", max_tokens=max_tokens, post=post, client=client)
+        return reply, raw
 
     def chat(self, ident: str, messages: list[dict], max_tokens: int = 400) -> dict:
         """One call; HTTP 429 / 5xx retried after 2, 4, 8 s; Gemini HTTP 400 on "minimal" -> once more with
@@ -253,31 +283,39 @@ class SolarClient:
         key = self.cfg.get("key")
         attempt = waits = 0
         while True:
+            remaining = None if self.deadline is None else self.deadline - self.clock()
+            if remaining is not None and remaining <= 0:
+                return {"status": "skipped", "error": "time budget used up"}
+            timeout = self.timeout if remaining is None else min(self.timeout, remaining)
             attempt += 1
             t0 = self.clock()
             entry = {"utc": now_iso(), "purpose": self.purpose, "event": ident,
                      "provider": self.cfg.get("name") or "solar", "model": self.model,
-                     "host": host_of(self.cfg["base"]), "timeout": self.timeout, "attempt": attempt,
+                     "host": host_of(self.cfg["base"]), "timeout": timeout, "attempt": attempt,
                      "thinking": payload.get("thinking"), "reasoning_effort": payload.get("reasoning_effort"),
-                     "max_tokens": max_tokens, "messages": messages}
+                     "max_tokens": max_tokens,
+                     "messages": [{k: v for k, v in m.items() if k != "native"} for m in messages]}
             try:
-                body = self.post(f"{self.cfg['base']}/chat/completions", key, payload, timeout=self.timeout)
-                msg = body["choices"][0]["message"]
-                content = scrub(msg.get("content") or "", key)
+                reply, body = self._generate(messages, payload, timeout)
+                choice = (body.get("choices") or [{}])[0]
+                msg = choice.get("message") or {}
+                content = scrub(reply["text"], key)
                 reasoning = msg.get("reasoning_content") or ""
                 self.failures_in_row = 0
-                entry.update(response=content, response_model=body.get("model"), usage=body.get("usage"),
-                             finish_reason=body["choices"][0].get("finish_reason"),
+                entry.update(response=content, response_model=body.get("model") or self.model,
+                             usage=body.get("usage") or reply.get("usage"),
+                             finish_reason=choice.get("finish_reason"),
                              seconds=round(self.clock() - t0, 2))
                 if content.strip():
                     entry.update(status="ok")
                     self._log(entry)
-                    return {"status": "ok", "content": content}
+                    return {"status": "ok", "content": content, "assistant": reply["assistant"]}
                 err = "empty(추론만)" if str(reasoning).strip() else "empty"
                 entry.update(status="empty", error=err, reasoning_chars=len(str(reasoning)))
                 self._log(entry)
                 return {"status": "empty", "error": err}
-            except (urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError, TypeError, ValueError) as exc:
+            except (llm.LLMError, urllib.error.URLError, TimeoutError, OSError, KeyError, IndexError,
+                    TypeError, ValueError) as exc:
                 err = f"{type(exc).__name__}: {exc}"
                 if isinstance(exc, urllib.error.HTTPError):
                     err = f"HTTPError {exc.code}" + http_error_message(exc)
@@ -536,7 +574,7 @@ class CardLlm:
             res.update(status="ok", **parse_summary(r["content"], len(sources)))
         except KeyWordError as e:       # one rewrite; still '키' (or any failure) -> rejected, offline summary
             res.update(status="rejected", error=str(e)[:200], raw=r["content"][:500])
-            msgs = summary_messages(keys, sources) + [{"role": "assistant", "content": r["content"]},
+            msgs = summary_messages(keys, sources) + [r.get("assistant", {"role": "assistant", "content": r["content"]}),
                                                       {"role": "user", "content": SUMMARY_REWRITE}]
             r2 = self.summary_client.chat(event_ident(keys, surge_time), msgs, max_tokens=SUMMARY_MAX_TOKENS)
             res["rewritten"] = True

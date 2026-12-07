@@ -31,7 +31,7 @@ STATIC = os.path.join(os.path.dirname(__file__), "static")
 
 
 def install(app: Flask, source, lock: threading.Lock | None = None, *,
-            api: str = "/api/alerts", name: str = "tp_alerts") -> AlertBook:
+            api: str = "/api/alerts", name: str = "tp_alerts", allow_llm: bool = True) -> AlertBook:
     """Attach alerts to ``app``. ``source`` implements ``AlertSource``; ``lock`` is the one the
     host holds while it steps the engine (alerts are evaluated inside the engine's step)."""
     lock = lock or threading.Lock()
@@ -44,15 +44,29 @@ def install(app: Flask, source, lock: threading.Lock | None = None, *,
 
     @bp.get(f"{api}/info")
     def info():
-        return jsonify({"llm": llm.public(llm.provider()), "top_max": source.top_max})
+        return jsonify({"llm": llm.public(llm.provider() if allow_llm else None), "top_max": source.top_max,
+                        "preview": callable(getattr(source, "replay", None)),
+                        "monitoring": getattr(source, "monitoring", True),
+                        "description": getattr(source, "description", None),
+                        "examples": getattr(source, "examples", None)})
+
+    def check_source(raw):
+        check = getattr(source, "validate_rule", None)
+        if check is not None:
+            check(raw)
 
     @bp.post(f"{api}/parse")
     def parse_text():
         body = json_body()
         sentence = text(body.get("text"), "text", 500)
-        use_llm = body.get("llm", True) not in (False, "false", "0", 0)
+        use_llm = allow_llm and body.get("llm", True) not in (False, "false", "0", 0)
         try:
-            return jsonify(parse(sentence, source.top_max, book.vocab, use_llm=use_llm))
+            with lock:
+                vocab = book.vocab
+            result = parse(sentence, source.top_max, vocab, use_llm=use_llm)
+            with lock:
+                check_source(result["rule"])
+            return jsonify(result)
         except RuleError as exc:
             return bad(str(exc))
 
@@ -102,6 +116,8 @@ def install(app: Flask, source, lock: threading.Lock | None = None, *,
         since = integer(body.get("since"), "since", 0, 2 ** 53, default=0)
         with lock:
             try:
+                validated, _ = validate(raw, source.top_max, book.vocab)
+                check_source(vars(validated))
                 rule, warnings = book.add(raw)
             except RuleError as exc:
                 return bad(str(exc))

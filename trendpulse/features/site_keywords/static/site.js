@@ -118,6 +118,13 @@
     try {
       const info = await (await fetch(`${API}/info`)).json();
       llmInfo = info.llm || llmInfo;
+      if (info.enabled === false) {
+        el("siteInput").disabled = el("siteGo").disabled = true;
+        el("siteLlm").disabled = true;
+        el("siteMode").textContent = "고정 스냅샷";
+        el("siteOut").textContent = info.reason;
+        return;
+      }
     } catch (e) { /* offline: statistics only */ }
     const box = el("siteLlm");
     box.disabled = !llmInfo.enabled;
