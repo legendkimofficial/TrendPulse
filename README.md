@@ -3,6 +3,22 @@
 GDELT 영어 기사 흐름을 15분마다 읽어 감쇠 창으로 해외에서 갑자기 뜬 사건을 찾는다. 그 사건을 한국 언론이 보도했는지는
 LLM 한국어 검색어로 Google 뉴스 한국판을 기간 검색해 추정한다.
 
+### 기능 통합 (2026-12-07)
+
+`hardening-and-features`와 `live`를 통합했다. 실시간 화면 아래에서 **키워드 알림**과 **사이트 키워드 분석**을
+사용할 수 있고, 질문·카드 요약·검색어·알림 조건 해석이 같은 LLM 설정을 사용한다.
+`ZAI_API_KEY`(GLM), `ANTHROPIC_API_KEY`(Claude), `UPSTAGE_API_KEY`(Solar), 또는 OpenAI 호환 `LLM_*` 세 변수를 지원한다.
+여러 키가 있으면 아래 "언어 모델" 설정표의 순서를 따르며 `LLM_PROVIDER=claude`처럼 공급자를 지정할 수 있다.
+
+- **GKG 알림**: 7일 주요 이슈 Top 20 진입, 신규 이슈의 급상승 배수, 최근 최대 7일의 시간별 언급 수를 검사한다.
+  화면이 열려 있는 동안 새 스냅샷을 확인한다. 스냅샷에 보관된 개체만 감시할 수 있고, 이름을 그대로 따옴표로 감싸면
+  세 단어 이상인 개체명도 사용할 수 있다. 날짜 조건은 KST 기준이며 시간 단위는 일로 올림한다.
+  원본 스트림 재생이 없는 GKG에서는 30일 미리보기를 제공하지 않는다. 규칙·받은 알림은 서버 재시작 시 초기화된다.
+- **고정 스냅샷**: 질문과 알림 조건 해석은 오프라인으로 실행한다. 외부 사이트 분석도 비활성화해 API 키가 있어도
+  이 모드에서는 외부 네트워크나 유료 모델을 호출하지 않는다. 고정된 데이터에서는 새 알림이 발생하지 않는다.
+- **검증 범위**: 기존 결과 문서와 사전 등록 커밋은 보존했다. 실제 정상 키를 이용한 Claude 호출과 대규모 수집 재실행은
+  별도 검증 대상이며, 이 통합에서 과거 실험 수치를 새로 측정한 것으로 주장하지 않는다.
+
 ### 바로 켜기 (고정 스냅샷, 네트워크·키 불필요)
 
 ```bash
@@ -35,7 +51,7 @@ python app_gkg.py                                       # → http://127.0.0.1:5
 - **갱신 1회**: 약 1~3분. 백필 없이 짧게 해 보려면 `python scripts/gkg_live_update.py --init-start <오늘 UTC 날짜> --no-llm`.
   상태가 없으면 그날 0시(UTC)부터 지금까지 따라잡는다(새 환경에서 약 30초, 약 30MB). 신규 이슈는 준비 기간이 7일, 반짝·꾸준은 21일이라
   이렇게 짧게 돌리면 카드와 탭이 비어 있는 것이 정상이다. 채워진 화면은 백필하거나 `--frozen`으로 본다.
-- **LLM 키는 선택**이다. `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL`(OpenAI 호환) 또는 `UPSTAGE_API_KEY`(Solar)는 환경변수로만 읽는다.
+- **LLM 키는 선택**이다. 공통 설정(`LLM_*` 세 변수, `ZAI_API_KEY`, `ANTHROPIC_API_KEY`, `UPSTAGE_API_KEY`)은 환경변수로만 읽는다.
   키가 없으면 검색어는 Wikidata 한국어 표기로, 카드 요약은 오프라인 요약으로 대신한다.
 - **15분 예약 실행은 Windows 전용 선택 사항**이다: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register_live_task.ps1`
   (작업 `TrendPulseLive`, 로그 `data\gdelt_live\logs\`).
@@ -76,6 +92,8 @@ python app_gkg.py                                       # → http://127.0.0.1:5
 - **15분 예약 실행은 Windows 작업 스케줄러 전용**이다. Mac·Linux에서는 `python scripts/gkg_live_update.py`를 직접 실행하거나
   cron에 등록한다(예: `*/15 * * * * cd <저장소> && .venv/bin/python scripts/gkg_live_update.py`). cron 방식은 검증하지 않았다 [미확인].
   겹쳐 실행되면 잠금 파일 때문에 나중 실행이 종료 코드 3으로 끝난다.
+  OS 잠금용 `live_update.lock.guard` 파일은 정상 종료 후에도 남는다. 파일의 존재 자체는 실행 중이라는 뜻이 아니다.
+  살아 있는 수집기의 잠금은 30분이 지나도 탈취하지 않는다. 소유 PID가 없는 이전 잠금 메타데이터에만 시간 만료를 적용한다.
 
 ---
 
