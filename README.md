@@ -52,12 +52,12 @@ python scripts/download_data.py
 # 3) 대시보드 → http://127.0.0.1:5000   (발표 장면: http://127.0.0.1:5000/?demo=1)
 python app.py
 
-# (선택) Solar 에이전트 — 키가 없으면 같은 도구를 쓰는 오프라인 요약 모드
-set UPSTAGE_API_KEY=up_xxx        # PowerShell: $env:UPSTAGE_API_KEY="up_xxx"
-set UPSTAGE_MODEL=solar-pro2      # 선택, 기본값 solar-pro2
+# (선택) 언어 모델 — 키가 없으면 같은 도구를 쓰는 오프라인 요약 모드. 아래 "GLM 연동" 참고
+$env:ZAI_API_KEY = "..."          # GLM (Z.ai). Claude는 ANTHROPIC_API_KEY, Solar는 UPSTAGE_API_KEY
+python scripts/check_llm.py       # 키·모델이 실제로 되는지 한 번 확인
 
 # 4) 테스트 / 실험
-python -m unittest discover -s tests -t .      # 67개, 데이터 없이도 실행됨
+python -m unittest discover -s tests -t .      # 173개, 데이터·네트워크 없이도 실행됨
 python experiments/run_experiments.py          # E0~E6 (알고리즘 비교, 약 7분)
 python experiments/run_sprint3.py              # E7~E11 (v0.3 기능, 약 3분)
 python experiments/eval_agent.py               # 에이전트 평가 (키가 있으면 Solar, 없으면 오프라인 기준선)
@@ -80,6 +80,170 @@ PowerShell에서 이 폴더로 이동할 때 경로에 `` ` ``가 있으면 작�
 - **에이전트**: 질문·답변이 대화로 쌓인다. 답변에 기준 시점, 모드(Solar / 오프라인 요약 / Solar 대체), 근거 검증 결과, 인용 `[#id]`(원문 링크), 도구 호출 기록(접힘). 질문한 구가 아직 기사에 없으면 어떤 단어로 답했는지 경고.
 - **설정(⚙)**: 감쇠 단위·반감기·c·θ, K·두 단어 묶기·근거 얇음 기준, DGIM N·r, 급상승 비율·최소 점수. 프리셋 **v0.3 기본**(날짜 7일·구) / **v0.2**(기사 수 c=0.001·단어). 잘못된 값은 400으로 거부되고 엔진 상태는 바뀌지 않는다.
 - **그 밖에**: 테마(시스템/라이트/다크), 링크 복사(`/?start=2016-01-01&kw=scalia&view=compare`), 순위 CSV 내려받기(↓), 도움말(?), Esc로 패널 닫기.
+
+## GLM 연동 (Z.ai)
+
+에이전트, 사이트 키워드, 키워드 알림은 환경 변수로 공급자를 고른다(`trendpulse/llm.py`). 호출은 모두 `llm.chat()` 하나를 거치므로 공급자를 바꿔도 다른 코드는 그대로다.
+
+| 순서 | 환경 변수 | 공급자 | 기본값 |
+|---|---|---|---|
+| 1 | `LLM_API_KEY` + `LLM_BASE_URL` + `LLM_MODEL` (셋 다) | 아무 OpenAI 호환 API | — |
+| 2 | `ZAI_API_KEY` (+ `ZAI_BASE_URL`, `ZAI_MODEL`) | Z.ai GLM | `https://api.z.ai/api/paas/v4`, `glm-4.7-flash` |
+| 3 | `ANTHROPIC_API_KEY` (+ `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`) | Claude (아래 "Claude 연동") | `claude-opus-5-5` |
+| 4 | `UPSTAGE_API_KEY` (+ `UPSTAGE_BASE_URL`, `UPSTAGE_MODEL`) | Upstage Solar | `https://api.upstage.ai/v1`, `solar-pro2` |
+
+`LLM_PROVIDER=llm|zai|claude|solar`로 하나를 직접 고를 수 있다. 키는 화면·API 응답에 나오지 않는다(`/api/info`는 공급자 이름·모델·호스트만 보낸다).
+
+**Windows에 키 저장하기** (PowerShell)
+
+```powershell
+# 방법 1 · 이번 창에서만 (창을 닫으면 사라짐)
+$env:ZAI_API_KEY = "여기에_키"
+
+# 방법 2 · 계속 쓰기 (사용자 환경 변수). 키가 화면·명령 기록에 남지 않게 입력받는다
+$k = Read-Host "ZAI API key" -MaskInput        # Windows PowerShell 5.1이면 방법 3
+[Environment]::SetEnvironmentVariable("ZAI_API_KEY", $k, "User"); Remove-Variable k
+# → 새로 연 터미널·VS Code부터 적용된다 (이미 열린 창은 다시 열기)
+
+# 방법 3 · 화면에서: Win+R → rundll32 sysdm.cpl,EditEnvironmentVariables → 사용자 변수 → 새로 만들기
+
+# 확인 / 삭제
+python scripts/check_llm.py
+[Environment]::SetEnvironmentVariable("ZAI_API_KEY", $null, "User")
+```
+
+- `setx ZAI_API_KEY 키`나 `$env:...="키"`처럼 키를 명령에 직접 쓰면 PowerShell 기록(`(Get-PSReadLineOption).HistorySavePath`)에 평문으로 남는다. 계속 쓸 키는 방법 2·3으로 넣는다.
+- 키를 코드·커밋·스크린샷·채팅에 넣지 않는다. `.env`는 `.gitignore`에 있지만 이 앱은 `.env`를 읽지 않으므로 환경 변수를 쓴다. 노출되면 Z.ai 콘솔에서 키를 지우고 새로 만든다.
+- Coding Plan 구독 키는 일반 API 주소가 아니라 `ZAI_BASE_URL=https://api.z.ai/api/coding/paas/v4`를 쓴다(Z.ai 문서상 코딩 도구용이라 일반 호출이 막힐 수 있다).
+
+**GLM과 Solar의 차이 (2026-11-25 Z.ai 문서 기준)**
+- GLM은 `tool_choice`로 `"auto"`만 받는다. 그래서 GLM일 때는 앱이 첫 도구(키워드 통계 + 관련 기사, 또는 Top 10)를 먼저 호출해 결과를 도구 메시지로 넘긴다. 도구 호출 기록에 "(앱이 먼저 호출)"로 표시된다. 근거 검증 규칙은 Solar와 같다.
+- 응답의 도구 인자(`arguments`)가 문자열 또는 객체로 올 수 있어 둘 다 받는다.
+- `glm-5.3`은 항상 추론하며 기본 `reasoning_effort`가 `max`라 느리다. 앱은 `low`를 보낸다(`ZAI_REASONING_EFFORT`로 변경).
+- [미확인] 기본 모델 `glm-4.7-flash`는 요금표에 무료로 나오지만 API 스키마의 모델 목록에는 없다. `check_llm.py`가 모델 오류를 내면 `$env:ZAI_MODEL = "glm-4.6"`(유료) 등으로 바꾼다.
+
+## Claude 연동 (선택, 유료)
+
+`ANTHROPIC_API_KEY`가 있으면 Claude를 쓴다. 공식 `anthropic` SDK(`requirements.txt`에 포함)로 Messages API를 부른다. GLM 키도 있으면 GLM이 먼저이므로 `LLM_PROVIDER=claude`로 고른다.
+
+| 환경 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `ANTHROPIC_MODEL` | `claude-opus-5-5` | 더 싼 모델: `claude-sonnet-5-5`, `claude-haiku-5-5` |
+| `ANTHROPIC_EFFORT` | 앱이 정함 (JSON 해석 `low`, 에이전트 `medium`) | `low`·`medium`·`high`·`xhigh`·`max`. 정하면 모든 호출에 적용 |
+
+**키 저장**
+
+```bash
+# macOS: 키체인에 저장 (입력이 화면·명령 기록에 남지 않는다)
+security add-generic-password -a "$USER" -s anthropic-api-key -U -w
+# 쓸 때
+LLM_PROVIDER=claude ANTHROPIC_API_KEY="$(security find-generic-password -s anthropic-api-key -w)" python scripts/check_llm.py
+```
+
+```powershell
+# Windows: 사용자 환경 변수 (새로 연 터미널부터 적용)
+$k = Read-Host "Anthropic API key" -MaskInput; [Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", $k, "User"); Remove-Variable k
+```
+
+**GLM과 다른 점** (Claude API 참고 문서와 anthropic SDK 2.16 기준, 2026-12-02)
+- Claude Opus 5.5·Sonnet 5.5는 도구 호출 강제(`tool_choice` any/tool)를 400으로 거절한다. 그래서 GLM처럼 앱이 첫 도구를 먼저 호출한다. 다만 결과를 가짜 도구 대화가 아니라 **질문 안의 데이터**로 넘긴다. 사고 블록이 붙는 모델은 assistant 턴을 모델이 만든 그대로 돌려줘야 하기 때문이다(대화는 덧붙이기만 한다).
+- 사고 기능은 끌 수 없고 `effort`로 깊이를 정한다. `temperature`는 보내지 않는다(400).
+- 거절 대비: `claude-opus-5-5`·`claude-sonnet-5-5` 요청은 서버 쪽 대체 모델(베타 `server-side-fallback-2026-07-01`, `fallbacks="default"`)을 켜 둔다. 모델이 거절하면 같은 호출 안에서 대체 모델이 답한다. 끄려면 `llm.FALLBACK_MODELS`에서 모델을 뺀다. 대체 모델까지 거절하면 에이전트는 오프라인 요약, 알림은 간단한 해석기로 넘어간다.
+- 요금(100만 토큰당, 2026-11 표): Opus 5.5 입력 $4 / 출력 $20, Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50. 사고 토큰도 출력으로 센다. 실제 요금은 공식 요금표를 확인한다.
+- [미확인] 진짜 키로는 아직 돌려 보지 않았다. 틀린 키로 실제 API에 보내 401과 도움말이 나오는 것까지 확인했다(인증이 먼저라 요청 본문 검증은 진짜 키로 해야 한다).
+
+## 사이트 키워드 (대시보드 맨 아래)
+
+뉴스 사이트나 RSS·Atom 주소를 넣으면 지금 올라와 있는 제목을 받아 화제 키워드를 보여 준다. 재생 중인 HuffPost 스트림과는 따로 계산한다(기능 모듈 `trendpulse/features/site_keywords/`, `POST /api/site {url, llm, k}`).
+
+1. 피드 주소면 바로 읽고, 웹 페이지면 `<link rel="alternate">`가 가리키는 피드를 먼저 찾는다. 피드가 없으면 h1~h3 제목과 4단어 이상인 링크 문구를 쓴다(메뉴·푸터·스크립트는 뺀다).
+2. **통계 키워드**: 스트림과 같은 토크나이저와 두 단어 구로 제목당 1회씩 센다. 제목 절반 이상에 날짜가 있으면 최근 제목에 가중치를 준다(반감기 3일, 감쇠 윈도우와 같은 생각). 구가 대부분을 덮는 단어는 숨긴다.
+3. **언어 모델 키워드**(선택, 키가 있을 때): 제목 최대 120개를 번호와 함께 보내 JSON으로 받는다. 어느 제목에도 없는 키워드는 버리고, 건수는 앱이 다시 센다. 한국어 사이트는 통계 토크나이저가 영어 전용이라 이 모드를 써야 한다.
+
+안전 규칙: `http(s)`만 받고, 내부망·로컬 주소(127.0.0.1, 10.x, 169.254.x, IPv4를 품은 IPv6 표기 등)는 리디렉션 중에도 막는다. 호스트를 한 번만 조회해 **검사한 IP로 접속**하므로 확인과 접속 사이에 DNS가 바뀌는 공격(rebinding)도 막힌다. 2 MB·**전체 10초**(천천히 흘려보내는 서버 포함)·리디렉션 3번까지, `robots.txt`를 지키며, 엔티티를 선언한 XML은 실제 XML 파서로 확인해 읽지 않는다(UTF-16·긴 주석 뒤에 숨긴 선언 포함).
+
+**거의 같은 제목 묶기**: 같은 기사를 조금 고쳐 다시 올린 제목(문자 5-gram Jaccard 0.7 이상)은 한 번만 센다(`trendpulse/minhash.py`, MinHash 64개·LSH 16밴드×4행 후보 → 정확한 Jaccard로 확인). 단어 하나 추가는 0.76, 같은 사건을 다르게 쓴 별개 기사는 0.63이라 후자는 따로 센다.
+
+
+## 키워드 알림 (자연어, 대시보드 "키워드 알림" 카드)
+
+조건을 문장으로 쓰면 규칙으로 바꿔 보여 주고, **알림 켜기**를 눌러야 감시를 시작한다(기능 모듈 `trendpulse/features/alerts/`).
+
+1. **해석**: 언어 모델 키가 있으면 GLM 등이 JSON 규칙으로 바꾸고, 없으면 정규식 기반 해석기가 처리한다. 한국어 이름은 영어 제목 표현으로 바꾼다(키가 없으면 작은 사전만 쓴다: 트럼프→trump 등).
+2. **검증**: 앱이 조건 종류, 숫자 범위, 날짜, 키워드를 확인한다. 키워드는 스트림 토크나이저 기준(단어 또는 두 단어 구)으로 맞추고, 데이터 전체에 한 번도 없는 표현이면 경고한다. 키워드를 못 찾았는데 "어떤 키워드든" 같은 말도 없으면 거절한다(모든 키워드 감시가 실수로 켜지지 않게).
+3. **확인**: 앱이 만든 한국어 문장과 JSON을 보여 주고, 사람이 켠다.
+4. **감시**: 엔진의 순위 스냅샷마다 검사한다. 재생 속도(틱당 기사 수)가 달라도 결과가 같다.
+
+| 조건 | 예문 | 울리는 때 |
+|---|---|---|
+| Top N 진입 `top_entry` | "scalia가 Top 10에 처음 들어오면" | 밖에서 안으로 들어올 때. 켤 때 이미 안이면 알려 주고, 나갔다 들어올 때 울린다. 경계에서 들락날락하면 `new_entry_gap` 스냅샷(대시보드 "재진입" 기준)보다 오래 밖에 있어야 다시 울린다 |
+| 급상승 `burst` | "어떤 키워드든 3배 이상 급상승하면 하루 3개까지" | 급상승 배수가 기준을 넘을 때(최근 기사 5건 이상이 기본) |
+| 언급 수 `mentions` | "'supreme court'가 최근 3일 동안 5건 이상 나오면" | 최근 N일 기사 수가 기준을 넘을 때 |
+
+시간 조건: "N일/N시간 안에"(켠 뒤 기한, 시간은 일로 올림), "2016년 2월에"·"2016년 3월부터"(기간), "N일에 한 번만"(같은 키워드 재알림 간격). "어떤 키워드든" 규칙은 하루 최대 3개, 강한 것부터 울린다.
+
+- 두 단어 구가 단어를 흡수하면(`donald` → `donald trump`) 그 단어의 규칙은 구의 순위를 따른다. 알림에 "'donald trump'로 표시"가 붙는다.
+- **켜기 전 미리보기**: 해석 결과 아래에 "지난 30일에 켜 두었다면 N번 울렸을지"를 보여 준다. 재생 스트림의 **복사본**을 30일 전부터 다시 재생해 계산하므로(실제 데이터 약 0.2–0.6초) 대시보드와 켜 둔 규칙은 건드리지 않는다. 의미는 "그날 재생을 다시 시작하고(예열 포함) 바로 켰다면"이다. 하루 3번 이상이면 "알림이 많다"고 알려 준다.
+- **잠시 멈춤**: 규칙별로 멈추고 다시 켤 수 있다. 멈춘 동안에도 Top N 안팎은 계속 따라가므로, 다시 켤 때 그사이 들어온 키워드로 한꺼번에 울리지 않는다.
+- 재생을 다시 시작하거나 뒤로 이동하면 모든 규칙이 새 시작일 기준으로 다시 켜진다. 규칙과 알림은 메모리에만 있어 서버를 끄면 사라진다.
+- 실제 데이터 확인(2016-01-01부터 재생): `supreme court` 언급 규칙 2016-02-14(스칼리아 사망 다음 날), `scalia` Top 10 첫 진입 2016-02-17(8위). "어떤 키워드든 급상승" 규칙은 2016년 한 해 하루 약 1건이 울렸다.
+- API: `GET /api/alerts/info`(해석기 종류), `POST /api/alerts/parse {text}`(해석만), `POST /api/alerts/backtest {rule, days}`(미리보기), `POST /api/alerts/rules {rule}`(켜기), `POST /api/alerts/rules/<id>/pause {paused}`, `DELETE /api/alerts/rules/<id>`, `GET /api/alerts?since=<마지막 알림 id>`.
+- 언어 모델이 해석한 규칙과 답변에는 "AI 생성 · 오류 가능"을 붙인다(Z.ai 약관은 AI 출력 표시를 요구한다).
+
+## 기능 모듈 붙이기 (`trendpulse/features/`)
+
+사이트 키워드와 키워드 알림은 폴더 하나씩으로 되어 있어, 다른 앱(예: `app_gdelt.py`, `app_gkg.py`)에도 같은 방법으로 붙는다. 대시보드의 라우트·HTML·`app.js`·`style.css`는 건드리지 않는다.
+
+```
+trendpulse/features/
+├─ __init__.py              자산 등록 + 템플릿 함수 tp_feature_styles() / tp_feature_scripts()
+├─ alerts/
+│  ├─ core.py               규칙 해석·검증·평가 (Flask 없음)
+│  ├─ source.py             엔진 어댑터 규약 AlertSource + HuffPost용 TrendEngineSource
+│  ├─ __init__.py           install(): Blueprint(API + 정적 파일)
+│  └─ static/alerts.js, alerts.css   카드를 스스로 그린다
+└─ site_keywords/           같은 구조 (엔진 필요 없음)
+```
+
+붙이는 법:
+
+```python
+# 1) 앱 팩토리에서, 엔진을 만든 뒤
+from trendpulse.features import alerts, site_keywords
+alerts.install(app, alerts.TrendEngineSource(engine), lock)   # lock = 엔진을 진행할 때 잡는 락
+site_keywords.install(app)
+```
+
+```html
+<!-- 2) 템플릿: <head>의 style.css 다음 -->
+{{ tp_feature_styles() }}
+<!-- 3) 카드를 놓을 자리 (JS가 이 div를 카드로 바꾼다) -->
+<div data-tp-feature="alerts"></div>
+<div data-tp-feature="site"></div>
+<!-- 4) </body> 앞, 페이지 자체 스크립트 다음 -->
+{{ tp_feature_scripts() }}
+```
+
+- 같은 앱에 두 번째 엔진을 붙일 때는 `install(..., api="/api/gal/alerts", name="tp_gal_alerts")`처럼 주소와 이름을 바꾼다. 스크립트가 `data-api`로 주소를 받는다.
+- 페이지에 전역 함수 `toast(html, onClick)`·`select(keyword)`가 있으면 알림이 그것을 쓴다(대시보드의 `app.js`에 있다). 없으면 카드 안에만 표시하고, 새 알림마다 `document`에 `tp:alert` 이벤트를 보낸다.
+- CSS는 `style.css`의 색 변수와 `.card`·`.btn`·`.badge`를 쓴다. 팀원 페이지(`gkg.html`, `gal.html`)도 같은 `style.css`를 쓴다.
+
+**다른 엔진에 알림 붙이기**: `core.py`는 엔진을 직접 보지 않고 아래 10개만 쓴다. 엔진마다 이것을 갖춘 어댑터 클래스 하나를 만들면 된다. `TrendEngineSource`가 예시이고, 테스트의 `FakeSource`(`tests/test_features.py`)가 최소 구현이다.
+
+| 멤버 | 내용 |
+|---|---|
+| `top_max` | 규칙이 볼 수 있는 가장 큰 Top N |
+| `reentry_gap` | 밖에 이만큼 스냅샷 있어야 재진입 알림 |
+| `subscribe(fn)` | 순위 스냅샷마다 `fn(top, live)` 호출. `top`=[(키워드, 점수)], `live`=False면 재시작 |
+| `clock()` | (위치, "YYYY-MM-DD") |
+| `current_top()` | 마지막 스냅샷 순위 |
+| `bursts()` | `keyword`·`lift`·`evidence`·`excess` 행 목록 |
+| `mentions(w, days)` | 최근 `days`일(오늘 포함) 제목 수 |
+| `evidence(w)` | 순위의 최근 구간 제목 수(근거 열) |
+| `related(w, limit)` | `id`·`headline`·`link` 최신 기사 |
+| `vocab()` | 나올 수 있는 키워드 집합(오타 경고용), 없으면 `None` |
+
+`TrendEngine`에는 이를 위한 확장 지점 하나만 있다: `engine.snapshot_listeners`(스냅샷마다 부르는 함수 목록). 다른 엔진은 스냅샷을 만드는 곳에서 `subscribe`로 받은 함수를 부르면 된다.
 
 ## 측정 용어 (발표·문서 공통)
 
@@ -122,7 +286,11 @@ TrendPulse/
 │  ├─ sliding.py              효율적 정확 구간 집계 (DGIM 비교 대상)
 │  ├─ engine.py               재생 엔진 (순위·근거 수, 진입 이벤트, 급상승, 순위 스냅샷, 시점 이동, DGIM 추적 정책, 인덱스)
 │  ├─ memory.py               deep_sizeof / 프로세스 RSS
-│  └─ agent.py                Solar 에이전트 (도구 호출 + 근거 검증 + 오프라인 모드)
+│  ├─ agent.py                에이전트 (도구 호출 + 근거 검증 + 오프라인 모드)
+│  ├─ llm.py                  언어 모델 공급자 선택 + 공통 호출 chat() (GLM · Claude · Solar · OpenAI 호환)
+│  ├─ webguard.py             요청 검사 (Host 허용 목록, JSON 전용 쓰기, 64 KB, JSON 오류)
+│  ├─ minhash.py              MinHash + LSH 거의 같은 제목 묶기 (MMDS 3장)
+│  └─ features/               붙였다 뗄 수 있는 기능 모듈 (사이트 키워드, 키워드 알림)
 ├─ web/                       대시보드 (프레임워크 없음 · SVG 차트 직접 그림 · 라이트/다크 · 글꼴만 CDN, 없으면 시스템 글꼴)
 ├─ experiments/
 │  ├─ run_experiments.py      E0~E6 → results/ (summary.md, casestudies.md, figures/)
@@ -189,6 +357,16 @@ TrendPulse/
 4. 도구는 호출할 때만 엔진 잠금을 잡고, 기사는 질문 시점(`as_of`)까지만 조회한다.
 5. 질문의 구가 아직 기사에 없으면(예: 사건 직후의 `george floyd`) 어떤 단어로 답했는지 경고로 알린다.
 - **검증 범위**: 위 흐름은 mock 테스트와 오프라인 기준선(`eval_agent.py`)으로 확인했다. 실제 Upstage API로는 아직 호출하지 않았다.
+
+## 보안·운영 메모
+
+대시보드는 `127.0.0.1`에서 띄우는 것을 전제로 한다. 2026-12 검토에서 재현한 문제를 고쳤고, 회귀 테스트는 `tests/test_hardening.py`에 있다.
+
+- **Host 허용 목록**: 다른 웹페이지가 DNS rebinding으로 `127.0.0.1` 대시보드에 붙는 것을 막는다. 같은 네트워크의 다른 PC에서 열어야 하면 그 이름을 `TRENDPULSE_ALLOWED_HOSTS=192.168.0.5,mybox.local`로 더한다(믿을 수 있는 네트워크에서만).
+- **쓰기 요청은 JSON만**: 다른 사이트가 보내는 `text/plain`·폼 POST(사전 확인 없이 보낼 수 있는 요청)는 415로 막힌다. 본문은 64 KB, 질문은 1,000자까지.
+- **긴 재생은 나눠서**: `/api/step`·`/api/seek`는 스냅샷 25개마다 엔진 잠금을 풀어 다른 요청이 끼어든다(6만 건·비싼 설정에서 다른 요청 대기 13.1초 → 0.7초 측정, 이후 덩어리를 더 줄임).
+- **에이전트**: 모델이 보낸 도구 인자는 형식을 검사하고, 한 번에 도구 8개까지, 전체 150초까지. 모델 API 호출은 리디렉션을 따라가지 않는다(키가 다른 호스트로 가지 않게).
+- **데이터 이용 조건 요약**(2026-12 조사): HuffPost 데이터셋은 CC BY 4.0(출처 표시, 원본 JSON은 커밋하지 않고 내려받기 스크립트 사용). GDELT는 인용·링크 조건으로 재배포 가능. `news.google.com`은 robots.txt가 `/`를 막고 Google 약관이 robots.txt를 어기는 자동 접근을 금지한다. 네이버 검색 API 약관은 결과를 AI에 넣거나 저장하는 것을 금지한다.
 
 ## 데이터와 해석의 한계
 - 데이터: [News Category Dataset](https://www.kaggle.com/datasets/rmisra/news-category-dataset) (Rishabh Misra, CC BY 4.0), HuffPost 2012-01-28 ~ 2022-09-23.

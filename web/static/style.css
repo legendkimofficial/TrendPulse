@@ -474,6 +474,8 @@ a.cite:hover { text-decoration: underline; }
 @keyframes toastout { to { opacity: 0; transform: translateY(8px); } }
 
 /* ---------------------------------------------------------------- footer */
+.asof .ai-note { font-size: 11px; color: var(--warn-ink); background: var(--warn-soft); border-radius: 999px; padding: 1px 8px; }
+
 .notes { color: var(--muted); font-size: 12px; line-height: 1.6; padding: 4px 4px 0; }
 .notes p + p { margin-top: 4px; }
 

@@ -1,15 +1,19 @@
-"""Upstage Solar agent that explains *why* a keyword is trending.
+"""LLM agent (GLM, Claude, Solar or any OpenAI-compatible API) that explains *why* a keyword is trending.
 
 The model never sees the ranking directly; it must call tools that read the
 engine state (statistics, related articles, co-occurring words) and answer from
 what those tools returned, citing article ids as evidence.
 
-Solar's chat API is OpenAI-compatible:
-  POST {UPSTAGE_BASE_URL}/chat/completions   (default https://api.upstage.ai/v1)
-  env: UPSTAGE_API_KEY (required for online mode), UPSTAGE_MODEL (default solar-pro2)
+The provider comes from the environment (see ``llm.py``): LLM_*, then ZAI_* (GLM),
+then ANTHROPIC_* (Claude), then UPSTAGE_* (Solar). ``llm.chat`` hides the wire formats.
 
 Evidence checks done by the application (not left to the prompt):
-  * the first request uses tool_choice="required", so at least one tool is called
+  * at least one tool is called before the first answer: Solar gets
+    tool_choice="required"; GLM and Claude (Opus 5.5 / Sonnet 5.5) reject a forced call,
+    so for them the application runs the first tools itself (keyword stats + related
+    articles, or the Top 10) -- "seeded" calls. GLM gets them as ordinary tool
+    messages; Claude gets them as data in the question, because its assistant turns
+    must be the model's own (thinking blocks included) and are never made up
   * a question about a keyword must have fetched related articles
     (search_related_news) and the answer must cite at least one of them
   * every cited id [#n] must be an article returned by a tool in this session
@@ -18,7 +22,7 @@ Evidence checks done by the application (not left to the prompt):
 
 Concurrency: tool calls take the engine lock one at a time and read articles
 only up to ``as_of`` (the stream position when the question was asked), so the
-HTTP round-trips to Solar do not block the dashboard.
+HTTP round-trips to the model do not block the dashboard.
 
 Without an API key the agent runs in offline mode: it calls the same tools in a
 fixed order and fills a template, so the demo works without network access.
@@ -26,21 +30,24 @@ fixed order and fills a template, so the demo works without network access.
 from __future__ import annotations
 
 import json
-import os
+import math
 import re
 import threading
+import time
 import urllib.error
-import urllib.request
 from contextlib import nullcontext
 from typing import Any, Callable
 
+from . import llm
 from .engine import TrendEngine
 from .text import phrases, tokenize
 
-DEFAULT_BASE_URL = "https://api.upstage.ai/v1"
-DEFAULT_MODEL = "solar-pro2"
+DEFAULT_BASE_URL = llm.SOLAR_BASE_URL
+DEFAULT_MODEL = llm.SOLAR_MODEL
 MAX_TOOL_ROUNDS = 5
 MAX_REPAIRS = 1
+MAX_CALLS_PER_ROUND = 8       # a model (or an injected headline) asking for 300 tool calls gets 8
+DEADLINE_SECONDS = 150.0      # no new model call after this; the offline summary is shown instead
 CITE_RE = re.compile(r"\[#(\d+)\]")
 
 SYSTEM_PROMPT = """너는 'Trend Pulse' 뉴스 화제 키워드 분석 도우미다.
@@ -96,8 +103,23 @@ class TrendTools:
         if self.e.now != self.as_of:
             self.drifted = True
 
+    @staticmethod
+    def _int(v, lo: int, hi: int) -> int:
+        if isinstance(v, bool) or not isinstance(v, (int, float, str)):
+            raise ValueError("expected a number")
+        x = float(v)
+        if not math.isfinite(x):
+            raise ValueError("expected a finite number")
+        return max(lo, min(int(x), hi))
+
+    @staticmethod
+    def _keyword(v) -> str:
+        if not isinstance(v, str) or not v.strip():
+            raise ValueError("keyword must be a non-empty string")
+        return v.strip()[:80]
+
     def get_top_keywords(self, k: int = 10) -> dict:
-        k = max(1, min(int(k), 30))
+        k = self._int(k, 1, 30)
         with self.lock:
             self._check_drift()
             st = self.e.state()
@@ -111,6 +133,7 @@ class TrendTools:
         }
 
     def get_keyword_stats(self, keyword: str) -> dict:
+        keyword = self._keyword(keyword)
         with self.lock:
             self._check_drift()
             d = self.e.keyword_detail(keyword)
@@ -133,10 +156,12 @@ class TrendTools:
         }
 
     def search_related_news(self, keyword: str, limit: int = 8, offset: int = 0) -> dict:
-        limit = max(1, min(int(limit), 15))
+        keyword = self._keyword(keyword)
+        limit = self._int(limit, 1, 15)
+        offset = self._int(offset, 0, 10_000)
         with self.lock:
             self._check_drift()
-            items = self.e.related(keyword, limit=limit, offset=max(0, int(offset)), as_of=self.as_of)
+            items = self.e.related(keyword, limit=limit, offset=offset, as_of=self.as_of)
         self.searched.add(keyword.lower())
         for it in items:
             self.evidence[it["id"]] = {"id": it["id"], "date": it["date"], "headline": it["headline"],
@@ -152,11 +177,13 @@ class TrendTools:
             "search_related_news": self.search_related_news,
         }.get(name)
         if fn is None:
-            return {"error": f"unknown tool {name}"}
+            return {"error": f"unknown tool {str(name)[:40]}"}
+        if not isinstance(args, dict):
+            return {"error": "arguments must be a JSON object"}
         try:
             return fn(**args)
-        except (TypeError, ValueError) as exc:
-            return {"error": f"bad arguments: {exc}"}
+        except Exception as exc:          # model-supplied arguments: report, never crash the request
+            return {"error": f"bad arguments: {type(exc).__name__}: {str(exc)[:120]}"}
 
 
 def guess_keyword(engine: TrendEngine, question: str) -> str | None:
@@ -200,13 +227,10 @@ def citations(answer: str, tools: TrendTools) -> list[dict]:
     return out
 
 
-# ---------------------------------------------------------------------- Solar API
+# ---------------------------------------------------------------------- model API
 def _post(url: str, key: str, payload: dict, timeout: float = 60) -> dict:
-    req = urllib.request.Request(
-        url, data=json.dumps(payload).encode("utf-8"), method="POST",
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    # Kept as a module-level name so tests can replace the network call.
+    return llm.post(url, key, payload, timeout=timeout)
 
 
 def ask(engine: TrendEngine, question: str, keyword: str | None = None,
@@ -226,61 +250,104 @@ def ask(engine: TrendEngine, question: str, keyword: str | None = None,
         unmatched = [p for p in phrases(question) if p not in engine.postings and p != keyword]
     note = (f"질문의 '{unmatched[0]}'는 {as_of_info['date']}까지 기사 제목에 없어 "
             f"'{keyword}' 기준으로 답했습니다." if unmatched and keyword and " " not in keyword else None)
-    key = os.environ.get("UPSTAGE_API_KEY", "").strip()
-    if not key:
+    prov = llm.provider()
+    if prov is None:
         res = _offline_answer(engine, keyword, lock, as_of, as_of_info)
     else:
         try:
-            res = _solar_answer(engine, question, keyword, key, lock, as_of, as_of_info)
-        except (urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError) as exc:
+            res = _llm_answer(engine, question, keyword, prov, lock, as_of, as_of_info)
+        except (llm.LLMError, urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError,
+                TypeError) as exc:
             res = _offline_answer(engine, keyword, lock, as_of, as_of_info)
             res["mode"] = "offline-fallback"
-            res["warning"] = f"Solar API 호출 실패로 오프라인 요약을 표시합니다: {exc}"
+            res["warning"] = f"{prov['label']} API 호출 실패로 오프라인 요약을 표시합니다: {exc}"
+        res["provider"] = llm.public(prov)
     if note:
         res["warning"] = note + (" " + res["warning"] if res.get("warning") else "")
         res["keyword_note"] = note
     return res
 
 
-def _solar_answer(engine, question, keyword, key, lock, as_of, as_of_info) -> dict:
+def _seed_plan(keyword: str | None) -> list[tuple[str, dict]]:
+    return ([("get_keyword_stats", {"keyword": keyword}),
+             ("search_related_news", {"keyword": keyword, "limit": 8})]
+            if keyword else [("get_top_keywords", {"k": 10})])
+
+
+def _seed_calls(tools: TrendTools, keyword: str | None, trace: list[dict]) -> list[dict]:
+    """Run the first tools ourselves (for APIs without a forced tool call).
+
+    Returns an assistant tool-call turn and the tool result turns, in the same shape as
+    if the model had asked for them, so later turns and evidence checks treat them like
+    any other call.
+    """
+    calls, results = [], []
+    for i, (name, args) in enumerate(_seed_plan(keyword)):
+        cid = f"seed_{i}"
+        result = tools.call(name, args)
+        calls.append({"id": cid, "name": name, "args": args})
+        results.append({"role": "tool", "id": cid, "content": json.dumps(result, ensure_ascii=False)})
+        trace.append({"tool": name, "args": args, "summary": _summarize(result) + " (앱이 먼저 호출)"})
+    return [{"role": "assistant", "content": "", "tool_calls": calls}, *results]
+
+
+def _seed_text(tools: TrendTools, keyword: str | None, trace: list[dict]) -> tuple[str, int]:
+    """The same first tools, returned as a data block for the question (Claude)."""
+    parts = []
+    for name, args in _seed_plan(keyword):
+        result = tools.call(name, args)
+        trace.append({"tool": name, "args": args, "summary": _summarize(result) + " (앱이 먼저 호출)"})
+        parts.append(f"[{name} {json.dumps(args, ensure_ascii=False)}]\n{json.dumps(result, ensure_ascii=False)}")
+    text = ("아래는 앱이 먼저 호출한 도구의 결과다. 이 결과와 네가 추가로 호출한 도구 결과만 근거로 답하라.\n"
+            + "\n\n".join(parts))
+    return text, len(parts)
+
+
+def _llm_answer(engine, question, keyword, prov, lock, as_of, as_of_info) -> dict:
     tools = TrendTools(engine, lock, as_of)
-    base = os.environ.get("UPSTAGE_BASE_URL", DEFAULT_BASE_URL).rstrip("/")
-    model = os.environ.get("UPSTAGE_MODEL", DEFAULT_MODEL)
     hint = f"\n(질문 대상 키워드: '{keyword}')" if keyword else ""
-    messages: list[dict] = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": question + hint},
-    ]
+    turns: list[dict] = [{"role": "user", "content": question + hint}]
     trace: list[dict] = []
     n_calls = 0               # real tool calls (evidence-check entries excluded)
+    if not prov.get("forced_tools"):
+        if prov.get("seed_as_text"):
+            text, n = _seed_text(tools, keyword, trace)
+            turns[0]["content"] += "\n\n" + text
+            n_calls += n
+        else:
+            seeded = _seed_calls(tools, keyword, trace)
+            turns += seeded
+            n_calls += len(seeded) - 1
     repairs = 0
     rounds = 0
     answer = ""
+    deadline = time.monotonic() + DEADLINE_SECONDS
+    timed_out = False
     while rounds < MAX_TOOL_ROUNDS + MAX_REPAIRS + 1:
+        if time.monotonic() > deadline:
+            timed_out = True
+            trace.append({"tool": "deadline", "args": {}, "summary": f"{DEADLINE_SECONDS:.0f}초 초과로 중단"})
+            break
         rounds += 1
-        payload = {"model": model, "messages": messages, "tools": TOOLS, "temperature": 0.2,
-                   # force a tool call until at least one has happened
-                   "tool_choice": "required" if n_calls == 0 else "auto"}
-        msg = _post(f"{base}/chat/completions", key, payload)["choices"][0]["message"]
-        calls = msg.get("tool_calls") or []
-        if calls:
-            messages.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
-            for call in calls:
-                name = call["function"]["name"]
-                try:
-                    args = json.loads(call["function"].get("arguments") or "{}")
-                except json.JSONDecodeError:
-                    args = {}
-                result = tools.call(name, args if isinstance(args, dict) else {})
+        # force a tool call until at least one has happened (only where the API allows it)
+        reply = llm.chat(prov, SYSTEM_PROMPT, turns, tools=TOOLS, force_tool=n_calls == 0,
+                         effort="medium", post=_post)
+        turns.append(reply["assistant"])
+        if reply["tool_calls"]:
+            for i, call in enumerate(reply["tool_calls"]):
+                if i >= MAX_CALLS_PER_ROUND:      # every tool call still needs a result
+                    turns.append({"role": "tool", "id": call["id"], "content": json.dumps(
+                        {"error": f"한 번에 도구는 {MAX_CALLS_PER_ROUND}개까지만 실행합니다."}, ensure_ascii=False)})
+                    continue
+                result = tools.call(call["name"], call["args"])
                 n_calls += 1
-                trace.append({"tool": name, "args": args, "summary": _summarize(result)})
-                messages.append({"role": "tool", "tool_call_id": call["id"],
-                                 "content": json.dumps(result, ensure_ascii=False)})
+                trace.append({"tool": call["name"], "args": call["args"], "summary": _summarize(result)})
+                turns.append({"role": "tool", "id": call["id"], "content": json.dumps(result, ensure_ascii=False)})
             continue
-        answer = msg.get("content") or ""
+        answer = reply["text"]
         problems = check_evidence(answer, tools, keyword, n_calls)
         if not problems:
-            res = {"answer": answer, "mode": f"solar ({model})", "keyword": keyword, "as_of": as_of_info,
+            res = {"answer": answer, "mode": f"{prov['name']} ({prov['model']})", "keyword": keyword, "as_of": as_of_info,
                    "trace": trace, "citations": citations(answer, tools), "verified": True}
             if tools.drifted:
                 res["warning"] = "질문 처리 중 스트림이 진행되어 일부 통계는 더 최신 시점 기준입니다."
@@ -289,15 +356,16 @@ def _solar_answer(engine, question, keyword, key, lock, as_of, as_of_info) -> di
             break
         repairs += 1
         trace.append({"tool": "evidence-check", "args": {}, "summary": "; ".join(problems)})
-        messages.append({"role": "assistant", "content": answer})
-        messages.append({"role": "user", "content": (
+        turns.append({"role": "user", "content": (
             "답변이 근거 검증을 통과하지 못했다: " + "; ".join(problems) +
             ". 필요하면 search_related_news를 호출하고, 도구 결과에 있는 기사 id만 [#id]로 인용해 다시 작성해줘.")})
 
     res = _offline_answer(engine, keyword, lock, as_of, as_of_info)
     res["mode"] = "offline-fallback"
     res["trace"] = trace + res["trace"]
-    res["warning"] = ("Solar 답변이 근거 검증을 통과하지 못해 오프라인 요약으로 대체했습니다 ("
+    res["warning"] = (f"{prov['label']} 응답이 {DEADLINE_SECONDS:.0f}초 안에 끝나지 않아 오프라인 요약으로 대체했습니다."
+                      if timed_out else
+                      f"{prov['label']} 답변이 근거 검증을 통과하지 못해 오프라인 요약으로 대체했습니다 ("
                       + "; ".join(check_evidence(answer, tools, keyword, n_calls)) + ").")
     return res
 
@@ -367,7 +435,7 @@ def _offline_answer(engine: TrendEngine, keyword: str | None, lock, as_of: int, 
     if dg:
         part = f", 추적 후 {dg['observed']:,}/{dg['window']:,}건만 관측" if dg["partial"] else ""
         lines.append(f"- DGIM: 최근 {dg['window']:,}건 중 약 {dg['estimate']}건 (정확 {dg['exact']}건{part})")
-    lines += ["", "※ 오프라인 요약 모드(Solar 미사용): 도구 결과를 템플릿으로 정리했습니다. "
+    lines += ["", "※ 오프라인 요약 모드(언어 모델 미사용): 도구 결과를 템플릿으로 정리했습니다. "
                   "순위는 HuffPost 데이터 안에서 관찰한 화제입니다."]
     answer = "\n".join(lines)
     return {**base, "keyword": keyword, "trace": trace, "citations": citations(answer, tools), "answer": answer}
