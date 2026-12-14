@@ -1,5 +1,7 @@
 # live 브랜치 재사용 지도 (단계 1: 코드 대조)
 
+> 이 표는 구현 전의 비교 기록이다. 12월 7일 통합 후의 수집·판정·알림 흐름은 [작동 방식](HOW_IT_WORKS.md), 검증 결과는 [진행 상황](../PROGRESS.md)에 정리했다.
+
 - 조사일: 2026-11-30. 기준: `live` @ `ef22655`, `origin/project-verification` @ `be2948c`.
 - project-verification 파일은 `git show origin/project-verification:<경로>` 로만 읽었다. 체크아웃·수정하지 않았다.
 - 분류: **그대로** = 수정 없이 import·실행 / **고쳐 씀** = 함수나 방식을 가져와 live용으로 바꿈 / **새로 만듦** = 해당 기능 없음.

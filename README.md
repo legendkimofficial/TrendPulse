@@ -1,44 +1,63 @@
 # Trend Pulse 실시간 — 해외 급부상 사건과 한국 보도
 
 GDELT 영어 기사 흐름을 15분마다 읽어 감쇠 창으로 해외에서 갑자기 뜬 사건을 찾는다. 그 사건을 한국 언론이 보도했는지는
-LLM 한국어 검색어로 Google 뉴스 한국판을 기간 검색해 추정한다.
+모델이 만든 한국어 검색어나 Wikidata 한국어 표기로 Google 뉴스 한국판을 기간 검색해 추정한다.
 
-### 기능 통합 (2026-12-07)
+## 실행 모드 선택
 
-`hardening-and-features`와 `live`를 통합했다. 실시간 화면 아래에서 **키워드 알림**과 **사이트 키워드 분석**을
-사용할 수 있고, 질문·카드 요약·검색어·알림 조건 해석이 같은 LLM 설정을 사용한다.
-`ZAI_API_KEY`(GLM), `ANTHROPIC_API_KEY`(Claude), `UPSTAGE_API_KEY`(Solar), 또는 OpenAI 호환 `LLM_*` 세 변수를 지원한다.
-여러 키가 있으면 아래 "언어 모델" 설정표의 순서를 따르며 `LLM_PROVIDER=claude`처럼 공급자를 지정할 수 있다.
+| 목적 | 실행 명령 | 필요한 데이터와 기능 |
+|---|---|---|
+| 설치 후 바로 확인 | `python app_gkg.py --frozen` | 저장소의 실제 수집 결과. 오프라인 질문·알림 조건 해석 |
+| 실시간 현황 보기 | `python app_gkg.py` | 별도 수집기가 갱신하는 `data/gdelt_live/`. 사건 카드·개체 알림·사이트 분석 |
+| 예시 화면 확인 | `python app_gkg.py --demo` | 가상 데이터. 새 수집 결과는 반영되지 않으며 모델·사이트 호출은 가능 |
+| 2024년 GKG 실험 재생 | `python app_gkg.py --archive-2024` | 별도로 받은 61일치 기사. 6시간 단위 재생·θ 비교·질문. 알림·사이트 분석은 제외 |
+| HuffPost 제목 분석 | `python app.py` | `python scripts/download_data.py`로 받은 과거 기사. 순위 비교·DGIM·알림 미리보기·사이트 분석 |
+
+기본 주소는 GKG가 [포트 5002](http://127.0.0.1:5002), HuffPost가 [포트 5000](http://127.0.0.1:5000)이다.
+[프로젝트 이해 가이드](docs/프로젝트_이해_가이드.md)에서 두 엔진의 차이를, [진행 상황](PROGRESS.md)에서 통합 이력과 검증 결과를 볼 수 있다.
+
+[11~13주차 제출 보고서와 후속 진행 상황](PROGRESS.md#주간-보고서와-후속-진행-상황)에는 별도 `project-verification` 브랜치의 GDELT GAL 제목 분석 결과도 정리했다. 현재 실시간 화면은 GKG의 인물·기관·장소를 분석한다.
+
+### 2026-12-07 통합 기능
+
+실시간 화면 아래에서 **키워드 알림**과 **사이트 키워드 분석**을 사용할 수 있다.
+질문·카드 요약·한국어 검색어·알림 조건 해석·사이트 분석에 쓰는 모델은 [공통 설정](#언어-모델-공통-설정)을 따른다.
 
 - **GKG 알림**: 7일 주요 이슈 Top 20 진입, 신규 이슈의 급상승 배수, 최근 최대 7일의 시간별 언급 수를 검사한다.
   화면이 열려 있는 동안 새 스냅샷을 확인한다. 스냅샷에 보관된 개체만 감시할 수 있고, 이름을 그대로 따옴표로 감싸면
   세 단어 이상인 개체명도 사용할 수 있다. 날짜 조건은 KST 기준이며 시간 단위는 일로 올림한다.
   원본 스트림 재생이 없는 GKG에서는 30일 미리보기를 제공하지 않는다. 규칙·받은 알림은 서버 재시작 시 초기화된다.
 - **고정 스냅샷**: 질문과 알림 조건 해석은 오프라인으로 실행한다. 외부 사이트 분석도 비활성화해 API 키가 있어도
-  이 모드에서는 외부 네트워크나 유료 모델을 호출하지 않는다. 고정된 데이터에서는 새 알림이 발생하지 않는다.
-- **검증 범위**: 기존 결과 문서와 사전 등록 커밋은 보존했다. 실제 정상 키를 이용한 Claude 호출과 대규모 수집 재실행은
-  별도 검증 대상이며, 이 통합에서 과거 실험 수치를 새로 측정한 것으로 주장하지 않는다.
+  서버는 모델과 외부 사이트를 호출하지 않는다. 고정된 데이터에서는 새 알림이 발생하지 않는다.
+  브라우저는 글꼴 CDN에 접속을 시도할 수 있고, 오프라인에서는 시스템 글꼴을 쓴다.
 
 ### 바로 켜기 (고정 스냅샷, 네트워크·키 불필요)
 
+macOS·Linux에서는 Python 3.11 이상으로 가상환경을 만든다.
+
 ```bash
-python -m venv .venv            # Python 3.11 이상
-.venv\Scripts\activate         # Mac·Linux: source .venv/bin/activate
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app_gkg.py --frozen      # → http://127.0.0.1:5002
 ```
 
-Windows PowerShell에서는 실행 정책 때문에 `activate`가 막힐 수 있다. 그럴 때는 활성화하지 말고 가상환경의 python을 직접 부른다.
+Windows PowerShell에서는 가상환경의 Python을 직접 호출하면 실행 정책으로 `activate`가 막혀도 사용할 수 있다. 이후 예시의 `python`도 같은 경로로 바꿔 실행한다.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python app_gkg.py --frozen
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python app_gkg.py --frozen
 ```
 
 저장소에 커밋된 `data/frozen/`의 결과 파일을 그대로 보여 준다. 상단에 "고정 스냅샷 (생성 시각) · 실시간 아님" 배너가 붙는다.
+현재 포함된 파일의 생성 시각은 **2026-12-01 21:57 KST**다. 전체 카드 66건 중 미보도 추정은 15건이다.
+기본 필터(해외 매체 50곳 이상)를 적용하면 6건이 보인다.
 
 ### 실시간으로 켜기
+
+화면 서버와 수집기는 따로 실행한다. 서버만 켜면 마지막 결과를 표시하며, 결과가 없으면 수집을 기다린다.
+백필 마지막 단계와 예약 갱신도 환경에 설정된 모델을 호출할 수 있다.
 
 ```bash
 python scripts/gkg_backfill.py                          # 최근 30일 백필 + 엔진 시작 (처음 한 번)
@@ -53,6 +72,8 @@ python app_gkg.py                                       # → http://127.0.0.1:5
   이렇게 짧게 돌리면 카드와 탭이 비어 있는 것이 정상이다. 채워진 화면은 백필하거나 `--frozen`으로 본다.
 - **LLM 키는 선택**이다. 공통 설정(`LLM_*` 세 변수, `ZAI_API_KEY`, `ANTHROPIC_API_KEY`, `UPSTAGE_API_KEY`)은 환경변수로만 읽는다.
   키가 없으면 검색어는 Wikidata 한국어 표기로, 카드 요약은 오프라인 요약으로 대신한다.
+  갱신 명령에 `--no-llm`을 붙여도 GDELT 수집과 Wikidata·Google 뉴스 조회는 가능하다.
+  한국 보도 재확인도 생략하려면 `--recheck-max 0`을 함께 쓴다.
 - **15분 예약 실행은 Windows 전용 선택 사항**이다: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register_live_task.ps1`
   (작업 `TrendPulseLive`, 로그 `data\gdelt_live\logs\`).
 - `python app_gkg.py --demo`는 화면 확인용 가짜 데이터다(DEMO 배너).
@@ -72,6 +93,8 @@ python app_gkg.py                                       # → http://127.0.0.1:5
 | `trendpulse/gkg_recheck.py` | Google 뉴스 한국판 기간 검색, Wikidata 검색어 |
 | `trendpulse/gkg_cards.py` | 카드·수집 상태 (`cards.json`, `status.json`) |
 | `trendpulse/gkg_live_snapshot.py` | 신규 이슈·반짝·꾸준 탭 (`snapshot.json`) |
+| `trendpulse/gkg_alerts.py` | GKG 스냅샷을 공통 알림 규칙에 연결 |
+| `trendpulse/llm.py`, `trendpulse/features/` | 모델 선택·호출, 알림과 사이트 키워드 분석 |
 | `scripts/freeze_snapshot.py` | `data/gdelt_live` → `data/frozen` 복사 (고정 스냅샷) |
 | `scripts/gkg_eval_v3.py` | v3 채점, `rescore`로 커밋된 파일만으로 재현 |
 | `rules/*.yaml` | 사전 등록·사후 분석 규칙(기준값) |
@@ -85,8 +108,8 @@ python app_gkg.py                                       # → http://127.0.0.1:5
 - **LLM 키가 없으면** 검색어는 Wikidata 한국어 표기로, 요약은 오프라인 요약으로 동작한다. Wikidata에 한국어 표기가 없는
   사건은 판정하지 않으므로 많은 카드가 '확인 중'으로 남는다. 채점한 v3는 Solar `solar-mini4` 모델과 terms-2 검색어 기준이다
   (현재 서비스는 terms-3이며 terms-3은 채점하지 않았다).
-- **다른 OpenAI 호환 서비스**는 `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL` 세 개를 모두 설정하면 쓸 수 있다. 검증한 것은 Solar뿐이다.
-  z.ai는 코딩 플랜 주소가 아니라 일반 API 주소 `https://api.z.ai/api/paas/v4`를 써야 한다.
+- **다른 OpenAI 호환 서비스**는 `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL` 세 개를 모두 설정하면 쓸 수 있다.
+  기존 채점에는 Solar를 썼다. 각 공급자의 기본 모델과 설정 방법은 [언어 모델 공통 설정](#언어-모델-공통-설정)을 참고한다.
 - **Google 뉴스 RSS는 비공식 경로**라 같은 검색도 시점마다 결과가 다를 수 있다. 한 번에 최대 100건까지만 보인다.
   저장된 검색 결과로 채점을 재현하는 방법은 HOW_IT_WORKS.md 7절에 있다: `python scripts/gkg_eval_v3.py rescore`.
 - **15분 예약 실행은 Windows 작업 스케줄러 전용**이다. Mac·Linux에서는 `python scripts/gkg_live_update.py`를 직접 실행하거나
@@ -97,22 +120,11 @@ python app_gkg.py                                       # → http://127.0.0.1:5
 
 ---
 
-# Trend Pulse — 실시간 화제 키워드
+## 2024년 GKG 실험과 재생
 
-> 빅데이터개론 그룹 프로젝트 · Team **cloudnine** · 프로토타입 v0.4
-> 키워드 목록 없이 뉴스 제목 스트림에서 화제를 발견하고, **저장 키워드 수를 줄였을 때 어떤 순위 오류가 생기는지** 측정한다.
-
-처음 프로젝트를 공부한다면 [프로젝트 이해 가이드](docs/프로젝트_이해_가이드.md)에서 주제·목적, 계산 원리, 실행하며 공부하는 순서를 확인한다.
-
-저장소: [legendkimofficial/TrendPulse](https://github.com/legendkimofficial/TrendPulse)
-
-![dashboard](docs/img/dashboard.png)
-
-## GKG 브랜치 (`gdelt-gkg`)
-
-키워드 목록 없이 **GDELT GKG 2.1 영어 기사 흐름**(2024-09-15 ~ 2024-11-14, 하루 약 16만 건)에서
+키워드 목록 없이 **GDELT GKG 2.1 영어 기사 흐름**(2024-09-15 ~ 2024-11-14, 61일간 8,313,313건)에서
 인물·기관·장소 키로 **7일 주요 이슈 / 72시간 신규 이슈 / 30일 반짝·꾸준**을 시간 감쇠 윈도우(반감기
-72·168·720시간)로 찾고, 낮은 점수 삭제(θ)의 영향을 측정한다. 기존 HuffPost 코드(`app.py` 등)는 그대로다.
+72·168·720시간)로 찾고, 낮은 점수 삭제(θ)의 영향을 측정한다. 이 화면의 API는 `/api/gkg/` 아래에 있다. `--start`·`--end`·`--theta`·`--rebuild`는 `--archive-2024`와 함께 쓴다.
 
 | 단계 | 명령 | 결과 |
 |---|---|---|
@@ -121,7 +133,7 @@ python app_gkg.py                                       # → http://127.0.0.1:5
 | 엔진 재생 | `python scripts/gkg_run.py --start 2024-10-01 --end 2024-10-01` | `experiments/results/gkg/engine_*.json` |
 | 대시보드 | `python app_gkg.py --archive-2024` → http://127.0.0.1:5002 | 캐시가 없거나 입력이 바뀌면 전체 재생 → `data/gdelt/processed/gkg_cache.sqlite` |
 | 캐시 기록 | `python scripts/gkg_app_cache.py --start … --end …` | `experiments/results/gkg/app_cache_*.json` |
-| 테스트 | `python -m unittest discover -s tests` | |
+| 테스트 | `python -m unittest discover -s tests -t .` | [저장소 전체 검증 결과](PROGRESS.md) |
 
 - 코드: `trendpulse/gkg.py`(스트림·키), `gkg_engine.py`(감쇠 창·판별), `gkg_evidence.py`(근거 sqlite),
   `gkg_cache.py`(대시보드 캐시), `gkg_agent.py`(질문 답변), `app_gkg.py`, `web/templates/gkg.html`,
@@ -131,14 +143,21 @@ python app_gkg.py                                       # → http://127.0.0.1:5
   KPI 5개, 탭 3개 × 키 종류 필터, 보기 3종(순위표 / 순위 흐름 / 선택 키 보도율 비교)과 CSV, 급상승(72시간 신규 상위),
   신규 Top 10 진입 기록, 메모리 절약의 대가(실험 E1 결과), 나라 언급, 상세 드로어(키 검색·보도율 추이·근거 기사·
   함께 등장한 키·DGIM), 설정(Top K·근거 얇음 기준·θ 캐시 선택), 도움말, 테마, 링크 공유, v0.4 단축키,
-  에이전트 질문(모델: `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL`이 모두 있으면 그 OpenAI 호환 API, 아니면 `UPSTAGE_API_KEY`로 Solar,
-  둘 다 없으면 오프라인 요약; 키는 환경변수로만). θ 변형은
+  에이전트 질문([공통 모델 설정](#언어-모델-공통-설정), 키가 없으면 오프라인 요약). θ 변형은
   `python scripts/gkg_app_cache.py --start … --end … --theta 0.5`로 캐시를 만들면 설정에서 고를 수 있다.
   기능 대응표: `experiments/results/gkg/summary.md`의 "대시보드 v0.4 기능 대응".
 - 재현 명령·데이터·결과·한계: [docs/GKG_SUBMISSION.md](docs/GKG_SUBMISSION.md),
   수치와 설계 변경 기록: [experiments/results/gkg/summary.md](experiments/results/gkg/summary.md).
 
-## v0.4에서 달라진 점 (UI 중심 스프린트)
+## HuffPost 뉴스 제목 재생
+
+빅데이터개론 그룹 프로젝트 · Team **cloudnine** · [TrendPulse 저장소](https://github.com/legendkimofficial/TrendPulse)
+
+키워드 목록 없이 뉴스 제목에서 화제를 발견하고, 저장 키워드 수를 줄였을 때 어떤 순위 오류가 생기는지 측정한다.
+
+![HuffPost 대시보드](docs/img/dashboard.png)
+
+### v0.4에서 달라진 점 (UI 중심 스프린트)
 
 | 영역 | 내용 |
 |---|---|
@@ -154,7 +173,7 @@ python app_gkg.py                                       # → http://127.0.0.1:5
 
 다크 테마 화면은 `docs/img/v04_dark.png`에 있다.
 
-## 핵심 아이디어
+### 핵심 아이디어
 
 | 구성 | 역할 | 교과 연결 |
 |---|---|---|
@@ -165,31 +184,25 @@ python app_gkg.py                                       # → http://127.0.0.1:5
 | **급상승** (v0.3) | 짧은 반감기 점수가 긴 반감기로 예상한 값보다 얼마나 큰지로 "평소보다 갑자기 늘어난" 키워드를 찾는다 | 감쇠 윈도우 2개 |
 | **순위 불확실성 ≈** (v0.3) | 키워드별 오차 상한으로 "근사 때문에 순서가 바뀔 수 있는" 순위에만 표시(놓친 역전 0건 검증) | 오차 보장 |
 | **DGIM** (보조 기능) | 추적 키워드가 **최근 N개 기사** 중 몇 개에 나왔는지 근사. 추적 시작 이후 기사만 센다 | 4주차 DGIM |
-| **Upstage Solar 에이전트** | 통계·관련 기사 도구를 호출해 "왜 화제인가"를 설명. 인용한 기사 id는 앱이 조회 결과와 대조해 검증 | — |
+| **질문 도우미** | 통계·관련 기사 도구를 호출해 "왜 화제인가"를 설명. 인용한 기사 id는 앱이 조회 결과와 대조해 검증 | — |
 
-## 빠른 시작
+### HuffPost 빠른 시작
+
+위의 [설치 방법](#바로-켜기-고정-스냅샷-네트워크키-불필요)으로 환경을 준비한다. 아래 명령은 가상환경의 Python을 사용한다.
 
 ```bash
-# 1) 가상환경 + 패키지 (Python 3.11 이상)
-python -m venv .venv
-.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-
-# 2) 데이터 받기 (87MB, Kaggle 로그인 불필요)
+# 1) 데이터 받기 (87MB, Kaggle 로그인 불필요)
 python scripts/download_data.py
 
-# 3) 대시보드 → http://127.0.0.1:5000   (발표 장면: http://127.0.0.1:5000/?demo=1)
+# 2) 대시보드 → http://127.0.0.1:5000   (발표 장면: http://127.0.0.1:5000/?demo=1)
+# 선택 사항인 언어 모델은 서버를 실행하기 전에 설정한다.
 python app.py
 
-# (선택) 언어 모델 — 키가 없으면 같은 도구를 쓰는 오프라인 요약 모드. 아래 "GLM 연동" 참고
-$env:ZAI_API_KEY = "..."          # GLM (Z.ai). Claude는 ANTHROPIC_API_KEY, Solar는 UPSTAGE_API_KEY
-python scripts/check_llm.py       # 키·모델이 실제로 되는지 한 번 확인
-
-# 4) 테스트 / 실험
-python -m unittest discover -s tests -t .      # 173개, 데이터·네트워크 없이도 실행됨
+# 3) 테스트 / 실험 (기존 실험 결과를 다시 쓰며 에이전트 평가는 설정된 모델을 호출할 수 있음)
+python -m unittest discover -s tests -t .      # 원본이 필요한 테스트는 해당 데이터가 없으면 건너뜀
 python experiments/run_experiments.py          # E0~E6 (알고리즘 비교, 약 7분)
 python experiments/run_sprint3.py              # E7~E11 (v0.3 기능, 약 3분)
-python experiments/eval_agent.py               # 에이전트 평가 (키가 있으면 Solar, 없으면 오프라인 기준선)
+python experiments/eval_agent.py               # 에이전트 평가 (기존 보고서의 온라인 집계는 Solar 기준)
 ```
 
 처음 실행 시 정리·토큰화·구 추출 결과를 `data/processed/stream_v3.pkl`에 캐시한다(약 10초, 이후 1초 미만).
@@ -206,22 +219,29 @@ PowerShell에서 이 폴더로 이동할 때 경로에 `` ` ``가 있으면 작�
 - **급상승**: 평소보다 갑자기 많이 나온 키워드. ×배수 = 짧은 창 점수 ÷ 평소 비율로 예상한 점수, +값 = 초과분, 뒤의 n건 = 최근 구간 기사 수. "Top K 밖"이면 급상승이 순위보다 먼저 잡은 것.
 - **Top K 진입 기록**: **첫 진입** = 이번 재생에서 처음 Top K(warm-up 제외) · **재진입** = 일정 기간 밖에 있다가 복귀. 전체/첫 진입/재진입 필터. 재생 중 첫 진입은 토스트로도 알린다.
 - **키워드 상세(오른쪽 패널)**: 행·목록·차트의 키워드를 누르거나 `/`로 검색. 위에서부터 순위·진입 시점, 근사/정확 점수, 최근/이전 구간 기사 수, 점수 추이, 근거 기사(위 3건이 대표 기사), 함께 등장한 단어, DGIM(고정 추적 버튼).
-- **에이전트**: 질문·답변이 대화로 쌓인다. 답변에 기준 시점, 모드(Solar / 오프라인 요약 / Solar 대체), 근거 검증 결과, 인용 `[#id]`(원문 링크), 도구 호출 기록(접힘). 질문한 구가 아직 기사에 없으면 어떤 단어로 답했는지 경고.
+- **에이전트**: 질문·답변이 대화로 쌓인다. 답변에 기준 시점, 모드(공급자·모델 / 오프라인 요약 / 호출 실패 시 대체), 근거 검증 결과, 인용 `[#id]`(원문 링크), 도구 호출 기록(접힘). 질문한 구가 아직 기사에 없으면 어떤 단어로 답했는지 경고.
 - **설정(⚙)**: 감쇠 단위·반감기·c·θ, K·두 단어 묶기·근거 얇음 기준, DGIM N·r, 급상승 비율·최소 점수. 프리셋 **v0.3 기본**(날짜 7일·구) / **v0.2**(기사 수 c=0.001·단어). 잘못된 값은 400으로 거부되고 엔진 상태는 바뀌지 않는다.
 - **그 밖에**: 테마(시스템/라이트/다크), 링크 복사(`/?start=2016-01-01&kw=scalia&view=compare`), 순위 CSV 내려받기(↓), 도움말(?), Esc로 패널 닫기.
 
-## GLM 연동 (Z.ai)
+## 언어 모델 공통 설정
 
-에이전트, 사이트 키워드, 키워드 알림은 환경 변수로 공급자를 고른다(`trendpulse/llm.py`). 호출은 모두 `llm.chat()` 하나를 거치므로 공급자를 바꿔도 다른 코드는 그대로다.
+두 대시보드와 실시간 수집기는 [llm.py](trendpulse/llm.py)에서 아래 순서로 공급자를 고른다.
+서버와 수집기는 각각 실행한 환경의 변수를 읽는다. `.env` 파일을 자동으로 불러오지 않는다.
 
 | 순서 | 환경 변수 | 공급자 | 기본값 |
 |---|---|---|---|
 | 1 | `LLM_API_KEY` + `LLM_BASE_URL` + `LLM_MODEL` (셋 다) | 아무 OpenAI 호환 API | — |
 | 2 | `ZAI_API_KEY` (+ `ZAI_BASE_URL`, `ZAI_MODEL`) | Z.ai GLM | `https://api.z.ai/api/paas/v4`, `glm-4.7-flash` |
-| 3 | `ANTHROPIC_API_KEY` (+ `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`) | Claude (아래 "Claude 연동") | `claude-opus-5-5` |
+| 3 | `ANTHROPIC_API_KEY` (+ `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`, `ANTHROPIC_BASE_URL`) | Claude (아래 "Claude 연동") | `claude-opus-5-5` |
 | 4 | `UPSTAGE_API_KEY` (+ `UPSTAGE_BASE_URL`, `UPSTAGE_MODEL`) | Upstage Solar | `https://api.upstage.ai/v1`, `solar-pro2` |
 
-`LLM_PROVIDER=llm|zai|claude|solar`로 하나를 직접 고를 수 있다. 키는 화면·API 응답에 나오지 않는다(`/api/info`는 공급자 이름·모델·호스트만 보낸다).
+`LLM_PROVIDER=llm|zai|claude|solar`로 하나를 직접 고를 수 있다. 직접 고른 공급자 설정이 빠지면 오프라인으로 동작한다.
+OpenAI 호환 API에서 도구 호출 강제를 지원하지 않으면 `LLM_TOOL_CHOICE_REQUIRED=0`으로 지정한다.
+`LLM_JSON_MODE=1`은 JSON 응답 형식 요청을 활성화한다. 공급자 정보는 HuffPost의 `/api/info`, GKG 재생의 `/api/gkg/info`,
+실시간의 `/api/live/tab` 응답에서 `llm`으로 확인한다. API 키는 포함되지 않는다.
+`python scripts/check_llm.py`는 실제 모델을 호출하므로 비용이 발생할 수 있다.
+
+### GLM 연동 (Z.ai)
 
 **Windows에 키 저장하기** (PowerShell)
 
@@ -251,7 +271,7 @@ python scripts/check_llm.py
 - `glm-5.3`은 항상 추론하며 기본 `reasoning_effort`가 `max`라 느리다. 앱은 `low`를 보낸다(`ZAI_REASONING_EFFORT`로 변경).
 - [미확인] 기본 모델 `glm-4.7-flash`는 요금표에 무료로 나오지만 API 스키마의 모델 목록에는 없다. `check_llm.py`가 모델 오류를 내면 `$env:ZAI_MODEL = "glm-4.6"`(유료) 등으로 바꾼다.
 
-## Claude 연동 (선택, 유료)
+### Claude 연동 (선택, 유료)
 
 `ANTHROPIC_API_KEY`가 있으면 Claude를 쓴다. 공식 `anthropic` SDK(`requirements.txt`에 포함)로 Messages API를 부른다. GLM 키도 있으면 GLM이 먼저이므로 `LLM_PROVIDER=claude`로 고른다.
 
@@ -283,20 +303,31 @@ $k = Read-Host "Anthropic API key" -MaskInput; [Environment]::SetEnvironmentVari
 
 ## 사이트 키워드 (대시보드 맨 아래)
 
-뉴스 사이트나 RSS·Atom 주소를 넣으면 지금 올라와 있는 제목을 받아 화제 키워드를 보여 준다. 재생 중인 HuffPost 스트림과는 따로 계산한다(기능 모듈 `trendpulse/features/site_keywords/`, `POST /api/site {url, llm, k}`).
+뉴스 사이트나 RSS·Atom 주소를 넣으면 지금 올라와 있는 제목을 받아 화제 키워드를 보여 준다. HuffPost와 GKG 실시간·데모 화면에서 원래 스트림과 독립적으로 계산한다(기능 모듈 `trendpulse/features/site_keywords/`, `POST /api/site {url, llm, k}`).
 
 1. 피드 주소면 바로 읽고, 웹 페이지면 `<link rel="alternate">`가 가리키는 피드를 먼저 찾는다. 피드가 없으면 h1~h3 제목과 4단어 이상인 링크 문구를 쓴다(메뉴·푸터·스크립트는 뺀다).
 2. **통계 키워드**: 스트림과 같은 토크나이저와 두 단어 구로 제목당 1회씩 센다. 제목 절반 이상에 날짜가 있으면 최근 제목에 가중치를 준다(반감기 3일, 감쇠 윈도우와 같은 생각). 구가 대부분을 덮는 단어는 숨긴다.
-3. **언어 모델 키워드**(선택, 키가 있을 때): 제목 최대 120개를 번호와 함께 보내 JSON으로 받는다. 어느 제목에도 없는 키워드는 버리고, 건수는 앱이 다시 센다. 한국어 사이트는 통계 토크나이저가 영어 전용이라 이 모드를 써야 한다.
+3. **언어 모델 키워드**(선택, 키가 있을 때): 제목 최대 120개를 번호와 함께 보내 JSON으로 받는다. 제목에 없는 키워드는 버리고, 건수는 앱이 다시 센다. 영문은 단어 경계를 확인해 `said`에서 `AI`를 세지 않으며, 한글은 공백을 제거해 비교한다. 한국어 사이트는 통계 토크나이저가 영어 전용이라 이 모드를 써야 한다.
 
-안전 규칙: `http(s)`만 받고, 내부망·로컬 주소(127.0.0.1, 10.x, 169.254.x, IPv4를 품은 IPv6 표기 등)는 리디렉션 중에도 막는다. 호스트를 한 번만 조회해 **검사한 IP로 접속**하므로 확인과 접속 사이에 DNS가 바뀌는 공격(rebinding)도 막힌다. 2 MB·**전체 10초**(천천히 흘려보내는 서버 포함)·리디렉션 3번까지, `robots.txt`를 지키며, 엔티티를 선언한 XML은 실제 XML 파서로 확인해 읽지 않는다(UTF-16·긴 주석 뒤에 숨긴 선언 포함).
+안전 규칙: `http(s)`만 받고, 내부망·로컬 주소(127.0.0.1, 10.x, 169.254.x, IPv4를 품은 IPv6 표기 등)는 리디렉션 중에도 막는다. 호스트를 한 번만 조회해 **검사한 IP로 접속**하므로 확인과 접속 사이에 DNS가 바뀌는 공격(rebinding)도 막힌다. 2 MB·**가져오기 한 번당 10초**(DNS 조회·헤더·본문 수신 포함)·리디렉션 3번까지, `robots.txt`를 지키며, 엔티티를 선언한 XML은 실제 XML 파서로 확인해 읽지 않는다(UTF-16·긴 주석 뒤에 숨긴 선언 포함).
 
 **거의 같은 제목 묶기**: 같은 기사를 조금 고쳐 다시 올린 제목(문자 5-gram Jaccard 0.7 이상)은 한 번만 센다(`trendpulse/minhash.py`, MinHash 64개·LSH 16밴드×4행 후보 → 정확한 Jaccard로 확인). 단어 하나 추가는 0.76, 같은 사건을 다르게 쓴 별개 기사는 0.63이라 후자는 따로 센다.
 
 
 ## 키워드 알림 (자연어, 대시보드 "키워드 알림" 카드)
 
-조건을 문장으로 쓰면 규칙으로 바꿔 보여 주고, **알림 켜기**를 눌러야 감시를 시작한다(기능 모듈 `trendpulse/features/alerts/`).
+조건을 문장으로 쓰면 규칙으로 바꿔 보여 주고, **알림 켜기**를 눌러야 감시를 시작한다.
+[알림 모듈](trendpulse/features/alerts/)은 규칙을 최대 20개, 받은 알림을 규칙당 최근 200건까지 메모리에 보관한다.
+서버를 다시 시작하면 초기화된다. 규칙을 잠시 멈추면 순위·급상승·언급 수의 조건 변화는 계속 기록하되 알림은 보내지 않는다.
+재개해도 멈춘 동안 발생한 알림이 뒤늦게 쏟아지지 않는다.
+
+### GKG 알림
+
+[실시간 동작 방식](docs/HOW_IT_WORKS.md)에서 수집·스냅샷 갱신 주기와 API를 확인할 수 있다.
+예를 들어 `'new york, united states'가 최근 3일 동안 5건 이상 나오면`처럼 화면의 개체명을 따옴표로 감싼다.
+스냅샷이 아직 없으면 규칙을 등록할 수 없다. `--frozen`에서는 조건을 해석하고 확인해 볼 수 있다.
+
+### HuffPost 알림
 
 1. **해석**: 언어 모델 키가 있으면 GLM 등이 JSON 규칙으로 바꾸고, 없으면 정규식 기반 해석기가 처리한다. 한국어 이름은 영어 제목 표현으로 바꾼다(키가 없으면 작은 사전만 쓴다: 트럼프→trump 등).
 2. **검증**: 앱이 조건 종류, 숫자 범위, 날짜, 키워드를 확인한다. 키워드는 스트림 토크나이저 기준(단어 또는 두 단어 구)으로 맞추고, 데이터 전체에 한 번도 없는 표현이면 경고한다. 키워드를 못 찾았는데 "어떤 키워드든" 같은 말도 없으면 거절한다(모든 키워드 감시가 실수로 켜지지 않게).
@@ -309,19 +340,32 @@ $k = Read-Host "Anthropic API key" -MaskInput; [Environment]::SetEnvironmentVari
 | 급상승 `burst` | "어떤 키워드든 3배 이상 급상승하면 하루 3개까지" | 급상승 배수가 기준을 넘을 때(최근 기사 5건 이상이 기본) |
 | 언급 수 `mentions` | "'supreme court'가 최근 3일 동안 5건 이상 나오면" | 최근 N일 기사 수가 기준을 넘을 때 |
 
-시간 조건: "N일/N시간 안에"(켠 뒤 기한, 시간은 일로 올림), "2016년 2월에"·"2016년 3월부터"(기간), "N일에 한 번만"(같은 키워드 재알림 간격). "어떤 키워드든" 규칙은 하루 최대 3개, 강한 것부터 울린다.
+시간 조건: "N일/N시간 안에"(켠 뒤 기한, 시간은 일로 올림), "2016년 2월에"·"2016년 3월부터"(기간), "N일에 한 번만"(같은 키워드 재알림 간격). "어떤 키워드든" 규칙은 기본 하루 최대 3개, 강한 것부터 울린다.
 
 - 두 단어 구가 단어를 흡수하면(`donald` → `donald trump`) 그 단어의 규칙은 구의 순위를 따른다. 알림에 "'donald trump'로 표시"가 붙는다.
 - **켜기 전 미리보기**: 해석 결과 아래에 "지난 30일에 켜 두었다면 N번 울렸을지"를 보여 준다. 재생 스트림의 **복사본**을 30일 전부터 다시 재생해 계산하므로(실제 데이터 약 0.2–0.6초) 대시보드와 켜 둔 규칙은 건드리지 않는다. 의미는 "그날 재생을 다시 시작하고(예열 포함) 바로 켰다면"이다. 하루 3번 이상이면 "알림이 많다"고 알려 준다.
-- **잠시 멈춤**: 규칙별로 멈추고 다시 켤 수 있다. 멈춘 동안에도 Top N 안팎은 계속 따라가므로, 다시 켤 때 그사이 들어온 키워드로 한꺼번에 울리지 않는다.
-- 재생을 다시 시작하거나 뒤로 이동하면 모든 규칙이 새 시작일 기준으로 다시 켜진다. 규칙과 알림은 메모리에만 있어 서버를 끄면 사라진다.
+- 미리보기는 실제 알림 보관 한도인 200건을 넘어도 전체 발생 횟수와 고유 키워드 수를 집계한다. 예시는 마지막 8건까지 보여 준다.
+- 재생을 다시 시작하거나 뒤로 이동하면 모든 규칙이 새 시작일 기준으로 다시 켜진다.
 - 실제 데이터 확인(2016-01-01부터 재생): `supreme court` 언급 규칙 2016-02-14(스칼리아 사망 다음 날), `scalia` Top 10 첫 진입 2016-02-17(8위). "어떤 키워드든 급상승" 규칙은 2016년 한 해 하루 약 1건이 울렸다.
-- API: `GET /api/alerts/info`(해석기 종류), `POST /api/alerts/parse {text}`(해석만), `POST /api/alerts/backtest {rule, days}`(미리보기), `POST /api/alerts/rules {rule}`(켜기), `POST /api/alerts/rules/<id>/pause {paused}`, `DELETE /api/alerts/rules/<id>`, `GET /api/alerts?since=<마지막 알림 id>`.
 - 언어 모델이 해석한 규칙과 답변에는 "AI 생성 · 오류 가능"을 붙인다(Z.ai 약관은 AI 출력 표시를 요구한다).
+
+### 알림 API
+
+| 요청 | 동작 |
+|---|---|
+| `GET /api/alerts/info` | 해석기, 순위 상한, 예문, 미리보기·감시 가능 여부 |
+| `POST /api/alerts/parse` | `{text}` 조건 해석만 수행. 최대 500자, `llm: false`면 오프라인 |
+| `POST /api/alerts/backtest` | `{rule, days}` 미리보기. HuffPost 1~90일(기본 30일), GKG 실시간 화면은 501 |
+| `POST /api/alerts/rules` | `{rule}` 규칙 등록 |
+| `POST /api/alerts/rules/<id>/pause` | `{paused}` 일시정지 또는 재개 |
+| `DELETE /api/alerts/rules/<id>` | 규칙 삭제 |
+| `GET /api/alerts?since=<id>` | 규칙 목록과 해당 번호 이후의 알림 |
 
 ## 기능 모듈 붙이기 (`trendpulse/features/`)
 
-사이트 키워드와 키워드 알림은 폴더 하나씩으로 되어 있어, 다른 앱(예: `app_gdelt.py`, `app_gkg.py`)에도 같은 방법으로 붙는다. 대시보드의 라우트·HTML·`app.js`·`style.css`는 건드리지 않는다.
+[app.py](app.py)와 [app_gkg.py](app_gkg.py)의 `create_live_app`이 공통 모듈을 등록한다.
+아래는 HuffPost 예시다. GKG에서는 `TrendEngineSource` 대신 [GkgAlertSource](trendpulse/gkg_alerts.py)를 쓴다.
+고정 모드에서는 `alerts.install(..., allow_llm=False)`와 `site_keywords.install(..., allow_network=False)`를 적용한다.
 
 ```
 trendpulse/features/
@@ -355,7 +399,7 @@ site_keywords.install(app)
 
 - 같은 앱에 두 번째 엔진을 붙일 때는 `install(..., api="/api/gal/alerts", name="tp_gal_alerts")`처럼 주소와 이름을 바꾼다. 스크립트가 `data-api`로 주소를 받는다.
 - 페이지에 전역 함수 `toast(html, onClick)`·`select(keyword)`가 있으면 알림이 그것을 쓴다(대시보드의 `app.js`에 있다). 없으면 카드 안에만 표시하고, 새 알림마다 `document`에 `tp:alert` 이벤트를 보낸다.
-- CSS는 `style.css`의 색 변수와 `.card`·`.btn`·`.badge`를 쓴다. 팀원 페이지(`gkg.html`, `gal.html`)도 같은 `style.css`를 쓴다.
+- CSS는 `style.css`의 색 변수와 `.card`·`.btn`·`.badge`를 쓴다. GKG 실시간 화면(`gkg_live.html`)도 같은 `style.css`를 쓴다.
 
 **다른 엔진에 알림 붙이기**: `core.py`는 엔진을 직접 보지 않고 아래 10개만 쓴다. 엔진마다 이것을 갖춘 어댑터 클래스 하나를 만들면 된다. `TrendEngineSource`가 예시이고, 테스트의 `FakeSource`(`tests/test_features.py`)가 최소 구현이다.
 
@@ -374,7 +418,7 @@ site_keywords.install(app)
 
 `TrendEngine`에는 이를 위한 확장 지점 하나만 있다: `engine.snapshot_listeners`(스냅샷마다 부르는 함수 목록). 다른 엔진은 스냅샷을 만드는 곳에서 `subscribe`로 받은 함수를 부르면 된다.
 
-## 측정 용어 (발표·문서 공통)
+## HuffPost 측정 용어
 
 | 용어 | 뜻 | 아닌 것 |
 |---|---|---|
@@ -387,7 +431,7 @@ site_keywords.install(app)
 | **사례 평가 성공** | 사건일부터 7일 안에 사건 표현(목록 중 하나)이 Top 20에 진입 | 사람 평가(→ casestudies.md 팀 평가 열) |
 | **사전 등록 사건** | v0.3 실행 전에 사건·표현·기준을 정한 10개. 사후에 표현을 추가한 v0.2 사건 16개와 구분해 보고 | — |
 
-## 주요 결과 (자세한 표: `experiments/results/summary.md`, `experiments/results/v03/summary.md`)
+## HuffPost 주요 결과 (자세한 표: `experiments/results/summary.md`, `experiments/results/v03/summary.md`)
 
 | 항목 | 결과 |
 |---|---|
@@ -404,8 +448,13 @@ site_keywords.install(app)
 
 ```
 TrendPulse/
-├─ app.py                     Flask 앱 팩토리 + REST API
+├─ app_gkg.py                 GKG 실시간·고정·데모 및 2024년 재생 서버
+├─ data/frozen/               고정 결과 세 파일과 생성 정보·파일 해시
+├─ scripts/                   수집·백필·갱신·평가·스냅샷 복사·모델 점검
+├─ rules/                     GKG 실시간 평가 사전 등록 규칙과 사후 변경 기록
+├─ app.py                     HuffPost 재생 서버와 API
 ├─ trendpulse/
+│  ├─ gkg*.py                 GKG 스트림·엔진·근거·캐시·카드·질문·알림·평가
 │  ├─ text.py                 제목 토큰화 + 두 단어 구 추출
 │  ├─ data.py                 로드·정리(빈 제목/중복 링크)·날짜순 정렬·캐시
 │  ├─ decaying.py             감쇠 윈도우 (지연 감쇠, 힙 기반 제거, 일 단위 감쇠, 키워드별 오차 상한)
@@ -422,18 +471,23 @@ TrendPulse/
 │  └─ features/               붙였다 뗄 수 있는 기능 모듈 (사이트 키워드, 키워드 알림)
 ├─ web/                       대시보드 (프레임워크 없음 · SVG 차트 직접 그림 · 라이트/다크 · 글꼴만 CDN, 없으면 시스템 글꼴)
 ├─ experiments/
+│  ├─ run_gkg_experiments.py  2024년 GKG E1~E5 → results/gkg/ (실시간 평가는 results/gkg/live/)
 │  ├─ run_experiments.py      E0~E6 → results/ (summary.md, casestudies.md, figures/)
 │  ├─ run_sprint3.py          E7~E11 → results/v03/
 │  └─ eval_agent.py           에이전트 평가 → results/agent_eval/ (report.md에 사람 평가 칸)
-├─ tests/                     67개 (brute-force 비교, 불확실성 보장, 엔진 정책, 근거 수·순위 스냅샷·시점 이동, API, Solar mock)
+├─ tests/                     두 엔진·대시보드·공통 기능·수집·평가 회귀 테스트
 ├─ docs/                      1차 발표 자료(TrendPulse_1차발표_v0.4.pptx/.pdf, 영어, 생성기 slides_v04/), 영어 대본(1차발표_대본_v0.4.md),
 │                             v0.3 발표 자료(slides.html → TrendPulse_발표.pdf, 발표_대본.md), 리뷰 문서, 활동 일지(ACTIVITY_LOG.md)
 └─ PROGRESS.md                진행 상황 · 스프린트별 반영 내역
 ```
 
-### API
+### HuffPost API
+
+GKG 실시간 API는 [작동 방식](docs/HOW_IT_WORKS.md), 2024년 재생 API는 [GKG 제출 문서](docs/GKG_SUBMISSION.md)를 참고한다.
+
 | Method | Path | 설명 |
 |---|---|---|
+| GET | `/api/info` | 버전, 기사 수와 기간, 모델 설정, 데모 정보 |
 | GET | `/api/state` | 시각(감쇠 단위·반감기), 순위(≈ 표시·오차 상한·**근거 수 `evidence`·`thin`**), 급상승(근거 수·현재 순위), 진입 기록, 메모리·정확도 지표, **정확 Top K `baseline_ranking`**, **순위 스냅샷 `race`**(최근 60개, Top 10) |
 | POST | `/api/step` `{n}` | 기사 n건 진행 (1~20,000) |
 | POST | `/api/reset` `{start_date, decay_unit, half_life_days, phrases, c, threshold, k, min_evidence, dgim_n, dgim_r, burst_ratio, burst_min, ...}` | 설정 검증 후 재시작. 잘못된 값은 400, 상태 불변 |
@@ -444,7 +498,7 @@ TrendPulse/
 | POST | `/api/track` `{keyword}` | DGIM 추적 고정. 용량 초과 시 409 |
 | POST | `/api/ask` `{question, keyword?}` | 에이전트 질문 → 답변, 기준 시점, 인용 목록(검증 결과), 도구 호출 기록, 경고 |
 
-## 구현 규칙
+## HuffPost 구현 규칙
 
 ### 전처리 규칙 (`text.py`)
 - 제목만 집계하고 기사당 1회만 센다. 소문자, 길이 3 이상, 숫자 포함 토큰 제거, 하이픈 분리(`COVID-19` → `covid`), 소유격 제거.
@@ -479,8 +533,9 @@ TrendPulse/
 - 다시 추적하면 관측이 처음부터 다시 시작되고 "n번째 추적(관측 초기화)"로 표시한다. 추적 시작 이전 기사는 세지 않는다(설계상 결정).
 - 추정: midpoint(가장 오래된 버킷의 참값 범위 `[합-크기+1, 합]`의 중앙값).
 
-### Solar 근거 검증 (`agent.py`)
-1. 첫 요청은 `tool_choice="required"`로 도구 호출을 강제한다.
+### 질문 답변 근거 검증 (`agent.py`)
+
+1. Solar와 기본 OpenAI 호환 설정에서는 첫 요청에 도구 호출을 요구한다. GLM·Claude 등 강제 호출을 쓰지 않는 설정에서는 앱이 먼저 도구를 실행한다.
 2. 키워드 질문이면 `search_related_news` 조회와 1개 이상의 인용이 필요하다. 인용 id는 모두 이번 세션 도구 결과에 있어야 한다.
 3. 실패하면 1회 재작성시키고, 그래도 실패하면 검증되지 않은 답변은 버리고 오프라인 요약을 경고와 함께 보여 준다.
 4. 도구는 호출할 때만 엔진 잠금을 잡고, 기사는 질문 시점(`as_of`)까지만 조회한다.
@@ -492,12 +547,12 @@ TrendPulse/
 대시보드는 `127.0.0.1`에서 띄우는 것을 전제로 한다. 2026-12 검토에서 재현한 문제를 고쳤고, 회귀 테스트는 `tests/test_hardening.py`에 있다.
 
 - **Host 허용 목록**: 다른 웹페이지가 DNS rebinding으로 `127.0.0.1` 대시보드에 붙는 것을 막는다. 같은 네트워크의 다른 PC에서 열어야 하면 그 이름을 `TRENDPULSE_ALLOWED_HOSTS=192.168.0.5,mybox.local`로 더한다(믿을 수 있는 네트워크에서만).
-- **쓰기 요청은 JSON만**: 다른 사이트가 보내는 `text/plain`·폼 POST(사전 확인 없이 보낼 수 있는 요청)는 415로 막힌다. 본문은 64 KB, 질문은 1,000자까지.
-- **긴 재생은 나눠서**: `/api/step`·`/api/seek`는 스냅샷 25개마다 엔진 잠금을 풀어 다른 요청이 끼어든다(6만 건·비싼 설정에서 다른 요청 대기 13.1초 → 0.7초 측정, 이후 덩어리를 더 줄임).
+- **POST·PUT·PATCH 요청은 JSON만**: 다른 사이트가 보내는 `text/plain`·폼 POST(사전 확인 없이 보낼 수 있는 요청)는 415로 막힌다. 본문은 64 KB, 질문은 1,000자까지.
+- **HuffPost의 긴 재생은 나눠서**: `/api/step`·`/api/seek`는 스냅샷 25개마다 엔진 잠금을 풀어 다른 요청이 끼어든다(6만 건·비싼 설정에서 다른 요청 대기 13.1초 → 0.7초 측정, 이후 덩어리를 더 줄임).
 - **에이전트**: 모델이 보낸 도구 인자는 형식을 검사하고, 한 번에 도구 8개까지, 전체 150초까지. 모델 API 호출은 리디렉션을 따라가지 않는다(키가 다른 호스트로 가지 않게).
 - **데이터 이용 조건 요약**(2026-12 조사): HuffPost 데이터셋은 CC BY 4.0(출처 표시, 원본 JSON은 커밋하지 않고 내려받기 스크립트 사용). GDELT는 인용·링크 조건으로 재배포 가능. `news.google.com`은 robots.txt가 `/`를 막고 Google 약관이 robots.txt를 어기는 자동 접근을 금지한다. 네이버 검색 API 약관은 결과를 AI에 넣거나 저장하는 것을 금지한다.
 
-## 데이터와 해석의 한계
+## HuffPost 데이터와 해석의 한계
 - 데이터: [News Category Dataset](https://www.kaggle.com/datasets/rmisra/news-category-dataset) (Rishabh Misra, CC BY 4.0), HuffPost 2012-01-28 ~ 2022-09-23.
 - 순위는 HuffPost 데이터 안에서 관찰한 화제이며 사회 전체의 관심도를 뜻하지 않는다. 과거 데이터 재생이며 실제 실시간 수집이 아니다.
 - 2018년 이후 하루 기사가 약 5건으로 줄어든다. 날짜 감쇠는 화제를 바로 반영하지만, 최근 7일 기사가 2건 이하인 "근거가 얇은" 키워드가 Top 20의 73~78%를 차지한다(기사 수 감쇠는 81~88%).
@@ -506,7 +561,7 @@ TrendPulse/
 ## 공유 파일 범위
 
 - 코드, 테스트, 실험 결과(JSON·표·그래프), 발표 PDF·HTML·대본, 진행 보고와 과거 리뷰를 포함한다. v0.3 실험 결과는 `experiments/results/v03/`, 에이전트 평가는 `experiments/results/agent_eval/`에 있다.
-- 가상환경(`.venv/`), 원본 데이터(`data/raw/`), 토큰 캐시(`data/processed/`), API 키·로컬 설정은 `.gitignore`로 제외한다. 원본 데이터는 빠른 시작의 다운로드 스크립트로 받고 캐시는 실행 시 생성한다.
+- 가상환경(`.venv/`), HuffPost 원본·토큰 캐시(`data/raw/`, `data/processed/`), GKG 원본과 운영 상태(`data/gdelt/`, `data/gdelt_live/`), API 키·로컬 설정은 `.gitignore`로 제외한다. 모드별 명령으로 데이터를 받으면 실행 시 캐시가 생성된다. `data/frozen/`과 [실시간 재채점용 입력](docs/HOW_IT_WORKS.md)은 저장소에 포함한다.
 - 작업 폴더 상위의 초기 기획안과 대화·설명 스크린샷은 이 저장소에 포함하지 않는다.
 - `docs/FEEDBACK_2026-11-08.md`는 v0.1 검토 기록이며, 현재 반영 상태와 남은 작업은 `PROGRESS.md`에, 날짜·시간순 작업 과정(시도·문제·결정)은 `docs/ACTIVITY_LOG.md`에 정리되어 있다.
 

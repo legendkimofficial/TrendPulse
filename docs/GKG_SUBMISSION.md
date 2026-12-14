@@ -1,4 +1,7 @@
-# Trend Pulse — GKG 브랜치 제출 문서
+# Trend Pulse — 2024년 GKG 재생 실험 제출 문서
+
+> 2026-11-17 당시의 실험·설계 기록이다. 아래 실행 명령과 환경 설정은 12월 7일 통합 코드에 맞췄다.
+> 현재 `app_gkg.py`의 기본 화면은 [실시간 GKG](HOW_IT_WORKS.md)다. 과거 데이터를 재생하려면 **`--archive-2024`**를 붙인다.
 
 브랜치 `gdelt-gkg`. 키워드 목록 없이 GDELT GKG 2.1 영어 기사 흐름에서 **7일 주요 이슈**, **72시간 신규 이슈**,
 **30일 반짝·꾸준**을 시간 감쇠 윈도우(교재 §4.7)로 찾고, 낮은 점수 삭제(θ)가 메모리·순위·신규 포착에 주는
@@ -9,13 +12,15 @@
 
 ## 1. 환경
 
-- Python 3.14.5 (Windows 11)에서 확인. 표준 라이브러리(sqlite3 포함) + `requirements.txt`(flask, matplotlib)만 사용.
-- 무작위성은 E5 빈 슬롯 제거뿐(시드 20241001, results.json 에 기록). 결과 JSON에 git 커밋(실행 시작 시), 코드 파일 SHA-256, 입력 해시를 기록.
-- 에이전트 모델(환경변수로만 읽음, 파일에 쓰지 않음; `.env` 는 .gitignore): ① `LLM_API_KEY`·`LLM_BASE_URL`·`LLM_MODEL` 이 모두 있으면
-  그 OpenAI 호환 API, ② 아니면 `UPSTAGE_API_KEY`(Upstage Solar), ③ 둘 다 없으면 오프라인 요약. `LLM_*` 가 일부만 있으면 쓰지 않고 답변에 알린다.
-  앱은 `.env` 파일을 읽지 않으므로 셸에서 설정한다(예: PowerShell `$env:LLM_API_KEY="..."`).
+- 당시 실험은 Windows 11, Python 3.14.5, 표준 라이브러리(sqlite3 포함), Flask와 Matplotlib로 확인했다.
+  현재는 `python -m pip install -r requirements.txt`로 Claude용 SDK까지 함께 설치한다.
+- 무작위성은 E5 빈 슬롯 제거뿐이다(시드 20241001). 결과 JSON에 git 커밋(실행 시작 시), 코드 파일 SHA-256, 입력 해시를 기록했다.
+- 순위·판별·실험·캐시 생성에는 모델 키가 필요 없다. 재생 화면 질문은 [공통 모델 설정](../README.md#언어-모델-공통-설정)을 따른다.
+  OpenAI 호환 API → GLM → Claude → Solar 순으로 선택하며, 키가 없으면 오프라인 요약을 쓴다.
 
 ## 2. 재현 명령
+
+화면만 보려면 0번으로 데이터를 받은 뒤 3번의 `app_gkg.py`를 실행한다. 입력 점검·실험·캐시 기록 스크립트는 `experiments/results/gkg/`에 결과를 다시 쓴다.
 
 ```bash
 # 0) 데이터 (재개 가능, 61일 × 96개 15분 파일; 원본 zip은 저장하지 않음)
@@ -35,15 +40,31 @@ python scripts/gkg_build.py --start 2024-09-15 --end 2024-11-14 --out experiment
 python experiments/run_gkg_experiments.py
 python experiments/run_gkg_experiments.py --only E2
 
-# 3) 대시보드 캐시 기록 + 실행 (포트 5002; 같은 범위면 캐시 재사용)
-python scripts/gkg_app_cache.py --start 2024-09-15 --end 2024-11-14
+# 3) 제출 당시 캐시 범위 재현 (30일 정확·θ 기록 후 61일 정확 캐시로 전환)
 python scripts/gkg_app_cache.py --start 2024-09-15 --end 2024-10-14
-python scripts/gkg_app_cache.py --start 2024-09-15 --end 2024-10-14 --theta 0.5   # 설정에서 고를 θ 변형
-python app_gkg.py --start 2024-09-15 --end 2024-11-14
+python scripts/gkg_app_cache.py --start 2024-09-15 --end 2024-10-14 --theta 0.5
+python scripts/gkg_app_cache.py --start 2024-09-15 --end 2024-11-14
+python app_gkg.py --archive-2024 --start 2024-09-15 --end 2024-11-14
 
-# 4) 테스트
-python -m unittest discover -s tests
+# 4) 저장소 전체 테스트
+python -m unittest discover -s tests -t .
 ```
+
+위 순서에서는 정확 캐시가 61일, θ=0.5 캐시가 30일을 담는다. 5.2절처럼 두 방식을 30일로 비교하려면
+`python app_gkg.py --archive-2024 --start 2024-09-15 --end 2024-10-14`로 실행한다.
+기간이 바뀌면 해당 캐시를 다시 만든다. `--start`와 `--end`만으로는 재생 모드가 선택되지 않는다.
+
+### 2024년 재생 API
+
+`/api/gkg/` 아래에서 다음 경로를 제공한다. 실시간 화면의 알림과 사이트 분석은 이 모드에 등록하지 않는다.
+
+| 요청 | 내용 |
+|---|---|
+| `GET info` | 캐시 종류·기간·설정, 스냅샷 시각, 사건 목록과 모델 정보 |
+| `GET snapshot`, `GET state` | 선택 시점의 순위와 대시보드 상태 |
+| `GET series`, `GET search`, `GET key` | 보도율 추이, 개체 검색, 상세와 근거 기사 |
+| `GET e1` | 저장된 E1 메모리·순위 비교 |
+| `POST ask` | 선택 시점의 순위와 기사를 바탕으로 질문에 답변 |
 
 ## 3. 데이터
 
@@ -319,5 +340,5 @@ P7은 2026-11-17 결정으로 이번 제출에서 하지 않았다. P5는 구현
 
 | 단계 | 한 것 / 하지 않은 것 | 이유·남은 것 | 지금 있는 것 |
 |---|---|---|---|
-| P5 에이전트를 GKG 대시보드에 연결 | **구현함.** 남은 것은 실제 API 호출 검증: Solar·OpenAI 호환 API 모두 실제 키로 호출해 본 적이 없다 **[미확인]**. 테스트는 HTTP를 모의(mock)로 대신해 도구 호출 루프, 인용 idx 검증·재작성 요청, 실패 시 오프라인 대체, 제공자 선택 순서, 키가 응답에 나오지 않음을 확인한다. | `trendpulse/gkg_agent.py` + `app_gkg.py` `/api/gkg/ask`: 대시보드 질문 답변 에이전트(도구 `get_top`·`get_key_detail` 호출, 인용 [#idx] 검증, 실패 시 오프라인 요약, 인용 기사 링크). 모델은 `LLM_*`(OpenAI 호환) → `UPSTAGE_API_KEY`(Solar) → 오프라인 순(§1). 순위·판별·실험에 LLM을 쓰지 않는 것은 설계 결정이다(§6). |
+| P5 에이전트를 GKG 대시보드에 연결 | **구현함.** 도구 호출, 인용 번호 검증·재작성, 오프라인 대체와 공급자 선택을 모의 응답으로 검증했다. | 제출 당시 실제 키로 재생 화면의 질문 답변을 검증하지 못했다. | `trendpulse/gkg_agent.py`와 `POST /api/gkg/ask`에서 `get_top`·`get_key_detail`을 호출하고 인용 기사 링크를 제공한다. 현재 모델 설정은 1절, 당시 설계는 6절 참고. |
 | P7 언론사 필터 | 언론사(도메인) 단위로 기사를 거르거나 가중치를 주는 일 | (1) 필터를 넣으면 입력 스트림과 해시가 바뀌어 E1–E5(약 2시간)와 61일 대시보드 캐시(약 26분)를 모두 다시 만들어야 하고, 이미 기록한 결과와 비교할 수 없게 된다. (2) 거를 기준이 정해지지 않았다. 예를 들어 같은 통신사 기사가 여러 지역지에 그대로 실린다(발렌시아 근거 기사에서 "At least 52 dead after flash flooding in Spain" 이 newsandstar.co.uk, milfordmercury.co.uk, wandsworthguardian.co.uk 등에 반복). 이것을 중복으로 볼지 보도량으로 볼지는 연구 질문에 따라 다르다. | 언론사 자기 이름과 같은 기관 키 삭제(`is_self_org`), 나라 이름 기관 키 삭제, 같은 URL 중복 제거, 신규 이슈 조건의 언론사 수(≥ 5, 최대 8까지 근사). 한계 §7-2(언론사 수 근사)·§7-6(자기 이름 오탐)에 영향이 적혀 있다. |
