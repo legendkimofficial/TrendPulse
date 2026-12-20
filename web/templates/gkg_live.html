@@ -53,7 +53,7 @@
 <div class="live-demo-banner" role="alert"><svg><use href="#i-alert"/></svg> DEMO 데이터 <small>화면 확인용으로 만든 가짜 사건입니다. 실제 수집 결과가 아닙니다.</small></div>
 {% endif %}
 {% if frozen %}
-<div class="live-frozen-banner" role="status" data-frozen="1" data-generated="{{ frozen.generated_kst or '' }}"><svg><use href="#i-alert"/></svg> 고정 스냅샷 ({{ frozen.generated_kst or "생성 시각 미상" }}) · 실시간 아님 {% if static_site %}<small>저장소의 data/frozen 결과를 미리 계산해 올린 웹 사본입니다. 질문·알림·사이트 분석은 <a href="https://github.com/legendkimofficial/TrendPulse#처음부터-검증하기-새로-받은-저장소-네트워크api-키-불필요">README</a>대로 로컬에서 실행하면 쓸 수 있습니다.</small>{% else %}<small>data/frozen 에 저장된 결과만 보여 줍니다. 갱신·네트워크·LLM 호출 없음, 질문은 오프라인 요약으로 답합니다.</small>{% endif %}</div>
+<div class="live-frozen-banner" role="status" data-frozen="1" data-generated="{{ frozen.generated_kst or '' }}"><svg><use href="#i-alert"/></svg> 고정 스냅샷 ({{ frozen.generated_kst or "생성 시각 미상" }}) · 실시간 아님 {% if static_site %}<small>README대로 실행한 화면이 이 사본·발표 영상과 같도록 이 시점의 수집 결과를 저장소에 고정했습니다. 실시간 수집은 <code>python app_gkg.py</code>로 15분마다 갱신됩니다. 질문·알림·사이트 분석은 <a href="https://github.com/legendkimofficial/TrendPulse#처음부터-검증하기-새로-받은-저장소-네트워크api-키-불필요">README</a>대로 로컬에서 쓸 수 있습니다.</small>{% else %}<small>재현을 위해 저장소(data/frozen)에 고정한 수집 결과입니다. 실시간 수집은 <code>python app_gkg.py</code>로 15분마다 갱신됩니다. 이 화면은 갱신·네트워크·LLM 호출 없이 질문에 오프라인 요약으로 답합니다.</small>{% endif %}</div>
 {% endif %}
 
 <header class="appbar">

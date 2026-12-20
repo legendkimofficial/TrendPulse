@@ -40,6 +40,7 @@ class StaticSiteTest(unittest.TestCase):
         html = self.read("index.html")
         self.assertIn('data-static="1"', html)
         self.assertIn("고정 스냅샷 (2026-12-01 21:57 KST)", html)
+        self.assertIn("python app_gkg.py</code>로 15분마다 갱신", html)   # why the date is fixed
         self.assertIn('src="static/gkg_live.js', html)
         self.assertIsNone(re.search(r'(href|src)="/', html), "paths must be relative for a project page")
         self.assertNotIn('id="askForm"', html)
