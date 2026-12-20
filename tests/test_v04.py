@@ -3,7 +3,7 @@ import unittest
 
 from app import create_app
 from tests.test_agent import make_articles, make_rotating_topics
-from trendpulse.cases import EVENTS, events_as_dicts
+from trendpulse.cases import EVENTS, GENERAL_EVENTS, SCIENCE_EVENTS, events_as_dicts
 from trendpulse.engine import EngineConfig, TrendEngine
 
 
@@ -91,7 +91,10 @@ class TimelineSeekTest(unittest.TestCase):
         tl = self.e.timeline()
         self.assertEqual(sum(m["count"] for m in tl["months"]), len(self.e.articles))
         self.assertEqual(tl["first_date"], self.e.articles[0].date)
-        self.assertEqual(len(tl["events"]), len(EVENTS))
+        # only events inside the data range are shown (synthetic stream: 2020-01-01 ~ 2020-01-20)
+        self.assertEqual(tl["events"], events_as_dicts(None, tl["first_date"], tl["last_date"]))
+        self.assertEqual([e["label"] for e in events_as_dicts(None, "2020-01-01", "2020-01-31")],
+                         ["코비 브라이언트 사망"])
         self.assertEqual(tl["events"], sorted(tl["events"], key=lambda r: r["date"]))
 
     def test_events_module(self):
@@ -100,6 +103,13 @@ class TimelineSeekTest(unittest.TestCase):
         self.assertEqual(groups, {"v0.2", "holdout"})
         self.assertEqual(sum(1 for *_, g in EVENTS if g == "holdout"), 10)
         self.assertEqual(len(events_as_dicts()), 26)
+        self.assertIs(EVENTS, GENERAL_EVENTS)
+
+    def test_science_events_module(self):
+        self.assertEqual(len(SCIENCE_EVENTS), 31)
+        self.assertEqual({g for *_, g in SCIENCE_EVENTS}, {"science"})
+        self.assertEqual(len(events_as_dicts(SCIENCE_EVENTS)), 31)
+        self.assertEqual(len(events_as_dicts(SCIENCE_EVENTS, "2001-01-01", "2025-03-31")), 29)
 
     def test_seek_forward_steps_and_backward_resets(self):
         self.e.step(100)
@@ -130,7 +140,11 @@ class ApiV04Test(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         body = res.get_json()
         self.assertIn("months", body)
-        self.assertEqual(len(body["events"]), 26)
+        # default dataset is science scope; no event falls inside 2020-01-01 ~ 01-20
+        self.assertEqual(body["events"], [])
+        self.assertIs(self.app.config["ENGINE"].case_events, SCIENCE_EVENTS)
+        app = create_app(make_articles(), start_date=None, dataset="huffpost")
+        self.assertIs(app.config["ENGINE"].case_events, GENERAL_EVENTS)
 
     def test_seek_route(self):
         self.assertEqual(self.client.post("/api/seek", json={"date": "nope"}).status_code, 400)
@@ -151,7 +165,9 @@ class ApiV04Test(unittest.TestCase):
         self.assertTrue(all(r["thin"] for r in st["ranking"]))
 
     def test_info_reports_version(self):
-        self.assertEqual(self.client.get("/api/info").get_json()["version"], "0.4")
+        info = self.client.get("/api/info").get_json()
+        self.assertEqual(info["version"], "0.5-science")
+        self.assertEqual(info["dataset"]["name"], "eurekalert")
 
 
 if __name__ == "__main__":

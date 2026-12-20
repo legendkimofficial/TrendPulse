@@ -43,18 +43,42 @@ MAX_TOOL_ROUNDS = 5
 MAX_REPAIRS = 1
 CITE_RE = re.compile(r"\[#(\d+)\]")
 
-SYSTEM_PROMPT = """너는 'Trend Pulse' 뉴스 화제 키워드 분석 도우미다.
-데이터: HuffPost 뉴스 제목(영어)을 날짜순으로 재생하는 스트림. 순위 점수는 감쇠 윈도우 점수다
-(최근 기사일수록 가중치가 크고, 약 693개 기사마다 영향이 절반으로 줄어든다).
+SYSTEM_PROMPT_TEMPLATE = """너는 'Trend Pulse' {kind} 화제 키워드 분석 도우미다.
+데이터: {source} 제목(영어)을 날짜순으로 재생하는 스트림. 순위 점수는 감쇠 윈도우 점수다
+(최근 기사일수록 가중치가 크고, 반감기 {half_life}마다 영향이 절반으로 줄어든다).
 
 규칙:
 1. 반드시 도구를 호출해 통계와 관련 기사를 확인한 뒤 답한다. 도구 결과에 없는 사실은 지어내지 않는다.
 2. 특정 키워드에 대한 질문이면 search_related_news로 기사를 조회하고, 근거로 쓴 기사를 [#기사id] 형식으로 인용한다.
    조회 결과에 없는 id는 절대 인용하지 않는다.
 3. 답변 구성: (1) 현재 순위·점수와 최근 추이 한 줄 (2) 어떤 내용으로 언급되는지 2~4개 요점 (3) 한계 한 줄.
-4. 한계에는 '이 순위는 HuffPost 데이터 안에서 관찰한 화제이며 사회 전체의 관심도가 아니다'는 점,
-   DGIM 값은 근사값이라는 점을 필요할 때 밝힌다.
+4. 한계에는 '이 순위는 {source} 데이터 안에서 관찰한 화제이며 사회 전체의 관심도가 아니다'는 점,
+   DGIM 값은 근사값이라는 점을 필요할 때 밝힌다.{extra}
 5. 한국어로 간결하게 답한다. 키워드와 기사 제목은 영어 원문을 유지해도 된다."""
+
+_SCIENCE_EXTRA = """
+   과학 보도자료는 연구 기관이 논문 출판에 맞춰 내는 글이므로, 사건 날짜와 보도 시점이 어긋날 수 있다는 점도
+   필요할 때 밝힌다. 카테고리는 보도자료의 연구 분야(예: Cell biology, Astronomy)다."""
+
+
+def source_label(engine: TrendEngine) -> str:
+    """Name of the data the engine replays (set by app.create_app; tests default to HuffPost)."""
+    return getattr(engine, "dataset_label", "HuffPost 뉴스")
+
+
+def system_prompt(engine: TrendEngine) -> str:
+    cfg = engine.config
+    half = (f"{cfg.half_life_days:g}일" if cfg.decay_unit == "day"
+            else f"약 {round(cfg.half_life_steps):,}개 기사")
+    science = getattr(engine, "dataset_scope", "general") == "science"
+    return SYSTEM_PROMPT_TEMPLATE.format(
+        kind="과학 뉴스" if science else "뉴스", source=source_label(engine), half_life=half,
+        extra=_SCIENCE_EXTRA if science else "")
+
+
+# v0.4 name kept for imports: the prompt for the default HuffPost stream
+SYSTEM_PROMPT = SYSTEM_PROMPT_TEMPLATE.format(kind="뉴스", source="HuffPost 뉴스",
+                                              half_life="7일", extra="")
 
 TOOLS = [
     {"type": "function", "function": {
@@ -248,7 +272,7 @@ def _solar_answer(engine, question, keyword, key, lock, as_of, as_of_info) -> di
     model = os.environ.get("UPSTAGE_MODEL", DEFAULT_MODEL)
     hint = f"\n(질문 대상 키워드: '{keyword}')" if keyword else ""
     messages: list[dict] = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": system_prompt(engine)},
         {"role": "user", "content": question + hint},
     ]
     trace: list[dict] = []
@@ -368,6 +392,6 @@ def _offline_answer(engine: TrendEngine, keyword: str | None, lock, as_of: int, 
         part = f", 추적 후 {dg['observed']:,}/{dg['window']:,}건만 관측" if dg["partial"] else ""
         lines.append(f"- DGIM: 최근 {dg['window']:,}건 중 약 {dg['estimate']}건 (정확 {dg['exact']}건{part})")
     lines += ["", "※ 오프라인 요약 모드(Solar 미사용): 도구 결과를 템플릿으로 정리했습니다. "
-                  "순위는 HuffPost 데이터 안에서 관찰한 화제입니다."]
+                  f"순위는 {source_label(engine)} 데이터 안에서 관찰한 화제입니다."]
     answer = "\n".join(lines)
     return {**base, "keyword": keyword, "trace": trace, "citations": citations(answer, tools), "answer": answer}

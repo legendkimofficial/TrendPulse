@@ -56,6 +56,8 @@ class EngineConfig:
     burst_min: float = 3.0       # minimum short-window score for a burst candidate
     # v0.4 ---------------------------------------------------------------------
     min_evidence: int = 2        # a Top K row with <= this many recent articles is "thin" (E8)
+    # science scope -------------------------------------------------------------
+    burst_volume_norm: bool = True   # burst expectation from decayed volumes (False = v0.3 formula)
 
     # (min, max) inclusive ranges; checked before the engine state is touched
     _RANGES = {
@@ -79,6 +81,8 @@ class EngineConfig:
             raise ValueError("decay_unit must be 'article' or 'day'")
         if not isinstance(self.phrases, bool):
             raise ValueError("phrases must be true or false")
+        if not isinstance(self.burst_volume_norm, bool):
+            raise ValueError("burst_volume_norm must be true or false")
         return self
 
     @property
@@ -109,8 +113,11 @@ class Tracker:
 
 
 class TrendEngine:
-    def __init__(self, articles: list[Article], config: EngineConfig | None = None):
+    def __init__(self, articles: list[Article], config: EngineConfig | None = None,
+                 events: list | None = None):
         self.articles = articles
+        # case-study events shown on the timeline (cases.SCIENCE_EVENTS / GENERAL_EVENTS)
+        self.case_events = events
         # calendar day number of every article (for per-day decay)
         self._day = [_date.fromisoformat(a.date).toordinal() for a in articles]
         # articles per calendar month (dashboard timeline density; computed once)
@@ -371,7 +378,8 @@ class TrendEngine:
 
     def burst(self, k: int = 10) -> list[dict]:
         """Keywords mentioned more than their long-term rate predicts (see ranking.burst_scores)."""
-        rows = burst_scores(self.short, self.pruned, self.config.burst_min, 3 * k)
+        rows = burst_scores(self.short, self.pruned, self.config.burst_min, 3 * k,
+                            volume_norm=self.config.burst_volume_norm)
         if self.config.phrases:
             kept = absorb([(r["keyword"], r["excess"]) for r in rows], k, self.config.absorb_ratio)
             keep = {w for w, _ in kept}
@@ -417,7 +425,8 @@ class TrendEngine:
         """Static data for the dashboard timeline: article density per month and
         the case-study events (markers)."""
         from .cases import events_as_dicts
-        return {"months": self._months, "events": events_as_dicts(),
+        first, last = self.articles[0].date, self.articles[-1].date
+        return {"months": self._months, "events": events_as_dicts(self.case_events, first, last),
                 "first_date": self.articles[0].date, "last_date": self.articles[-1].date,
                 "total": len(self.articles)}
 

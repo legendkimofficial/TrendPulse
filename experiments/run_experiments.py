@@ -1006,7 +1006,7 @@ def main():
     if args.figures_only:
         res = json.loads((OUT / "results.json").read_text(encoding="utf-8"))
     else:
-        arts = load_stream()
+        arts = load_stream(dataset="huffpost")   # v0.2~v0.4 results are HuffPost (all categories)
         if args.quick:
             arts = arts[:60000]
         docs = [a.tokens for a in arts]
@@ -1015,7 +1015,7 @@ def main():
                "meta": {"python": platform.python_version(), "platform": platform.platform(),
                         "cpus": os.cpu_count(), "run_at": time.strftime("%Y-%m-%d %H:%M")}}
         t0 = time.time()
-        res["E0"] = quality_report()
+        res["E0"] = quality_report(dataset="huffpost")
         res["E1"] = e1(docs, dates)
         res["E2"] = e2(docs, dates)
         base = run_decay(docs, 1e-3, None, mem_every=10 ** 12)

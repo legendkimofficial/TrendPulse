@@ -1,13 +1,64 @@
 # Trend Pulse — 실시간 화제 키워드
 
-> 빅데이터개론 그룹 프로젝트 · Team **cloudnine** · 프로토타입 v0.4
+> 빅데이터개론 그룹 프로젝트 · Team **cloudnine** · 프로토타입 v0.4 → **science-scope 브랜치 (v0.5-science)**
 > 키워드 목록 없이 뉴스 제목 스트림에서 화제를 발견하고, **저장 키워드 수를 줄였을 때 어떤 순위 오류가 생기는지** 측정한다.
 
 처음 프로젝트를 공부한다면 [프로젝트 이해 가이드](docs/프로젝트_이해_가이드.md)에서 주제·목적, 계산 원리, 실행하며 공부하는 순서를 확인한다.
 
 저장소: [legendkimofficial/TrendPulse](https://github.com/legendkimofficial/TrendPulse)
 
-![dashboard](docs/img/dashboard.png)
+## science-scope 브랜치: 범위를 "과학"으로 좁히기 (v0.5-science)
+
+이 브랜치는 뉴스와 키워드의 범위를 **과학**으로 한정한다. 기본 데이터는 HuffPost 대신 **EurekAlert! 과학 보도자료**다.
+전체 수치는 `experiments/results/science/summary.md`·`casestudies.md`, 진행 기록은 `PROGRESS.md` 첫 절에 있다.
+
+![science demo](docs/img/science_demo.png)
+
+*데모 장면(`/?demo=1`): 2017-10-16 중성자별 병합 발표일. `neutron`이 11위로 첫 진입하고, 근거 기사가 모두 이 발표다.*
+
+### 왜 데이터셋을 바꿨나
+
+| | HuffPost SCIENCE 카테고리 (기존 데이터를 과학으로 한정) | **EurekAlert! 과학 보도자료** (새 데이터) |
+|---|---|---|
+| 기사 수 | 2,206건 (HuffPost 전체의 1%) | **480,281건** |
+| 기간 | 2012-01 ~ 2022-09 (2017년 이후 사실상 없음) | 2001 ~ 2025-03 |
+| 하루 기사 수 (중앙값) | 1~3건 | 15건(2001) → 약 100건(2016~2025) |
+| 근거가 얇은 Top 20 (최근 7일 2건 이하) | 99.7% | 4.5% |
+| 정확 계산과 Top 20 구성원 겹침 (평균 / 최저) | 85% / 25% | 99.7% / 90% |
+
+- HuffPost에서 SCIENCE 카테고리만 남기면 하루 1건 안팎이라, Top 20이 "최근 기사 몇 건에 나온 단어"가 된다. 순위, 근사 비교, 사례 평가 모두 의미가 없다. 비교용으로 `huffpost-science`는 그대로 선택할 수 있다.
+- EurekAlert!는 AAAS(미국과학진흥협회)가 운영하는 과학 보도자료 서비스다. 공개 데이터셋(Zhang et al., 2025, DataverseNL [doi:10.34894/EZO4JE](https://doi.org/10.34894/EZO4JE), CC BY-NC 4.0)을 로그인 없이 받을 수 있다. 영어 제목·요약·게시일·연구 분야(Astronomy, Cell biology …)가 있다.
+- 검토했지만 쓰지 않은 후보: SciNews/Science X 계열은 기사 날짜가 없어 스트림으로 재생할 수 없다. Guardian·NYT 과학 섹션은 개인 API 키가 필요하다(Guardian 공용 `test` 키는 현재 거부된다).
+
+### 무엇을 바꿨나
+
+| 영역 | 변경 |
+|---|---|
+| 데이터 받기 | `scripts/download_data.py` 기본값 = EurekAlert!. 326 MB zip을 SHA-1로 확인한 뒤 한 번 스트리밍해, 앱이 쓰는 필드만 `data/raw/eurekalert_2025.jsonl.gz`(114 MB)로 저장하고 zip은 지운다. `--dataset huffpost`로 기존 데이터를 받는다. |
+| 정리 규칙 (`data.py`) | 연구 보도만 남긴다(동료 심사 논문·보고서·유형 없음). 연구비·수상·기업·도서·학회 안내 85,402건은 제외한다. 2001년 이전의 잘못된 날짜를 지우고, 여러 기관이 같은 날 같은 제목으로 중복 게시한 851건을 지운다. HTML 엔티티를 복원하고, 같은 날 안의 순서는 EurekAlert! id(게시 순서)를 따른다. |
+| 데이터셋 선택 | `TRENDPULSE_DATASET=eurekalert`(기본) / `huffpost-science` / `huffpost`. 사례 사건, 시작일 프리셋, 데모 장면, 화면 문구, 에이전트 프롬프트가 데이터셋에 따라 바뀐다. |
+| 토큰화 (`text.py`) | 과학 프로필(`SCIENCE_STOPWORDS`)이 보도자료 상투어(study, researchers, reveals, linked, novel …)를 지운다. 주제 명사(cancer, brain, climate)는 지우지 않는다. 숫자가 들어간 과학 용어 `h1n1 h5n1 h7n9 co2`는 유지한다. 뉴스 프로필은 그대로다. |
+| 급상승 (`ranking.py`) | 기대값을 **감쇠된 전체 기사 수의 비**로 계산한다(`burst_volume_norm`, 기본 켬). EurekAlert!는 평일 약 100건, 주말 1~20건이라 v0.3 공식은 주중마다 빈도 높은 단어를 급상승으로 잡았다. 기사량이 일정하면 v0.3 공식과 같다. 급상승 Top 10 중 Top 20 밖 키워드 비율이 36%에서 51%로 늘었다. |
+| 사례 평가 (`cases.py`) | 과학 사건 31개를 **데이터를 열기 전에** 등록했다(`SCIENCE_EVENTS`). 데이터 시작(2001년) 이전인 2개를 빼고 29개로 평가한다. |
+| 실험 | `experiments/run_science.py`: S0 데이터 비교, S1 근사·순위 성격, S2 사례 평가, S2b 탐색 분석. 기존 E0~E11 스크립트는 HuffPost 전체로 고정했다. |
+
+### 결과: 근사는 잘 되지만, Top 20은 "화제"가 아니다
+
+| | EurekAlert! | HuffPost SCIENCE | (참고) HuffPost 전체 · 일반 사건 |
+|---|---|---|---|
+| 저장 키워드 감소 | 98.4% (2024년 집계 객체 1.1 MB vs 정확 63.0 MB) | 99.1% | 98.2% |
+| 4주 뒤에도 Top 20에 남는 비율 | 72% | 3% | 39% |
+| 사건일부터 7일 안 Top 20 진입 (사전 등록 기준) | **0/29** | 7/16\* | 23/26 |
+| 사건일부터 7일 안 급상승 Top 10 진입 | **8/29** | 3/16 | 22/26 |
+| 7일 동안 제목에 사건 표현이 한 번도 없음 | 12/29 | 9/16 | 0/26 |
+
+\* 하루 1건이라 기사 한 건만 나와도 Top 20에 든다(근거 얇음 99.7%).
+
+- **근사 알고리즘은 과학 데이터에서 더 잘 맞는다.** 기사가 촘촘해 Top 20 겹침 99.7%, 순서 동일 88.8%다.
+- **그러나 Top 20은 늘 많이 나오는 연구 분야다.** cancer, risk, brain, patients … 4주 뒤에도 72%가 그대로 남는다. 사건 표현은 Top 20에 들지 못했다. 7일 안 최고 순위는 higgs 20위, swine flu 33위, neutron star 37위다(단어 `neutron`은 11위).
+- **보도자료는 사건이 아니라 논문을 따라간다.** 사스 경보(2003-03-12) 뒤 관련 보도자료는 5월에 몰리고, ChatGPT 관련 보도자료는 2023-02부터 나온다. 기준을 30일로 넓히면(탐색 분석) Top 20 3/29, 급상승 9/29, 언급 0건 3/29다.
+- **과학 사건은 급상승 목록이 잡는다.** 중력파·중성자별·블랙홀 사진은 사건 당일, 힉스·코로나19는 1일 뒤에 잡혔다.
+- NASA 임무 소식(예: 큐리오시티 착륙)은 "Business Announcement" 유형이라 정리 단계에서 빠진다. 포함해도(탐색 분석) 결과는 거의 같다(30일 급상승 9 → 10).
 
 ## v0.4에서 달라진 점 (UI 중심 스프린트)
 
@@ -46,24 +97,27 @@ python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-# 2) 데이터 받기 (87MB, Kaggle 로그인 불필요)
-python scripts/download_data.py
+# 2) 데이터 받기 (로그인 불필요)
+python scripts/download_data.py                     # EurekAlert! 326MB → 114MB 변환 (약 1분)
+python scripts/download_data.py --dataset huffpost  # (선택) HuffPost 87MB: huffpost / huffpost-science / E0~E11 실험용
 
 # 3) 대시보드 → http://127.0.0.1:5000   (발표 장면: http://127.0.0.1:5000/?demo=1)
 python app.py
+set TRENDPULSE_DATASET=huffpost-science   # (선택) PowerShell: $env:TRENDPULSE_DATASET="huffpost-science"
 
 # (선택) Solar 에이전트 — 키가 없으면 같은 도구를 쓰는 오프라인 요약 모드
 set UPSTAGE_API_KEY=up_xxx        # PowerShell: $env:UPSTAGE_API_KEY="up_xxx"
 set UPSTAGE_MODEL=solar-pro2      # 선택, 기본값 solar-pro2
 
 # 4) 테스트 / 실험
-python -m unittest discover -s tests -t .      # 67개, 데이터 없이도 실행됨
+python -m unittest discover -s tests -t .      # 85개, 데이터 없이도 실행됨
 python experiments/run_experiments.py          # E0~E6 (알고리즘 비교, 약 7분)
 python experiments/run_sprint3.py              # E7~E11 (v0.3 기능, 약 3분)
+python experiments/run_science.py              # S0~S2 (과학 범위, 약 2분, 두 데이터 모두 필요)
 python experiments/eval_agent.py               # 에이전트 평가 (키가 있으면 Solar, 없으면 오프라인 기준선)
 ```
 
-처음 실행 시 정리·토큰화·구 추출 결과를 `data/processed/stream_v3.pkl`에 캐시한다(약 10초, 이후 1초 미만).
+처음 실행 시 정리·토큰화·구 추출 결과를 `data/processed/`에 캐시한다(EurekAlert! `stream_eurekalert_s1.pkl` 약 25초·300 MB, 이후 약 2초 / HuffPost `stream_v3.pkl` 약 10초, 이후 1초 미만).
 PowerShell에서 이 폴더로 이동할 때 경로에 `` ` ``가 있으면 작은따옴표로 감싼다: `cd 'D:\...\TrendPulse'`.
 
 ### 대시보드 사용법
@@ -113,11 +167,11 @@ PowerShell에서 이 폴더로 이동할 때 경로에 `` ` ``가 있으면 작�
 TrendPulse/
 ├─ app.py                     Flask 앱 팩토리 + REST API
 ├─ trendpulse/
-│  ├─ text.py                 제목 토큰화 + 두 단어 구 추출
-│  ├─ data.py                 로드·정리(빈 제목/중복 링크)·날짜순 정렬·캐시
+│  ├─ text.py                 제목 토큰화 + 두 단어 구 추출 (뉴스 / 과학 불용어 프로필)
+│  ├─ data.py                 데이터셋 3종(eurekalert · huffpost-science · huffpost) 로드·정리·날짜순 정렬·캐시
 │  ├─ decaying.py             감쇠 윈도우 (지연 감쇠, 힙 기반 제거, 일 단위 감쇠, 키워드별 오차 상한)
 │  ├─ ranking.py              구 흡수, 순위 불확실성, 급상승 점수
-│  ├─ cases.py                사례 평가 사건 26개 (실험과 대시보드 타임라인이 공유)
+│  ├─ cases.py                사례 평가 사건: 일반 26개 + 과학 31개 (실험과 대시보드 타임라인이 공유)
 │  ├─ dgim.py                 DGIM (r 파라미터, midpoint/textbook 추정)
 │  ├─ sliding.py              효율적 정확 구간 집계 (DGIM 비교 대상)
 │  ├─ engine.py               재생 엔진 (순위·근거 수, 진입 이벤트, 급상승, 순위 스냅샷, 시점 이동, DGIM 추적 정책, 인덱스)
@@ -127,8 +181,9 @@ TrendPulse/
 ├─ experiments/
 │  ├─ run_experiments.py      E0~E6 → results/ (summary.md, casestudies.md, figures/)
 │  ├─ run_sprint3.py          E7~E11 → results/v03/
+│  ├─ run_science.py          S0~S2 (과학 범위) → results/science/
 │  └─ eval_agent.py           에이전트 평가 → results/agent_eval/ (report.md에 사람 평가 칸)
-├─ tests/                     67개 (brute-force 비교, 불확실성 보장, 엔진 정책, 근거 수·순위 스냅샷·시점 이동, API, Solar mock)
+├─ tests/                     85개 (brute-force 비교, 불확실성 보장, 엔진 정책, 근거 수·순위 스냅샷·시점 이동, API, Solar mock, 과학 데이터 로더·토큰화·급상승 정규화)
 ├─ docs/                      1차 발표 자료(TrendPulse_1차발표_v0.4.pptx/.pdf, 영어, 생성기 slides_v04/), 영어 대본(1차발표_대본_v0.4.md),
 │                             v0.3 발표 자료(slides.html → TrendPulse_발표.pdf, 발표_대본.md), 리뷰 문서, 활동 일지(ACTIVITY_LOG.md)
 └─ PROGRESS.md                진행 상황 · 스프린트별 반영 내역
@@ -191,6 +246,9 @@ TrendPulse/
 - **검증 범위**: 위 흐름은 mock 테스트와 오프라인 기준선(`eval_agent.py`)으로 확인했다. 실제 Upstage API로는 아직 호출하지 않았다.
 
 ## 데이터와 해석의 한계
+- 과학 데이터(기본): EurekAlert! 공개 데이터셋(Zhang, Dudek, Orduña-Malea, Mazoni, Costas, 2025, DataverseNL doi:10.34894/EZO4JE, **CC BY-NC 4.0 — 비상업적 이용만**), 2001-02 ~ 2025-03, 정리 후 480,281건.
+- EurekAlert!는 연구 기관이 내는 **보도자료**이며 언론 기사가 아니다. 논문 출판에 맞춰 나오므로 사건 날짜보다 늦거나(수 주~수 개월), 사건 자체는 다루지 않을 수 있다. 순위는 "보도자료로 홍보된 연구 주제"의 흐름이다.
+- 날짜만 있고 시각이 없다. 평일 약 100건, 주말 1~20건으로 요일 차이가 크다(급상승은 기사량 비로 보정).
 - 데이터: [News Category Dataset](https://www.kaggle.com/datasets/rmisra/news-category-dataset) (Rishabh Misra, CC BY 4.0), HuffPost 2012-01-28 ~ 2022-09-23.
 - 순위는 HuffPost 데이터 안에서 관찰한 화제이며 사회 전체의 관심도를 뜻하지 않는다. 과거 데이터 재생이며 실제 실시간 수집이 아니다.
 - 2018년 이후 하루 기사가 약 5건으로 줄어든다. 날짜 감쇠는 화제를 바로 반영하지만, 최근 7일 기사가 2건 이하인 "근거가 얇은" 키워드가 Top 20의 73~78%를 차지한다(기사 수 감쇠는 81~88%).

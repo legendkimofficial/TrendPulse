@@ -51,9 +51,13 @@ class ApiTest(unittest.TestCase):
         self.assertTrue(res["citations"])
 
     def test_demo_endpoint(self):
+        # default dataset (science scope): the neutron-star merger scene
         res = self.client.post("/api/demo")
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.get_json()["demo"]["keyword"], "scalia")
+        self.assertEqual(res.get_json()["demo"]["keyword"], "neutron")
+        # the v0.4 HuffPost scene is still available
+        client = create_app(make_articles(), start_date=None, dataset="huffpost").test_client()
+        self.assertEqual(client.post("/api/demo").get_json()["demo"]["keyword"], "scalia")
 
 
 if __name__ == "__main__":

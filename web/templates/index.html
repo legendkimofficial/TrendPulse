@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trend Pulse</title>
-  <meta name="description" content="HuffPost 뉴스 제목 스트림을 재생하며 감쇠 윈도우 화제 키워드 순위와 DGIM 근사 집계를 보여 주는 대시보드">
+  <meta name="description" content="{{ ds.label }} 제목 스트림을 재생하며 감쇠 윈도우 화제 키워드 순위와 DGIM 근사 집계를 보여 주는 대시보드">
   <script>
     // Apply the saved theme before the first paint (no flash). "system" follows the OS.
     try { document.documentElement.dataset.theme = localStorage.getItem("tp-theme") || "system"; } catch (e) {}
@@ -53,7 +53,7 @@
       <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M4 18h6l3-8 5 14 3-6h7"/></svg>
       <div class="brand-text">
         <div class="brand-name">Trend Pulse <span class="ver">v{{ version }}</span></div>
-        <div class="brand-sub">HuffPost 뉴스 제목 스트림 · 감쇠 윈도우 화제 순위 · DGIM 근사 집계</div>
+        <div class="brand-sub">{{ ds.label }} 제목 스트림 · 감쇠 윈도우 화제 순위 · DGIM 근사 집계</div>
       </div>
     </div>
 
@@ -94,18 +94,14 @@
       <label class="field">
         <span>시작일</span>
         <select id="preset">
-          <option value="2012-10-15">2012-10 미국 대선·허리케인 샌디</option>
-          <option value="2014-08-01">2014-08 퍼거슨 시위·에볼라</option>
-          <option value="2016-01-01" selected>2016-01 미국 대선 경선</option>
-          <option value="2016-10-15">2016-10 미국 대선</option>
-          <option value="2017-01-10">2017-01 트럼프 취임</option>
-          <option value="2020-01-01">2020-01 코로나19 (희소 구간)</option>
-          <option value="2022-01-01">2022-01 우크라이나 (희소 구간)</option>
+          {% for d, label in presets %}
+          <option value="{{ d }}"{% if d == default_start %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
           <option value="custom">직접 입력…</option>
         </select>
       </label>
-      <input type="date" id="customDate" min="2012-01-28" max="2022-09-23" hidden aria-label="시작일 직접 입력">
-      <button id="btnDemo" class="btn" title="발표 장면 복원: 2016-02-16, scalia 선택, 에이전트 질문"><svg><use href="#i-clapper"/></svg><span>데모 장면</span></button>
+      <input type="date" id="customDate" min="{{ first_date }}" max="{{ last_date }}" hidden aria-label="시작일 직접 입력">
+      <button id="btnDemo" class="btn" title="발표 장면 복원: {{ demo.until_date }}, {{ demo.keyword }} 선택, 에이전트 질문"><svg><use href="#i-clapper"/></svg><span>데모 장면</span></button>
       <button id="btnReset" class="btn" title="현재 설정과 시작일로 다시 시작"><svg><use href="#i-restart"/></svg><span>다시 시작</span></button>
     </div>
   </div>
@@ -212,16 +208,16 @@
       </div>
     </div>
     <form id="askForm" class="ask">
-      <input id="askInput" placeholder="예: trump가 왜 순위에 올랐어?" autocomplete="off" aria-label="질문">
+      <input id="askInput" placeholder="예: {{ demo.question }}" autocomplete="off" aria-label="질문">
       <button class="btn primary" type="submit">질문</button>
     </form>
   </section>
 
   <footer class="notes">
-    <p><b>해석의 한계</b> · 순위는 HuffPost 데이터 안에서 관찰한 화제이며 사회 전체의 관심도를 뜻하지 않습니다.
+    <p><b>해석의 한계</b> · 순위는 {{ ds.label }} 데이터 안에서 관찰한 화제이며 사회 전체의 관심도를 뜻하지 않습니다.{% if ds.scope == "science" %} 보도자료는 연구 기관이 낸 글이라 논문 출판 시점에 맞춰 나오고, 사건 자체보다 늦게 또는 꾸준히 나타날 수 있습니다.{% endif %}
     과거 기사를 날짜순으로 재생한 시뮬레이션이며(데이터에 시각 정보가 없어 같은 날짜 안의 순서는 고정 규칙),
     집계용 메모리와 관련 기사 조회용 인덱스는 따로 보고합니다.</p>
-    <p>Team cloudnine · 빅데이터개론 그룹 프로젝트 · 데이터: News Category Dataset (CC BY 4.0) · 글꼴 Pretendard · 아이콘 Lucide</p>
+    <p>Team cloudnine · 빅데이터개론 그룹 프로젝트 · 데이터: {{ ds.source }} · 글꼴 Pretendard · 아이콘 Lucide</p>
   </footer>
 </main>
 
@@ -266,7 +262,7 @@
       <fieldset>
         <legend>순위</legend>
         <label>순위 크기 K <input id="cfgK" type="number" min="5" max="50" value="20"></label>
-        <label class="check"><input id="cfgPhrases" type="checkbox" checked> 두 단어 묶기<small>donald trump, supreme court …</small></label>
+        <label class="check"><input id="cfgPhrases" type="checkbox" checked> 두 단어 묶기<small>{% if ds.scope == "science" %}black hole, gravitational waves …{% else %}donald trump, supreme court …{% endif %}</small></label>
         <label>근거 얇음 기준 (기사 수 ≤) <input id="cfgEvidence" type="number" min="0" max="50" value="2"><small>최근 구간 기사 수가 이 값 이하인 순위는 흐리게 표시</small></label>
       </fieldset>
       <fieldset>
@@ -296,7 +292,7 @@
     <header class="dlg-head"><h2>이 화면 읽는 법</h2><button type="button" class="icon-btn" id="btnHelpClose" aria-label="닫기"><svg><use href="#i-close"/></svg></button></header>
     <div class="dlg-body help">
       <ol class="steps">
-        <li><b>재생</b>을 누르면 과거 HuffPost 기사가 날짜순으로 흘러 들어옵니다. 위의 타임라인을 누르면 그 날짜로 이동합니다.</li>
+        <li><b>재생</b>을 누르면 과거 {{ ds.label }}가 날짜순으로 흘러 들어옵니다. 위의 타임라인을 누르면 그 날짜로 이동합니다.</li>
         <li><b>화제 키워드 Top K</b>는 감쇠 윈도우 점수 순위입니다. 최근 기사일수록 가중치가 크고, θ보다 작아진 키워드는 메모리에서 지웁니다. <b>순위 흐름</b>은 최근 순위 변화를, <b>정확 비교</b>는 모든 키워드를 유지한 정확 계산과의 차이를 보여 줍니다.</li>
         <li>키워드를 누르면 오른쪽에 <b>화제 요약·근거 기사·DGIM 집계</b>가 열립니다. 아래 <b>Solar 에이전트</b>에게 "왜 화제야?"라고 물으면 도구로 기사를 확인한 뒤 인용과 함께 답합니다.</li>
       </ol>
@@ -304,7 +300,7 @@
       <dl class="glossary">
         <dt><span class="chip new">진입</span></dt><dd>직전 화면 갱신 때는 Top K에 없다가 새로 들어옴</dd>
         <dt><span class="unc">≈</span></dt><dd>메모리를 아낀 근사 때문에 정확 계산에서는 위·아래와 순서가 바뀔 수 있음 (오차 상한 기준, 놓친 역전 0건 검증)</dd>
-        <dt><span class="evi"><i style="--w:60%"></i> 7</span></dt><dd>최근 구간(1/c일 또는 1/c건)에 그 키워드가 나온 기사 수. 기준 이하이면 행을 흐리게 표시 — 2018년 이후는 하루 기사가 적어 근거가 얇은 순위가 많습니다</dd>
+        <dt><span class="evi"><i style="--w:60%"></i> 7</span></dt><dd>최근 구간(1/c일 또는 1/c건)에 그 키워드가 나온 기사 수. 기준 이하이면 행을 흐리게 표시{% if ds.name == "huffpost" %} — 2018년 이후는 하루 기사가 적어 근거가 얇은 순위가 많습니다{% elif ds.name == "huffpost-science" %} — SCIENCE 카테고리는 하루 1건 안팎이라 근거가 얇은 순위가 많습니다{% endif %}</dd>
         <dt><span class="base diff">12</span></dt><dd>정확 계산의 순위가 근사와 다를 때 주황색</dd>
         <dt><b>첫 진입 / 재진입</b></dt><dd>이번 재생에서 처음 Top K에 들어옴 (warm-up 제외) / 일정 기간 밖에 있다가 복귀</dd>
         <dt><b>DGIM 관측 n</b></dt><dd>추적 시작 후 n건만 관측해 아직 N건 전체를 세지 못함</dd>

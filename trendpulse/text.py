@@ -47,6 +47,35 @@ story news report tips
 
 STOPWORDS = frozenset(_BASE_STOPWORDS) | frozenset(_NEWS_STOPWORDS)
 
+# Science scope (EurekAlert! press releases, science-scope branch). Press-release
+# titles frame every result the same way ("Study reveals ...", "Researchers identify
+# a novel ... linked to ...", "... may help reduce risk"); these framing words are
+# the most frequent tokens of the whole file and say nothing about the topic.
+# Chosen by inspecting the 250 most frequent title tokens (2001-2025). Topic nouns,
+# even very common ones (cancer, brain, climate, covid), are NOT removed: separating
+# evergreen topics from sudden ones is the burst detector's job, not the tokenizer's.
+_SCIENCE_STOPWORDS = """
+study studies studied researchers researcher research scientists scientist team teams
+university universities institute discover discovers discovered identify identifies
+identified identifying reveal revealed revealing suggest suggests suggested showed
+demonstrate demonstrates linked link links linking associated association potential
+potentially novel key improve improves improved improving reduce reduces reduced reducing
+increase increases increased increasing lower higher less likely lead leads led based
+role roles approach approaches method methods technique techniques tool tools effect
+effects effective impact impacts provide provides provided offer offers highlight
+highlights insight insights clue clues promise promising evidence analysis results
+finding findings develop develops developed developing development create creates
+created understanding understand boost boosts possible significant important major large
+small multiple single common related type types factor factors term non anti self low
+explain explains examine examines explore explores investigate investigates measure
+cause causes affect affects work works announce announces release press
+""".split()
+SCIENCE_STOPWORDS = STOPWORDS | frozenset(_SCIENCE_STOPWORDS)
+
+# Digit-bearing tokens are dropped as noise in news headlines ("2016", "5g"), but a
+# few science names contain digits. The science profile keeps exactly these.
+SCIENCE_DIGIT_TERMS = frozenset({"h1n1", "h5n1", "h7n9", "co2"})
+
 _TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9']*[A-Za-z0-9]|[A-Za-z]")
 _POSSESSIVE_RE = re.compile(r"(?:'s|s')$")
 _QUOTE_TRANSLATE = str.maketrans({"’": "'", "‘": "'", "—": " ", "–": " ", "-": " "})
@@ -72,31 +101,34 @@ def _prepare(text: str) -> tuple[str, bool]:
     return text, text.isupper()        # all-caps headline: acronym test is meaningless
 
 
-def _keyword(raw: str, shouting: bool) -> str | None:
+def _keyword(raw: str, shouting: bool, stopwords: frozenset = STOPWORDS,
+             digit_terms: frozenset = frozenset()) -> str | None:
     """The keyword a raw word maps to, or None if it is filtered out."""
     if not shouting and raw in ACRONYMS:
         return ACRONYMS[raw]
     tok = normalize_token(raw.lower())
-    if len(tok) < MIN_LEN or tok in STOPWORDS or tok.isdigit():
+    if len(tok) < MIN_LEN or tok in stopwords or tok.isdigit():
         return None
-    if any(ch.isdigit() for ch in tok):  # "2016", "5g" style tokens are noise here
+    if any(ch.isdigit() for ch in tok) and tok not in digit_terms:  # "2016", "5g" style noise
         return None
     return tok
 
 
-def tokenize(text: str) -> list[str]:
+def tokenize(text: str, stopwords: frozenset = STOPWORDS,
+             digit_terms: frozenset = frozenset()) -> list[str]:
     """Return the distinct keywords of ``text`` in first-appearance order.
 
     Rules (see README "전처리 규칙"): lower-case words of length >= 3 that are
     not stopwords and contain no digits; hyphenated words are split
     ("COVID-19" -> "covid"); possessives are dropped; whitelisted acronyms
     (AI, UK, EU, UN, US / U.S.) are kept. Multi-word names are handled
-    separately by :func:`phrases`.
+    separately by :func:`phrases`. ``stopwords`` / ``digit_terms`` select the
+    profile (default: news headlines; science: SCIENCE_STOPWORDS / SCIENCE_DIGIT_TERMS).
     """
     text, shouting = _prepare(text)
     seen: dict[str, None] = {}
     for raw in _TOKEN_RE.findall(text):
-        tok = _keyword(raw, shouting)
+        tok = _keyword(raw, shouting, stopwords, digit_terms)
         if tok is not None:
             seen.setdefault(tok, None)
     return list(seen)
@@ -115,14 +147,15 @@ _CLAUSE_SPLIT_RE = re.compile(r"[:;,.!?\"()\[\]|/]+|\s'|'\s")
 PHRASE_STARTERS = frozenset({"new"})
 
 
-def phrases(text: str) -> list[str]:
+def phrases(text: str, stopwords: frozenset = STOPWORDS,
+            digit_terms: frozenset = frozenset()) -> list[str]:
     """Distinct adjacent keyword pairs of ``text`` ("a b"), first-appearance order."""
     text, shouting = _prepare(text)
     seen: dict[str, None] = {}
     for clause in _CLAUSE_SPLIT_RE.split(text):
         prev: str | None = None
         for raw in _TOKEN_RE.findall(clause):
-            tok = _keyword(raw, shouting)
+            tok = _keyword(raw, shouting, stopwords, digit_terms)
             if tok is not None and prev is not None and tok != prev:
                 seen.setdefault(f"{prev} {tok}", None)
             if tok is not None:

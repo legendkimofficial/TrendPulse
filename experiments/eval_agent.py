@@ -63,7 +63,7 @@ def questions():
 
 
 def run(limit=None):
-    arts = load_stream()
+    arts = load_stream(dataset="huffpost")   # v0.2~v0.4 results are HuffPost (all categories)
     engine = TrendEngine(arts, EngineConfig())
     solar = bool(os.environ.get("UPSTAGE_API_KEY", "").strip())
     rows = []

@@ -56,6 +56,7 @@ class DecayingWindow:
         # Costs one float per kept keyword; only meaningful with pruning.
         self._born: dict[str, float] | None = {} if (track_error and threshold is not None) else None
         self.t = 0                    # documents processed
+        self._vmass = 0.0             # scaled decayed document count (see total())
         self.peak_size = 0
         self.dropped_total = 0
 
@@ -75,6 +76,7 @@ class DecayingWindow:
         elif steps:
             self._g *= self._growth ** steps
         g = self._g
+        self._vmass += g
         vals = self._vals
         prune = self.threshold is not None
         born = self._born
@@ -119,6 +121,7 @@ class DecayingWindow:
         self._vals = {w: v / g for w, v in self._vals.items()}
         if self._born is not None:
             self._born = {w: b / g for w, b in self._born.items()}
+        self._vmass /= g
         self._g = 1.0
         if self.threshold is not None:
             self._heap = [(v, w) for w, v in self._vals.items()]
@@ -127,6 +130,11 @@ class DecayingWindow:
     # ------------------------------------------------------------------ query
     def score(self, w: str) -> float:
         return self._vals.get(w, 0.0) / self._g
+
+    def total(self) -> float:
+        """Decayed number of documents, sum_i (1-c)^(t-i): the score a keyword would
+        have if it were in every document. Used to normalise for stream volume."""
+        return self._vmass / self._g
 
     def __contains__(self, w: str) -> bool:
         return w in self._vals
