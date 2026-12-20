@@ -9,6 +9,9 @@
 
 ![Trend Pulse 1.0 실시간 화면 (고정 스냅샷)](docs/img/live_v1.png)
 
+**웹에서 바로 보기: <https://legendkimofficial.github.io/TrendPulse/>** — 설치 없이 위 화면(고정 스냅샷)을 연다. 서버가 계산할 결과를 미리 파일로 만들어 올린 사본이다.
+카드, 네 탭, 키워드 상세와 근거 기사를 볼 수 있다. 질문, 알림, 사이트 분석은 아래 3)처럼 로컬에서 실행해야 쓸 수 있다([웹 사본](#웹-사본-github-pages)).
+
 ## 세 단계
 
 | 단계 | 데이터 | 찾는 것 | 화면 |
@@ -27,7 +30,7 @@ python3 -m venv .venv          # Windows: python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .   # 1) 전체 테스트: 508개 중 505개 통과, 3개는 수집 원본이 없어 건너뜀
+python -m unittest discover -s tests -t .   # 1) 전체 테스트: 515개 중 512개 통과, 3개는 수집 원본이 없어 건너뜀
 python scripts/gkg_eval_v3.py rescore       # 2) 실시간 평가 재채점: 마지막 줄 "OK: identical to ..."
 python app_gkg.py --frozen                  # 3) 실시간 화면(고정 스냅샷) → http://127.0.0.1:5002
 ```
@@ -153,6 +156,20 @@ python -m venv .venv
 저장소에 커밋된 `data/frozen/`의 결과 파일을 그대로 보여 준다. 상단에 "고정 스냅샷 (생성 시각) · 실시간 아님" 배너가 붙는다.
 현재 포함된 파일의 생성 시각은 **2026-12-01 21:57 KST**다. 전체 카드 66건 중 미보도 추정은 15건이다.
 기본 필터(해외 매체 50곳 이상)를 적용하면 6건이 보인다.
+
+### 웹 사본 (GitHub Pages)
+
+<https://legendkimofficial.github.io/TrendPulse/> 는 같은 고정 스냅샷 화면을 서버 없이 보여 준다. `scripts/build_static_site.py`가 앱을 프로세스 안에서 실행해,
+화면이 읽는 응답을 `build/site/data/`에 JSON 파일로 저장한다. 대상은 카드 필터 4가지, 탭 2개×종류 4가지, 목록 키 118개와 함께 나온 키를 합친 147개의 상세다.
+`index.html`은 같은 템플릿에서 상대 경로로 만든다. `<body data-static="1">`이면 `gkg_live.js`가 API 대신 이 파일을 읽는다.
+질문, 알림, 사이트 분석은 서버가 계산해야 하므로 웹 사본에서는 뺐다. `build/site/site.json`에 입력 세 파일의 SHA-256을 적는다.
+
+```bash
+python scripts/build_static_site.py      # → build/site/ (약 3 MB, 몇 초)
+python -m http.server -d build/site 8000 # 로컬에서 확인 → http://127.0.0.1:8000
+```
+
+게시는 `build/site/`의 내용을 `gh-pages` 브랜치 최상위에 커밋해 올리는 것이다. 저장소의 Pages 설정은 이 브랜치의 `/`를 가리킨다.
 
 ### 실시간으로 켜기
 
@@ -450,7 +467,8 @@ TrendPulse/
 ├─ app.py                     ① HuffPost 재생 서버와 API
 ├─ run_live_update.bat/.vbs   Windows 15분 예약 수집용 보조 파일 (직접 실행하지 않음)
 ├─ data/frozen/               고정 결과 세 파일과 생성 정보·파일 해시
-├─ scripts/                   수집·백필·갱신·평가·스냅샷 복사·모델 점검
+├─ build/site/                웹 사본 (scripts/build_static_site.py가 만듦, 커밋하지 않고 gh-pages 브랜치에 게시)
+├─ scripts/                   수집·백필·갱신·평가·스냅샷 복사·웹 사본 생성·모델 점검
 ├─ rules/                     GKG 실시간 평가 사전 등록 규칙과 사후 변경 기록
 ├─ trendpulse/
 │  ├─ gkg*.py                 GKG 스트림·엔진·근거·캐시·카드·질문·알림·평가

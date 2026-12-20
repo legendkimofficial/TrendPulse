@@ -42,3 +42,6 @@ Desktop.ini
 
 # Committed snapshot for python app_gkg.py --frozen (scripts/freeze_snapshot.py); not ignored on purpose
 !/data/frozen/
+
+# Static web copy of the frozen screen (scripts/build_static_site.py; published to gh-pages)
+/build/

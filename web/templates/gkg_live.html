@@ -1,4 +1,6 @@
 <!doctype html>
+{# static_site: the GitHub Pages copy written by scripts/build_static_site.py (relative asset paths, JSON files, no server features) #}
+{% set S = 'static/' if static_site else url_for('static', filename='') %}
 <html lang="ko" data-theme="system">
 <head>
   <meta charset="utf-8">
@@ -13,12 +15,12 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.2.6/index.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ version }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='gkg_live.css') }}?v={{ version }}">
-  {{ tp_feature_styles() }}
+  <link rel="stylesheet" href="{{ S }}style.css?v={{ version }}">
+  <link rel="stylesheet" href="{{ S }}gkg_live.css?v={{ version }}">
+  {% if not static_site %}{{ tp_feature_styles() }}{% endif %}
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236250d6'/><path d='M4 18h6l3-8 5 14 3-6h7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 </head>
-<body>
+<body{% if static_site %} data-static="1"{% endif %}>
 <!-- Lucide icons (ISC licence, https://lucide.dev), same sprite as v0.4 index.html -->
 <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
@@ -51,7 +53,7 @@
 <div class="live-demo-banner" role="alert"><svg><use href="#i-alert"/></svg> DEMO 데이터 <small>화면 확인용으로 만든 가짜 사건입니다. 실제 수집 결과가 아닙니다.</small></div>
 {% endif %}
 {% if frozen %}
-<div class="live-frozen-banner" role="status" data-frozen="1" data-generated="{{ frozen.generated_kst or '' }}"><svg><use href="#i-alert"/></svg> 고정 스냅샷 ({{ frozen.generated_kst or "생성 시각 미상" }}) · 실시간 아님 <small>data/frozen 에 저장된 결과만 보여 줍니다. 갱신·네트워크·LLM 호출 없음, 질문은 오프라인 요약으로 답합니다.</small></div>
+<div class="live-frozen-banner" role="status" data-frozen="1" data-generated="{{ frozen.generated_kst or '' }}"><svg><use href="#i-alert"/></svg> 고정 스냅샷 ({{ frozen.generated_kst or "생성 시각 미상" }}) · 실시간 아님 {% if static_site %}<small>저장소의 data/frozen 결과를 미리 계산해 올린 웹 사본입니다. 질문·알림·사이트 분석은 <a href="https://github.com/legendkimofficial/TrendPulse#처음부터-검증하기-새로-받은-저장소-네트워크api-키-불필요">README</a>대로 로컬에서 실행하면 쓸 수 있습니다.</small>{% else %}<small>data/frozen 에 저장된 결과만 보여 줍니다. 갱신·네트워크·LLM 호출 없음, 질문은 오프라인 요약으로 답합니다.</small>{% endif %}</div>
 {% endif %}
 
 <header class="appbar">
@@ -115,17 +117,19 @@
         <div class="card" id="detail"><p class="empty">행을 누르면 시간별 추이와 근거 기사를 보여 줍니다.</p></div>
         <div class="card">
           <div class="card-head"><h2><svg class="h-ic"><use href="#i-bot"/></svg>질문</h2><span class="t-hint" id="askMode"></span></div>
-          <form class="ask" id="askForm"><input id="askInput" maxlength="300" placeholder="예: 지금 신규 이슈는 뭐야? / 선택한 키 왜 늘었어?" aria-label="질문"><button class="btn primary" type="submit"><svg><use href="#i-search"/></svg><span>묻기</span></button></form>
+          {% if static_site %}<p class="t-hint" id="askStatic">웹 사본에서는 질문을 받지 않습니다. README대로 <code>python app_gkg.py --frozen</code>을 실행하면 같은 화면에서 오프라인 요약으로 답합니다.</p>{% else %}<form class="ask" id="askForm"><input id="askInput" maxlength="300" placeholder="예: 지금 신규 이슈는 뭐야? / 선택한 키 왜 늘었어?" aria-label="질문"><button class="btn primary" type="submit"><svg><use href="#i-search"/></svg><span>묻기</span></button></form>{% endif %}
           <div class="live-answer" id="answer"></div>
         </div>
       </aside>
     </div>
   </section>
 
+  {% if not static_site %}
   <section class="live-features" aria-label="키워드 도구">
     <div data-tp-feature="alerts"></div>
     <div data-tp-feature="site"></div>
   </section>
+  {% endif %}
 
   <p class="foot">
     화면은 60초마다 status.json·cards.json·snapshot.json 을 다시 읽습니다. 신규 이슈·반짝·꾸준은 해외(en) 엔진의 마지막 판정 시점(1시간 간격) 기준이며,
@@ -133,7 +137,7 @@
     LLM 한국어 검색어, 사후 분석 v3) 기준이며, 아직 검색하지 못한 사건은 "확인 중", 검색이 실패한 사건은 "확인 실패"로 표시합니다.
   </p>
 </main>
-<script src="{{ url_for('static', filename='gkg_live.js') }}?v={{ version }}"></script>
-{{ tp_feature_scripts() }}
+<script src="{{ S }}gkg_live.js?v={{ version }}"></script>
+{% if not static_site %}{{ tp_feature_scripts() }}{% endif %}
 </body>
 </html>
