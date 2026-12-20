@@ -432,13 +432,25 @@ site_keywords.install(app)
 
 ## 프로젝트 구조
 
+최상위의 실행 파일은 프로젝트 단계별 진입점이다. **처음 볼 때는 `app_gkg.py --frozen` 하나만 켜면 된다.**
+
+| 최상위 파일 | 역할 | 직접 실행 |
+|---|---|---|
+| `app_gkg.py` | **메인 (1.0).** ③ 실시간 GKG 화면. 옵션으로 고정 스냅샷(`--frozen`), 데모(`--demo`), ② 2024년 재생(`--archive-2024`)을 연다 | 예 |
+| `app.py` | ① HuffPost 재생 화면 (v0.4). 방법을 처음 검증한 단계 | 예 (데이터 받은 뒤) |
+| `run_live_update.bat`, `run_live_update_hidden.vbs` | Windows 작업 스케줄러가 15분마다 `scripts/gkg_live_update.py`를 창 없이 실행하는 데 쓰는 보조 파일. 예약 작업이 이 경로를 가리키므로 최상위에 둔다 | 아니요 (`scripts/register_live_task.ps1`이 등록) |
+| `requirements.txt` | 의존 패키지(flask, matplotlib, anthropic) | — |
+| `CLAUDE.md` | 개발 규칙(데이터 규모, 입력 계약, 수정 금지 범위, 검증 절차) | — |
+| `README.md`, `PROGRESS.md` | 개요·실행 방법, 진행·검증 기록 | — |
+
 ```
 TrendPulse/
-├─ app_gkg.py                 GKG 실시간·고정·데모 및 2024년 재생 서버
+├─ app_gkg.py                 메인(1.0): GKG 실시간·고정·데모 및 2024년 재생 서버
+├─ app.py                     ① HuffPost 재생 서버와 API
+├─ run_live_update.bat/.vbs   Windows 15분 예약 수집용 보조 파일 (직접 실행하지 않음)
 ├─ data/frozen/               고정 결과 세 파일과 생성 정보·파일 해시
 ├─ scripts/                   수집·백필·갱신·평가·스냅샷 복사·모델 점검
 ├─ rules/                     GKG 실시간 평가 사전 등록 규칙과 사후 변경 기록
-├─ app.py                     HuffPost 재생 서버와 API
 ├─ trendpulse/
 │  ├─ gkg*.py                 GKG 스트림·엔진·근거·캐시·카드·질문·알림·평가
 │  ├─ text.py                 제목 토큰화 + 두 단어 구 추출
