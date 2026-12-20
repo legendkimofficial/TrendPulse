@@ -55,6 +55,7 @@ GDELT가 15분마다 새 GKG 파일을 올린다. 갱신 1회(`scripts/gkg_live_
 | Google 뉴스 확인 | `trendpulse/gkg_recheck.py` | `news.google.com/rss/search`, hl=ko·gl=KR. 기간: 급부상 −24시간 ~ +7일(pubDate로 정확히 거름). 검색어마다 따옴표 없이 검색한 뒤 합집합. 1건 이상이면 보도 추정. 기본 실행당 50개 사건(`--recheck-max`). 검색 기간이 끝나기 전에 0건이었던 캐시는 6시간이 지나면 재확인 대상(LLM·Wikidata 모두 적용) |
 | 카드 상태 | `gkg_cards.korean_status` | 보도 추정 / 미보도 추정 / 확인 실패 / 확인 중. Wikidata 영어 이름 검색(한국어 표기 없음)은 판정하지 않고 '확인 중' |
 | 카드 요약 | `gkg_llm.card_summary` | 한국어 제목 1줄 + 요약 2줄. 줄마다 제목 번호 인용 필수. 틀리면 오프라인 요약 |
+| 카드 표시 (1.0) | `trendpulse/gkg_card_view.py` | 서버가 카드를 보낼 때만 덧붙인다(파일은 그대로). 사건 제목(LLM 제목 또는 가장 많은 매체가 실은 제목), 같은 사건일 수 있는 카드(이름 포함 관계나 같은 근거 URL, 72시간 이내), 근거 경고(한 사이트·서로 다른 제목·이름 없음). 카드 수·판정은 바꾸지 않음 |
 | 질문 | `app_gkg.py`, `trendpulse/gkg_agent.py` | `snapshot.json`의 순위·근거 기사 조회, 인용 번호 검증. 모델이 없거나 검증에 실패하면 오프라인 요약 |
 | 키워드 알림 | `trendpulse/gkg_alerts.py`, `trendpulse/features/alerts/` | 순위 진입·급상승·언급 수 조건을 새 스냅샷에서 검사 |
 | 사이트 분석 | `trendpulse/features/site_keywords/`, `trendpulse/minhash.py` | 요청한 페이지나 피드의 제목을 따로 분석. GKG 순위와 카드에는 합치지 않음 |

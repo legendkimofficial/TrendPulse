@@ -125,9 +125,29 @@
     return "해외 매체 " + num(c.outlets) + "곳 · 기사 " + num(c.articles) + "건 (급부상 후 " + (c.articles_window_hours || 24) + "시간 기준)" + pending;
   }
 
+  // headline / caution / related are added when the cards are served (trendpulse/gkg_card_view.py):
+  // the entity that surged is often a side figure, so the event title goes first and the names below it
+  function headEl(c) {
+    const h = c.headline;
+    if (!h) return null;
+    const tip = h.source === "llm" ? "LLM이 근거 기사 제목으로 만든 사건 제목" : "근거 기사 중 가장 많은 매체가 실은 제목 (" + num(h.outlets) + "곳)";
+    return el("h3", { class: "live-headline", title: tip, text: h.text });
+  }
+
+  function relatedEl(c) {
+    if (!c.related || !c.related.length) return null;
+    const box = el("div", { class: "live-related" }, el("span", { class: "live-time", text: "같은 사건일 수 있는 카드 " }));
+    c.related.forEach((r, i) => {
+      if (i) box.append(", ");
+      box.append(el("span", { class: "live-related-name", text: r.name }), " ",
+        el("span", { class: badgeClass(r["class"]), text: r.status_ko }));
+    });
+    return box;
+  }
+
   function renderCard(c) {
     const k = c.korean;
-    const names = el("div", { class: "live-names" });
+    const names = el("div", { class: "live-names" + (c.headline ? " sub" : "") });
     c.names.forEach((n, i) => {
       if (i) names.append(el("span", { class: "live-plus", text: "+" }));
       names.append(el("span", { class: "live-name", text: n.name }), el("span", { class: "badge soft", text: n.kind_ko }));
@@ -143,7 +163,8 @@
     let summary;
     if (llm) {          // numbered sources [1]..[n] are the titles the model was given
       summary = el("div", { class: "live-summary" },
-        el("div", {}, el("span", { class: "badge", text: llm.label || "LLM 요약(Solar)" }), " ", el("strong", { text: llm.title })),
+        el("div", {}, el("span", { class: "badge", text: llm.label || "LLM 요약(Solar)" }), " ",
+          c.headline && c.headline.source === "llm" ? null : el("strong", { text: llm.title })),   // title already on top
         ...llm.lines.map((x) => el("div", { text: x })));
     } else {
       summary = el("div", { class: "live-summary", text: c.summary });
@@ -153,7 +174,8 @@
       ev.append(el("li", {}, u ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: a.title || u }) : el("span", { text: a.title }),
         el("span", { class: "live-dom", text: " · " + a.domain })));
     }
-    return el("article", { class: "card live-card", "data-class": k["class"] }, names, meta, summary, ev);
+    const warn = c.caution ? el("div", { class: "live-caution", role: "note", text: "⚠ " + c.caution }) : null;
+    return el("article", { class: "card live-card", "data-class": k["class"] }, headEl(c), names, warn, meta, relatedEl(c), summary, ev);
   }
 
   function renderCards(d) {
@@ -414,9 +436,15 @@
     document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "center" });
   };
   const CLOCK = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-  const tick = () => { document.getElementById("clockDate").textContent = CLOCK.format(new Date()); };
-  tick();
-  setInterval(tick, 1000);
+  const frozenAt = document.querySelector(".live-frozen-banner[data-generated]");
+  if (frozenAt) {           // frozen snapshot: show its time, not a running clock
+    document.getElementById("clockDate").textContent = frozenAt.dataset.generated.replace(/^.* (\d\d:\d\d).*$/, "$1");
+    document.getElementById("clockDate").title = "고정 스냅샷 생성 시각 (KST)";
+  } else {
+    const tick = () => { document.getElementById("clockDate").textContent = CLOCK.format(new Date()); };
+    tick();
+    setInterval(tick, 1000);
+  }
   load();
   setInterval(load, REFRESH_MS);
 })();
