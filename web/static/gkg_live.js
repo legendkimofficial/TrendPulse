@@ -1,11 +1,34 @@
 // Trend Pulse live screen: reads /api/live/status and /api/live/cards (or /api/live/tab for the
 // 신규 이슈 / 반짝·꾸준 tabs) every 60 s; a row opens /api/live/key (hourly counts, rate history,
 // evidence); the question box posts to /api/live/ask. All tab data comes from snapshot.json.
+// On the GitHub Pages copy (body[data-static], scripts/build_static_site.py) the same GET answers are
+// read from data/*.json files written from the frozen snapshot; there is no question box.
 // Card text comes from news sites (GKG titles, names, URLs): it is inserted as text only, and
 // only http(s) links are made clickable.
 (function () {
   "use strict";
   const REFRESH_MS = 60000;
+  const STATIC = document.body.dataset.static === "1";
+  // FNV-1a 32-bit over UTF-8, hex: the file name of a key's detail in the static copy (same as build_static_site.fnv1a)
+  function fnv1a(s) {
+    let h = 0x811c9dc5;
+    for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, "0");
+  }
+  function staticPath(path) {
+    const u = new URL(path, "http://x"), q = u.searchParams, name = u.pathname.split("/").pop();
+    if (name === "status") return "data/status.json";
+    if (name === "cards") return "data/cards_" + q.get("filter") + "_" + q.get("major") + ".json";
+    if (name === "tab") return "data/tab_" + q.get("tab") + "_" + q.get("kind") + ".json";
+    if (name === "key") return "data/key/" + fnv1a(q.get("key")) + ".json";
+    return null;
+  }
+  async function getJSON(path) {
+    if (!STATIC) return fetch(path).then((r) => r.json());
+    const r = await fetch(staticPath(path));
+    if (!r.ok) return { status: "missing", message: "이 웹 사본에는 목록에 나온 키와 그 키와 함께 나온 키만 들어 있습니다. 다른 키는 README대로 로컬에서 실행해 확인하세요." };
+    return r.json();
+  }
   const KST = new Intl.DateTimeFormat("ko-KR", {
     timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false,
   });
@@ -343,7 +366,7 @@
     selected = key;
     document.querySelectorAll("#tabBody tr[data-key]").forEach((tr) => tr.classList.toggle("selected", tr.dataset.key === key));
     try {
-      renderDetail(await fetch("/api/live/key?full=1&limit=20&key=" + encodeURIComponent(key)).then((r) => r.json()));
+      renderDetail(await getJSON("/api/live/key?full=1&limit=20&key=" + encodeURIComponent(key)));
     } catch (e) {
       document.getElementById("detail").replaceChildren(el("p", { class: "live-err", text: "불러오기 실패: " + e }));
     }
@@ -387,12 +410,12 @@
 
   async function load() {
     try {
-      const second = tab ? fetch("/api/live/tab?tab=" + tab + "&kind=" + kind).then((r) => r.json())
-        : fetch("/api/live/cards?filter=" + filter + "&major=" + (document.getElementById("majorOnly").checked ? "1" : "0")).then((r) => r.json());
-      const [s, c] = await Promise.all([fetch("/api/live/status").then((r) => r.json()), second]);
+      const second = tab ? getJSON("/api/live/tab?tab=" + tab + "&kind=" + kind)
+        : getJSON("/api/live/cards?filter=" + filter + "&major=" + (document.getElementById("majorOnly").checked ? "1" : "0"));
+      const [s, c] = await Promise.all([getJSON("/api/live/status"), second]);
       renderStatus(s);
       if (tab) renderTab(c); else renderCards(c);
-      document.getElementById("clock").textContent = "화면 갱신 " + KST.format(new Date()) + " KST · 60초마다";
+      document.getElementById("clock").textContent = STATIC ? "웹 사본 · 서버 없이 미리 계산한 결과" : "화면 갱신 " + KST.format(new Date()) + " KST · 60초마다";
     } catch (e) {
       document.getElementById("statusErr").textContent = "불러오기 실패: " + e;
       setLive(false, "연결 끊김");
@@ -410,7 +433,7 @@
     document.querySelectorAll("#kindSeg button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
     load();
   }));
-  document.getElementById("askForm").addEventListener("submit", ask);
+  if (!STATIC) document.getElementById("askForm").addEventListener("submit", ask);
   document.getElementById("majorOnly").addEventListener("change", load);
   document.getElementById("btnReload").addEventListener("click", load);
   document.getElementById("btnTheme").addEventListener("click", () => {
@@ -424,6 +447,7 @@
   // Shared alert buttons open the corresponding GKG entity, including names
   // whose rule follows a hidden word (e.g. trump -> donald trump).
   window.select = async (keyword) => {
+    if (STATIC) return;
     const response = await fetch("/api/live/resolve?keyword=" + encodeURIComponent(keyword));
     if (!response.ok) return;
     const result = await response.json();
@@ -446,5 +470,5 @@
     setInterval(tick, 1000);
   }
   load();
-  setInterval(load, REFRESH_MS);
+  if (!STATIC) setInterval(load, REFRESH_MS);
 })();
