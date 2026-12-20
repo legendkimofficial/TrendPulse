@@ -87,6 +87,7 @@ GKG는 인물·장소를 기사 본문에서 뽑는다. 그래서 급부상한 �
 | [docs/HUFFPOST.md](docs/HUFFPOST.md) | HuffPost 재생 단계: 화면 사용법, 실험 재현, API, 구현 규칙, 한계 |
 | [experiments/results/summary.md](experiments/results/summary.md) | HuffPost 실험(E0~E11) |
 | [docs/프로젝트_이해_가이드.md](docs/프로젝트_이해_가이드.md) | 두 엔진의 차이와 개념 설명 |
+| [docs/TrendPulse_최종발표_1.0.pptx](docs/TrendPulse_최종발표_1.0.pptx), [docs/최종발표_대본_1.0.md](docs/최종발표_대본_1.0.md) | 최종 발표 자료 13장(발표자 노트 포함)과 소개 영상 대본. 생성기는 `docs/slides_v10/` |
 | [PROGRESS.md](PROGRESS.md), [docs/ACTIVITY_LOG.md](docs/ACTIVITY_LOG.md) | 진행 기록, 검증 기록, 날짜별 작업 과정 |
 
 과학 분야로 범위를 좁힌 별도 실험(EurekAlert! 보도자료)은 [`science-scope` 브랜치](https://github.com/legendkimofficial/TrendPulse/tree/science-scope)에 있다.
@@ -474,7 +475,8 @@ TrendPulse/
 │  ├─ run_sprint3.py          E7~E11 → results/v03/
 │  └─ eval_agent.py           에이전트 평가 → results/agent_eval/ (report.md에 사람 평가 칸)
 ├─ tests/                     두 엔진·대시보드·공통 기능·수집·평가 회귀 테스트
-├─ docs/                      1차 발표 자료(TrendPulse_1차발표_v0.4.pptx/.pdf, 영어, 생성기 slides_v04/), 영어 대본(1차발표_대본_v0.4.md),
+├─ docs/                      최종 발표 자료(TrendPulse_최종발표_1.0.pptx, 생성기 slides_v10/), 영상 대본(최종발표_대본_1.0.md),
+│                             HuffPost 단계 설명(HUFFPOST.md), 1차 발표 자료(TrendPulse_1차발표_v0.4.pptx/.pdf, 영어, 생성기 slides_v04/), 영어 대본(1차발표_대본_v0.4.md),
 │                             v0.3 발표 자료(slides.html → TrendPulse_발표.pdf, 발표_대본.md), 리뷰 문서, 활동 일지(ACTIVITY_LOG.md)
 └─ PROGRESS.md                진행 상황 · 스프린트별 반영 내역
 ```
