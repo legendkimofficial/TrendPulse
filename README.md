@@ -1,9 +1,107 @@
-# Trend Pulse 실시간 — 해외 급부상 사건과 한국 보도
+# Trend Pulse 1.0 — 키워드 목록 없이 뉴스 흐름에서 화제를 찾는다
+
+빅데이터개론 그룹 프로젝트 · Team **cloudnine** · [GitHub 저장소](https://github.com/legendkimofficial/TrendPulse)
+
+뉴스 기사를 한 건씩 흘려 읽으며 **지수 감쇠 윈도우**(교재 4.7절)로 지금 화제인 키워드·인물·사건을 찾는다.
+미리 정한 키워드 목록은 쓰지 않는다. 점수가 θ보다 낮은 항목을 지웠을 때 메모리가 얼마나 줄고 순위가 얼마나 달라지는지 측정했다.
+최근 N건 안의 출현 수는 **DGIM**으로 근사했다. 1.0에서는 이 방법을 GDELT 실시간 기사에 적용해
+**해외에서 급부상한 사건을 한국 언론이 보도했는지** 추정한다.
+
+![Trend Pulse 1.0 실시간 화면 (고정 스냅샷)](docs/img/live_v1.png)
+
+## 세 단계
+
+| 단계 | 데이터 | 찾는 것 | 화면 |
+|---|---|---|---|
+| ① HuffPost 재생 (v0.1~v0.4) | HuffPost 제목 209,527건 (2012~2022) | 화제 키워드 순위, θ 삭제의 오차·메모리, DGIM, 급상승 | `python app.py` |
+| ② GDELT GKG 2024 재생 | GKG 영어 기사 61일 8,313,313건 | 인물·기관·장소의 7일 주요·72시간 신규·30일 반짝/꾸준 | `python app_gkg.py --archive-2024` |
+| ③ **실시간 GKG (1.0)** | 15분마다 GDELT 영어 기사와 한국어 원문 기사 | 해외 급부상 사건과 한국 보도 여부 | `python app_gkg.py` (`--frozen`) |
+
+## 처음부터 검증하기 (새로 받은 저장소, 네트워크·API 키 불필요)
+
+Python 3.11 이상이 필요하다. 아래 명령은 macOS·Linux 기준이다.
+Windows PowerShell에서는 `source` 줄 대신 `python`을 `.\.venv\Scripts\python`으로 바꿔 쓴다.
+
+```bash
+python3 -m venv .venv          # Windows: python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+python -m unittest discover -s tests -t .   # 1) 전체 테스트: 508개 중 505개 통과, 3개는 수집 원본이 없어 건너뜀
+python scripts/gkg_eval_v3.py rescore       # 2) 실시간 평가 재채점: 마지막 줄 "OK: identical to ..."
+python app_gkg.py --frozen                  # 3) 실시간 화면(고정 스냅샷) → http://127.0.0.1:5002
+```
+
+3)의 화면에는 저장소에 커밋된 2026-12-01 21:57 KST 수집 결과가 나온다. 전체 사건 66건 중 한국 미보도 추정은 15건이고,
+기본 필터(해외 매체 50곳 이상)를 적용하면 6건이다. 서버는 모델과 외부 사이트를 호출하지 않는다. 종료는 `Ctrl+C`다.
+
+HuffPost 화면은 데이터를 받은 뒤 켠다. 데이터는 87 MB이며 로그인이 필요 없다.
+
+```bash
+python scripts/download_data.py             # Hugging Face 미러에서 내려받기
+python app.py                               # → http://127.0.0.1:5000/?demo=1 (발표 장면: 2016-02-16 scalia)
+```
+
+| 명령 | 네트워크 | API 키 | 추가 데이터·시간 |
+|---|---|---|---|
+| 테스트, `rescore`, `app_gkg.py --frozen`, `--demo` | 필요 없음 | 필요 없음 | 없음 |
+| `scripts/download_data.py` → `app.py` | 내려받기 1회 | 선택(질문 도우미) | 87 MB, 첫 실행 캐시 약 10초 |
+| `app_gkg.py` (실시간) | GDELT·Google 뉴스 | 선택(LLM 검색어·요약) | 백필 30일 약 44분, 약 1.2 GB ([실시간으로 켜기](#실시간으로-켜기)) |
+| `app_gkg.py --archive-2024`, 2024 실험 | GDELT 2024 원본 | 필요 없음 | 61일 원본 내려받기와 재생 수 시간 ([2024년 실험](#2024년-gkg-실험과-재생)) |
+
+API 키가 없으면 질문·요약은 오프라인 요약으로 동작한다. 키는 환경변수로만 읽는다([언어 모델 공통 설정](#언어-모델-공통-설정)).
+
+## 주요 결과
+
+| 단계 | 결과 | 근거 |
+|---|---|---|
+| ① HuffPost | θ=0.5에서 저장 키워드 **92.9% 감소**, Top 20 구성원 겹침 **99.91%**. 날짜 감쇠로 사례 사건 **23/26**이 7일 안에 Top 20 진입. 순위 불확실성 표시에서 놓친 역전 **0건** | [experiments/results/summary.md](experiments/results/summary.md), [v03](experiments/results/v03/summary.md) |
+| ② GKG 2024 | 168시간 창에서 θ=0.5로 키 **62% 감소**(θ=1은 88%). 평가 시점 180개 모두 Top 20 겹침 1.000. 신규 이슈 포착은 정확 계산과 θ=0.5가 6건 모두 같음 | [docs/GKG_SUBMISSION.md](docs/GKG_SUBMISSION.md) |
+| ③ 실시간 | 한국 보도 자동 판정 v3(LLM 한국어 검색어 + Google 뉴스 기간 검색)의 재현율 **88.9%**, 특이도 **72.7%**, 정확도 **82.8%**. 사람이 판정한 29건 기준 사후 평가 | [docs/LIVE_RESULTS.md](docs/LIVE_RESULTS.md) |
+
+**한계.** 실시간 평가 표본은 29건으로 작고, v2·v3 판정 규칙은 데이터를 본 뒤 만든 사후 분석이다.
+GKG는 인물·장소를 기사 본문에서 뽑는다. 그래서 급부상한 이름이 사건의 주변 인물인 경우가 많고,
+같은 사건이 이름별로 여러 카드에 나뉘기도 한다. 1.0에서는 카드 맨 위에 사건 제목을 보여 주고, 같은 사건일 수 있는 카드를 서로 표시한다.
+근거가 약한 카드에는 경고를 붙인다([1.0 변경 사항](#10에서-달라진-점)). HuffPost는 단일 매체의 과거 기사이며,
+2018년 이후에는 기사가 적어 근거가 얇다.
+
+## 1.0에서 달라진 점
+
+- **사건 카드:** 카드 맨 위에 사건 제목을 보여 준다. LLM 요약이 있으면 그 제목을 쓰고, 없으면 가장 많은 매체가 실은 기사 제목을 쓴다.
+  개체 이름은 그 아래에 둔다. 고정 스냅샷 66장 중 64장에 사건 제목이 붙는다.
+- **같은 사건 연결:** 같은 사건일 수 있는 카드를 서로 표시한다. 기준은 이름이 포함 관계이거나 근거 기사를 공유하고, 급부상 시각이 72시간 이내인 경우다.
+  예를 들어 `kilmar abrego garcia` 카드는 미보도 추정이지만, 같은 사건의 `abrego garcia` 카드는 보도 추정이다. 이 엇갈림이 화면에 보인다.
+- **근거 경고:** 근거 기사가 한 사이트에서만 나왔고 제목이 모두 다르며 어느 제목에도 이름이 없으면 경고를 붙인다.
+  이런 카드는 LLM 제목을 머리에 올리지 않는다.
+- 위 세 가지는 화면 표시용이다(`trendpulse/gkg_card_view.py`). 카드 수와 한국 보도 판정, `rules/`의 규칙, 커밋된 스냅샷 파일은 바꾸지 않았다.
+- 고정 스냅샷 화면의 시계는 현재 시각 대신 스냅샷 생성 시각을 보여 준다. 알림 입력창 예시는 각 화면의 예문을 쓴다.
+- 실시간 화면의 버전 표기를 `v1.0`으로 바꿨다. HuffPost 화면(`v0.4`)과 2024 재생 화면(`v0.4-gkg`)은 당시 단계의 표기를 유지한다.
+
+## 문서 지도
+
+| 문서 | 내용 |
+|---|---|
+| [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) | 실시간 수집기·엔진·카드·한국 보도 판정의 작동 방식, 평가 재현 |
+| [docs/LIVE_RESULTS.md](docs/LIVE_RESULTS.md) | 실시간 평가(v1~v3) 결과와 한계 |
+| [docs/GKG_SUBMISSION.md](docs/GKG_SUBMISSION.md) | 2024년 GKG 61일 재생 실험(E1~E5) |
+| [experiments/results/summary.md](experiments/results/summary.md) | HuffPost 실험(E0~E11) |
+| [docs/프로젝트_이해_가이드.md](docs/프로젝트_이해_가이드.md) | 두 엔진의 차이와 개념 설명 |
+| [PROGRESS.md](PROGRESS.md), [docs/ACTIVITY_LOG.md](docs/ACTIVITY_LOG.md) | 진행 기록, 검증 기록, 날짜별 작업 과정 |
+
+과학 분야로 범위를 좁힌 별도 실험(EurekAlert! 보도자료)은 [`science-scope` 브랜치](https://github.com/legendkimofficial/TrendPulse/tree/science-scope)에 있다.
+GDELT 제목 목록(GAL) 분석은 [`project-verification` 브랜치](https://github.com/legendkimofficial/TrendPulse/tree/project-verification)에 있다.
+두 브랜치는 `main`에 합치지 않았다.
+
+---
+
+# 상세 설명
+
+## 실시간 GKG — 해외 급부상 사건과 한국 보도
 
 GDELT 영어 기사 흐름을 15분마다 읽어 감쇠 창으로 해외에서 갑자기 뜬 사건을 찾는다. 그 사건을 한국 언론이 보도했는지는
 모델이 만든 한국어 검색어나 Wikidata 한국어 표기로 Google 뉴스 한국판을 기간 검색해 추정한다.
 
-## 실행 모드 선택
+### 실행 모드 선택
 
 | 목적 | 실행 명령 | 필요한 데이터와 기능 |
 |---|---|---|

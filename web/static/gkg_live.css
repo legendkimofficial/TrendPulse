@@ -47,6 +47,11 @@
 .live-card[data-class="uncovered"] { border-left: 4px solid var(--orange); }   /* not box-shadow: --shadow-1 is none in dark */
 .live-names { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .live-name { font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
+.live-headline { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.live-names.sub .live-name { font-weight: 600; font-size: 14px; color: var(--text-2); }
+.live-caution { font-size: 13px; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--orange); }
+.live-related { font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.live-related-name { font-weight: 600; }
 .live-plus { color: var(--muted); font-size: 12px; }
 .live-id { margin-left: auto; font: 11px var(--mono); color: var(--muted); }
 .live-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }

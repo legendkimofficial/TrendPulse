@@ -36,6 +36,7 @@ from trendpulse.webguard import body as json_body, text
 from trendpulse.gkg import DEFAULT_ROOT, REPO_ROOT
 from trendpulse.gkg_agent import ask as gkg_ask
 from trendpulse.gkg_agent import public_provider
+from trendpulse.gkg_card_view import decorate as decorate_cards
 from trendpulse.gkg_cache import KIND_KO, CacheConfig, CacheReader, discover_variants, ensure_cache
 from trendpulse.gkg_engine import variant_name
 
@@ -316,7 +317,7 @@ LIVE_ROOT = os.path.join(REPO_ROOT, "data", "gdelt_live")
 FROZEN_ROOT = os.path.join(REPO_ROOT, "data", "frozen")
 FROZEN_FILES = ("cards.json", "snapshot.json", "status.json")
 FROZEN_META = "frozen.json"           # written by scripts/freeze_snapshot.py
-LIVE_VERSION = "0.5-live"      # shown as "Trend Pulse v0.5-live"
+LIVE_VERSION = "1.0"           # shown as "Trend Pulse v1.0" (the live screen is the 1.0 release)
 LIVE_FILTERS = ("uncovered", "all")
 
 
@@ -459,7 +460,7 @@ def create_live_app(cards_path: str | None = None, status_path: str | None = Non
         if cards is None:
             return jsonify({"status": "waiting", "demo": demo, "cards": [], "total": 0, "filter": flt,
                             "major": major, "major_n": major_n})
-        allc = cards.get("cards", [])
+        allc = decorate_cards(cards.get("cards", []))    # display-only headline / caution / related
         shown = allc if flt == "all" else [c for c in allc if c["korean"]["class"] == "uncovered"]
         hidden = 0
         if flt == "uncovered":

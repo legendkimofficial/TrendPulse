@@ -177,7 +177,7 @@ class LiveApiTest(unittest.TestCase):
         with open(os.path.join(root, "templates", "index.html"), encoding="utf-8") as f:
             index = f.read()
         for part in ("pretendardvariable-dynamic-subset.min.css", "@fontsource-variable/jetbrains-mono", "/static/style.css",
-                     'class="appbar"', 'class="brand-name">Trend Pulse <span class="ver">v0.5-live</span>',
+                     'class="appbar"', 'class="brand-name">Trend Pulse <span class="ver">v1.0</span>',
                      "GDELT 실시간 · 해외 급부상 사건과 한국 보도", 'class="th-system"', 'class="th-light"', 'class="th-dark"',
                      'localStorage.getItem("tp-theme")', "/static/gkg_live.css"):
             self.assertIn(part, html)

@@ -198,6 +198,7 @@
 
   el("alertForm").addEventListener("submit", interpret);
   function examples(rows) {
+    if (rows.length) el("alertInput").placeholder = "예: " + rows[0];   // the page's own example, not HuffPost's
     el("alertExamples").innerHTML = rows.map((t) => `<button type="button">${escHtml(t)}</button>`).join("");
     el("alertExamples").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
       el("alertInput").value = b.textContent;
