@@ -7,6 +7,8 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 from science.dashboard import create_app
+from science.collector import missing_ranges
+from datetime import date
 from science.demo import demo_snapshot
 from science.evaluate import DEMO_CASES, evaluate
 from science.solar import ScienceView, assess
@@ -145,6 +147,32 @@ class ScienceDashboardTests(unittest.TestCase):
                 stale = client.get("/api/science/topic", query_string={
                     "snapshot_id": initial["snapshot_id"], "field": FIELD, "term": TERM})
                 self.assertEqual(stale.status_code, 409)
+
+    def test_missing_ranges_skip_completed_days(self):
+        days = list(missing_ranges(date(2026, 12, 7), date(2026, 12, 12),
+                                   [{"start": "2026-12-07", "end": "2026-12-08"},
+                                    {"start": "2026-12-10", "end": "2026-12-10"}], 2))
+        self.assertEqual([(str(start), str(end)) for start, end in days],
+                         [("2026-12-09", "2026-12-09"), ("2026-12-11", "2026-12-12")])
+
+    def test_dashboard_keeps_eligible_run_when_latest_has_a_gap(self):
+        with TemporaryDirectory() as root:
+            root = Path(root)
+            ready, failed = root / "run-01", root / "run-02"
+            ready.mkdir()
+            failed.mkdir()
+            (ready / "snapshot.json").write_text(json.dumps(self.snapshot), encoding="utf-8")
+            (failed / "snapshot.json").write_text(json.dumps({
+                **self.snapshot, "as_of": "2026-01-16T00:00:00+00:00",
+                "status": "collection_gap", "works": [], "active_sources": [],
+            }), encoding="utf-8")
+            for directory in (ready, failed):
+                (directory / "surges.json").write_text("{}", encoding="utf-8")
+            with create_app(self.snapshot, latest_dir=root).test_client() as client:
+                data = client.get("/api/science").get_json()
+            self.assertTrue(data["fields"])
+            self.assertEqual(data["latest_collection"]["status"], "collection_gap")
+            self.assertNotEqual(data["snapshot_id"], data["latest_collection"]["snapshot_id"])
 
     def test_gapped_snapshot_has_no_candidates(self):
         with create_app({**self.snapshot, "status": "collection_gap", "works": [],
