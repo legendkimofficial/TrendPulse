@@ -235,6 +235,16 @@ class LiveTabApiTest(unittest.TestCase):
             self.assertIn(s, html)
 
 
+class RecheckDefaultOffTest(unittest.TestCase):
+    def test_google_news_recheck_is_off_by_default_and_warns_when_on(self):
+        import gkg_live_update as U
+        self.assertEqual(U.build_parser().parse_args([]).recheck_max, 0)
+        self.assertIsNone(U.recheck_warning(0))
+        warn = U.recheck_warning(U.build_parser().parse_args(["--recheck-max", "5"]).recheck_max)
+        self.assertIn("news.google.com robots.txt", warn)
+        self.assertIn("자동 접근 금지 소지가 있음", warn)
+
+
 class WriteCardsSnapshotTest(unittest.TestCase):
     def test_update_writes_snapshot_atomically(self):
         import gkg_live_update as U

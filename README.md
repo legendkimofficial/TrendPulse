@@ -32,7 +32,7 @@ python3 -m venv .venv          # Windows: python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .   # 1) 전체 테스트: 515개 중 512개 통과, 3개는 수집 원본이 없어 건너뜀
+python -m unittest discover -s tests -t .   # 1) 전체 테스트: 516개 중 513개 통과, 3개는 수집 원본이 없어 건너뜀
 python scripts/gkg_eval_v3.py rescore       # 2) 실시간 평가 재채점: 마지막 줄 "OK: identical to ..."
 python app_gkg.py --frozen                  # 3) 실시간 화면(고정 스냅샷) → http://127.0.0.1:5002
 ```
@@ -192,8 +192,9 @@ python app_gkg.py                                       # → http://127.0.0.1:5
   이렇게 짧게 돌리면 카드와 탭이 비어 있는 것이 정상이다. 채워진 화면은 백필하거나 `--frozen`으로 본다.
 - **LLM 키는 선택**이다. 공통 설정(`LLM_*` 세 변수, `ZAI_API_KEY`, `ANTHROPIC_API_KEY`, `UPSTAGE_API_KEY`)은 환경변수로만 읽는다.
   키가 없으면 검색어는 Wikidata 한국어 표기로, 카드 요약은 오프라인 요약으로 대신한다.
-  갱신 명령에 `--no-llm`을 붙여도 GDELT 수집과 Wikidata·Google 뉴스 조회는 가능하다.
-  한국 보도 재확인도 생략하려면 `--recheck-max 0`을 함께 쓴다.
+  갱신 명령에 `--no-llm`을 붙여도 GDELT 수집과 Wikidata 조회는 가능하다.
+- **Google 뉴스 재확인은 기본으로 꺼져 있다.** 평가 기간(2026-10-31~12-01)에는 Google 뉴스 RSS를 자동 조회했다. 이후 robots.txt·약관상 자동 접근이 금지됨을 확인해 기본값을 껐고(`--recheck-max 0`), 저장된 결과는 그 기간의 기록으로만 쓴다.
+  `--recheck-max`를 0보다 크게 주면 경고를 출력하고 조회한다.
 - **15분 예약 실행은 Windows 전용 선택 사항**이다: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register_live_task.ps1`
   (작업 `TrendPulseLive`, 로그 `data\gdelt_live\logs\`).
 - `python app_gkg.py --demo`는 화면 확인용 가짜 데이터다(DEMO 배너).

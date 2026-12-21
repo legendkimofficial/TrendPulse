@@ -32,7 +32,7 @@ because of its age. The guard file stays on disk; the OS releases its lock when 
 
 Writes experiments/results/gkg/live/live_update_<UTC time>.json. At the end (unless --no-cards)
 the en state is turned into dashboard cards (trendpulse/gkg_cards.py: event grouping, Google News
-Korea period search of at most --recheck-max events -> 보도 추정 / 미보도 추정; the ko stream is
+Korea period search of at most --recheck-max events (default 0 = off) -> 보도 추정 / 미보도 추정; the ko stream is
 collected for reproducing the evaluation only and is not used by the cards; with
 UPSTAGE_API_KEY set and no --no-llm, Solar Korean search terms for the recheck and Korean card
 summaries, trendpulse/gkg_llm.py, at most 50 calls each per run), the en state
@@ -408,7 +408,7 @@ def update_stream(name: str, out: str, latest: datetime, *, init_start: datetime
         stream.close()
 
 
-def write_cards(out: str, reports: dict, recheck_max: int = 50, now: float | None = None, llm=None) -> dict:
+def write_cards(out: str, reports: dict, recheck_max: int = 0, now: float | None = None, llm=None) -> dict:
     """Build cards from the saved en / ko states and the tab snapshot from the en state
     (trendpulse/gkg_live_snapshot.py), and write cards.json, snapshot.json and status.json
     atomically. A failure here is recorded in status.json; the engine states are already saved.
@@ -468,7 +468,16 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def main() -> int:
+RECHECK_WARNING = ("[warning] --recheck-max > 0: news.google.com robots.txt·Google 약관상 "
+                   "자동 접근 금지 소지가 있음 (Google News RSS automated access may be disallowed)")
+
+
+def recheck_warning(recheck_max: int) -> str | None:
+    """Warning text when Google News rechecks are enabled, else None."""
+    return RECHECK_WARNING if recheck_max > 0 else None
+
+
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join("data", "gdelt_live"))
     ap.add_argument("--init-start", help="YYYY-MM-DD: first slot for a stream that has no state yet")
@@ -478,9 +487,17 @@ def main() -> int:
     ap.add_argument("--streams", default="en,ko")
     ap.add_argument("--results", default=os.path.join("experiments", "results", "gkg", "live"))
     ap.add_argument("--no-cards", action="store_true", help="skip cards.json / snapshot.json / status.json")
-    ap.add_argument("--recheck-max", type=int, default=50, help="Google News rechecks per run (0 = none)")
+    ap.add_argument("--recheck-max", type=int, default=0,
+                    help="Google News rechecks per run (default 0 = none; >0 prints a robots.txt/terms warning)")
     ap.add_argument("--no-llm", action="store_true", help="no Solar terms / summaries (Wikidata terms, offline summaries)")
-    args = ap.parse_args()
+    return ap
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    warn = recheck_warning(args.recheck_max)
+    if warn:
+        print(warn, file=sys.stderr)
 
     init = None
     if args.init_start:
