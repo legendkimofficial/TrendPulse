@@ -30,6 +30,7 @@ GDELT가 15분마다 새 GKG 파일을 올린다. 갱신 1회(`scripts/gkg_live_
    │   LLM 없음/실패 → Wikidata 한국어 표기 (gkg_recheck.KoreanTerms)
    ▼
  [6 Google 뉴스 확인] trendpulse/gkg_recheck.py  (한국판 RSS, 급부상 -24h ~ +7일, 1건 이상 → 보도 추정)
+                       기본값 꺼짐(--recheck-max 0): 평가 기간 10-31~12-01에만 자동 조회
    ▼
  [7 카드] trendpulse/gkg_cards.py → cards.json, status.json
           trendpulse/gkg_live_snapshot.py → snapshot.json (신규 이슈·반짝·꾸준 탭, 근거 기사)
@@ -52,7 +53,7 @@ GDELT가 15분마다 새 GKG 파일을 올린다. 갱신 1회(`scripts/gkg_live_
 | 사건 묶기 | `trendpulse/gkg_gap.py` | 두 키의 급부상 시각 차가 6시간 이하이고, 각 키의 급부상 후 24시간 기사 URL 집합 Jaccard가 0.3 이상이면 연결. union-find로 묶음 (event_grouping) |
 | 카드 대상 | `trendpulse/gkg_cards.py` | 급부상이 최근 8일 안인 사건(CARD_DAYS). 해외 기사·매체 수는 급부상 후 24시간 기준. 화면 기본 필터는 해외 매체 50곳 이상 (`live_rules_posthoc_v1.yaml` screen_default_N) |
 | LLM 검색어 | `trendpulse/gkg_llm.py` | 대표 제목 5개(시간순, URL·제목 중복 제외). 검색어 1~3개, 한글 포함, 40자 이하. 프롬프트 terms-3: 대문자 영문 약어 2~5자만 허용, 한 단어·일반어 검색어는 버림 (`live_rules_posthoc_v3_service.yaml`). 검색어와 카드 요약 각각 실행당 호출 50회, 150초, 연속 실패 3회면 해당 작업 중단 |
-| Google 뉴스 확인 | `trendpulse/gkg_recheck.py` | `news.google.com/rss/search`, hl=ko·gl=KR. 기간: 급부상 −24시간 ~ +7일(pubDate로 정확히 거름). 검색어마다 따옴표 없이 검색한 뒤 합집합. 1건 이상이면 보도 추정. 기본 실행당 50개 사건(`--recheck-max`). 검색 기간이 끝나기 전에 0건이었던 캐시는 6시간이 지나면 재확인 대상(LLM·Wikidata 모두 적용) |
+| Google 뉴스 확인 | `trendpulse/gkg_recheck.py` | `news.google.com/rss/search`, hl=ko·gl=KR. 기간: 급부상 −24시간 ~ +7일(pubDate로 정확히 거름). 검색어마다 따옴표 없이 검색한 뒤 합집합. 1건 이상이면 보도 추정. 평가 기간(2026-10-31~12-01)에만 자동 조회했다. 이후 robots.txt·약관상 자동 접근이 금지됨을 확인해 기본값을 껐다(`--recheck-max 0`). 켜면(`--recheck-max N`) 경고를 출력하고 실행당 N개 사건을 조회한다. 끈 상태의 새 사건은 '확인 중'으로 남는다. 검색 기간이 끝나기 전에 0건이었던 캐시는 6시간이 지나면 재확인 대상(LLM·Wikidata 모두 적용) |
 | 카드 상태 | `gkg_cards.korean_status` | 보도 추정 / 미보도 추정 / 확인 실패 / 확인 중. Wikidata 영어 이름 검색(한국어 표기 없음)은 판정하지 않고 '확인 중' |
 | 카드 요약 | `gkg_llm.card_summary` | 한국어 제목 1줄 + 요약 2줄. 줄마다 제목 번호 인용 필수. 틀리면 오프라인 요약 |
 | 카드 표시 (1.0) | `trendpulse/gkg_card_view.py` | 서버가 카드를 보낼 때만 덧붙인다(파일은 그대로). 사건 제목(LLM 제목 또는 가장 많은 매체가 실은 제목), 같은 사건일 수 있는 카드(이름 포함 관계나 같은 근거 URL, 72시간 이내), 근거 경고(한 사이트·서로 다른 제목·이름 없음). 카드 수·판정은 바꾸지 않음 |
@@ -66,7 +67,7 @@ GDELT가 15분마다 새 GKG 파일을 올린다. 갱신 1회(`scripts/gkg_live_
 `LLM_PROVIDER`를 지정하면 그 공급자만 사용한다. 수집기는 검색어와 요약을 만들고, 화면 서버는 질문과 알림 조건 해석, 선택한 사이트 분석에 모델을 쓴다.
 이미 저장된 카드의 생성 모델과 현재 질문에 답하는 모델은 다를 수 있다.
 
-- `--no-llm`은 해당 갱신의 모델 호출을 끈다. Wikidata나 Google 뉴스 조회는 남는다. `--recheck-max 0`은 한국 보도 재확인을 건너뛴다.
+- `--no-llm`은 해당 갱신의 모델 호출을 끈다. Wikidata 조회는 남는다. Google 뉴스 재확인은 기본으로 꺼져 있다(`--recheck-max 0`). 0보다 크게 주면 robots.txt·약관 경고를 출력하고 조회한다.
 - `--no-cards`는 엔진만 갱신하고 화면 결과 세 파일은 쓰지 않는다. 백필은 따라잡기 중에 이 옵션을 쓰고 마지막 갱신에서 카드를 만든다.
 - 검색어·요약 캐시와 요청 로그는 `data/gdelt_live/llm/`에 둔다. 캐시 키는 프롬프트 버전과 사건 정보에 기반하며 요약에는 제목 해시도 들어간다. 공급자만 바꿔도 기존 캐시를 재사용할 수 있다.
 
@@ -170,7 +171,7 @@ python scripts/gkg_eval_v3.py rescore
 
 모두 같으면 표를 출력하고 종료 코드 0으로 끝난다. 다르면 `MISMATCH`와 그 항목을 출력하고 1로 끝난다.
 `score` 단계는 한 번만 채점한다는 규칙 때문에 결과 파일이 있으면 실행을 거부하므로, 재현에는 `rescore`를 쓴다.
-Google 뉴스 검색 자체를 다시 하는 `search` 단계는 결과가 시점마다 달라질 수 있어 재현 대상이 아니다.
+Google 뉴스 검색 자체를 다시 하는 `search` 단계는 결과가 시점마다 달라질 수 있어 재현 대상이 아니다. 또한 robots.txt·약관상 자동 접근이 금지되므로 다시 실행하지 않는다. 재현은 저장된 결과로 하는 `rescore`만 쓴다.
 
 ## 8. 화면 API와 알림 동작
 
