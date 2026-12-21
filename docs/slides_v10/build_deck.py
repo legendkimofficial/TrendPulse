@@ -328,6 +328,7 @@ for i, (v, l) in enumerate([("44분", "30일 백필 소요 시간"), ("272만", 
     x = 0.95 + i * 3.0
     text(s, x, 5.05, 2.8, 0.7, v, size=30, color=PURPLE_INK, bold=True)
     text(s, x, 5.8, 2.8, 0.5, l, size=13, color=INK2)
+text(s, 0.6, 6.65, 12.1, 0.35, "* Google 뉴스 자동 조회는 평가 기간(2026-10-31 ~ 12-01)의 기록이다. robots.txt·약관 문제로 현재는 기본값을 껐다.", size=11, color=MUTED)
 
 # ---------------------------------------------------------------- 8 live screen
 s = content_slide(8, "07  실시간 화면", "해외에서 뜬 사건과 한국 보도 여부를 한 화면에",
@@ -422,7 +423,7 @@ text(s, 1.0, 4.35, 4.8, 1.9, ["사람 검증 결과: 실제 공백이 아니라"
                              "→ 사전 등록과 사람 검증이 오판을 막았다"], size=14, color=DARK_TEXT, spacing=3)
 limits = [("표본이 작다", "사람 판정 29건, 주요 표본의 '미보도'는 2건뿐", ORANGE),
           ("사후 규칙", "v2·v3는 데이터를 본 뒤 정했다. 서비스용 terms-3은 미채점", ORANGE),
-          ("외부 검색 의존", "Google 뉴스 RSS는 비공식이며 시점마다 결과가 다르다", PURPLE),
+          ("Google 뉴스 자동 조회", "평가 기간 기록. robots.txt·약관 문제로 현재 중단", PURPLE),
           ("개체 추출 잡음", "GKG 본문 개체는 주변 인물·오추출이 섞인다 (1.0에서 표시로 완화)", PURPLE),
           ("HuffPost 희소 구간", "2018년 이후 하루 약 5건, 근거가 얇다", MUTED)]
 for i, (t, d, c) in enumerate(limits):
@@ -433,15 +434,15 @@ for i, (t, d, c) in enumerate(limits):
 
 # ---------------------------------------------------------------- 12 reproducibility
 s = content_slide(12, "11  재현성", "README대로 처음부터 실행하면 같은 결과가 나온다",
-    "테스트 515개 중 512개가 통과했고, 수집 원본이 필요한 3개는 건너뛰었습니다. "
+    "테스트 516개 중 513개가 통과했고, 수집 원본이 필요한 3개는 건너뛰었습니다. "
     "저장해 둔 검색 결과로 다시 채점해도 점수는 같았습니다.")
 box(s, 0.6, 1.75, 7.2, 3.6, DARK)
 code = [("$ python -m venv .venv", DARK_MUTED), ("$ python -m pip install -r requirements.txt", DARK_MUTED), ("", DARK_MUTED),
-        ("$ python -m unittest discover -s tests -t .", WHITE), ("  Ran 515 tests ... OK (skipped=3)", "8FE3BF"), ("", DARK_MUTED),
+        ("$ python -m unittest discover -s tests -t .", WHITE), ("  Ran 516 tests ... OK (skipped=3)", "8FE3BF"), ("", DARK_MUTED),
         ("$ python scripts/gkg_eval_v3.py rescore", WHITE), ("  OK: identical to eval_v3_2026-12-01.json", "8FE3BF"), ("", DARK_MUTED),
         ("$ python app_gkg.py --frozen", WHITE), ("  → http://127.0.0.1:5002", "8FE3BF")]
 text(s, 0.95, 2.0, 6.6, 4.3, [[(t, {"color": c})] for t, c in code], size=14, font=MONO)
-checks = [("테스트 512 / 515 통과", "3개는 실시간 원본 데이터가 필요해 건너뜀"),
+checks = [("테스트 513 / 516 통과", "3개는 실시간 원본 데이터가 필요해 건너뜀"),
           ("평가 재채점 일치", "저장된 검색 결과로 v3 점수를 다시 계산"),
           ("네트워크·API 키 불필요", "고정 스냅샷: 카드 66 · 미보도 추정 15"),
           ("무작위성 시드 고정", "결과 JSON에 명령·입력 해시 기록")]
