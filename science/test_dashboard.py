@@ -1,5 +1,7 @@
 import json
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -107,6 +109,42 @@ class ScienceDashboardTests(unittest.TestCase):
                 self.assertEqual(result["stats"]["change_pp"], detail["stats"]["change_pp"])
                 with client.get("/static/dashboard.js") as asset:
                     self.assertEqual(asset.status_code, 200)
+
+    def test_dashboard_key_stays_in_one_app_instance(self):
+        work = self.view.evidence(FIELD, TERM)[0]["work_id"]
+        from unittest.mock import Mock
+        transport = Mock(side_effect=[tool_message(), final_message(TERM, work)])
+        app = create_app(self.snapshot, demo=True, transport=transport)
+        args = {"field": FIELD, "term": TERM, "snapshot_id": self.view.snapshot["snapshot_id"]}
+        with app.test_client() as client:
+            rejected = client.post("/api/science/solar-key", json={"key": "stub"},
+                                   headers={"Origin": "https://example.org"})
+            self.assertEqual(rejected.status_code, 403)
+            result = client.post("/api/science/solar-key", json={"key": "stub"})
+            self.assertEqual(result.get_json(), {"solar_configured": True})
+            self.assertEqual(result.headers["Cache-Control"], "no-store")
+            self.assertEqual(client.post("/api/science/assess", json=args).get_json()["mode"], "solar")
+            self.assertEqual(transport.call_args.args[1], "stub")
+            self.assertTrue(client.get("/api/science").get_json()["solar_configured"])
+            client.post("/api/science/solar-key", json={"key": ""})
+            self.assertEqual(client.post("/api/science/assess", json=args).get_json()["mode"], "offline")
+        with create_app(self.snapshot, demo=True).test_client() as client:
+            self.assertFalse(client.get("/api/science").get_json()["solar_configured"])
+
+    def test_separate_collector_output_is_discovered_after_publication(self):
+        with TemporaryDirectory() as root:
+            directory = Path(root) / "run-20260115"
+            directory.mkdir()
+            as_of = "2026-01-16T00:00:00+00:00"
+            (directory / "snapshot.json").write_text(json.dumps({**self.snapshot, "as_of": as_of}))
+            with create_app(self.snapshot, latest_dir=Path(root)).test_client() as client:
+                initial = client.get("/api/science").get_json()
+                self.assertNotEqual(initial["as_of"], as_of)
+                (directory / "surges.json").write_text("{}")
+                self.assertEqual(client.get("/api/science").get_json()["as_of"], as_of)
+                stale = client.get("/api/science/topic", query_string={
+                    "snapshot_id": initial["snapshot_id"], "field": FIELD, "term": TERM})
+                self.assertEqual(stale.status_code, 409)
 
     def test_gapped_snapshot_has_no_candidates(self):
         with create_app({**self.snapshot, "status": "collection_gap", "works": [],

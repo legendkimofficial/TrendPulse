@@ -172,9 +172,9 @@ class Assessment:
 
 
 def assess(view: ScienceView, field: str, term: str, question: str = "",
-           *, transport=None) -> dict:
+           *, transport=None, api_key: str | None = None) -> dict:
     assessment = Assessment(view, field, term)
-    key = os.environ.get("UPSTAGE_API_KEY", "").strip()
+    key = (os.environ.get("UPSTAGE_API_KEY", "") if api_key is None else api_key).strip()
     if not key:
         return assessment.fallback()
     model = os.environ.get("UPSTAGE_MODEL", DEFAULT_MODEL)

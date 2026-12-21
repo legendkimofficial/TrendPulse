@@ -64,3 +64,6 @@ figure { margin: 18px 0 0; }
   .layout { grid-template-columns: 1fr; }
   .panel { padding: 15px; }
 }
+#solar-key { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; font-size: .84rem; }
+#solar-key input { max-width: 100%; }
+#solar-key button { background: white; color: var(--blue); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }

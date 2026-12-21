@@ -19,6 +19,13 @@
     <div><p class="kicker">RESEARCH MONITOR</p><h1>과학 연구 급상승</h1><p id="window"></p></div>
     <div class="sources" id="sources" aria-label="수집 상태"></div>
   </section>
+  <form id="solar-key">
+    <label for="api-key">Solar API 키</label>
+    <input id="api-key" type="password" autocomplete="off" maxlength="512">
+    <button type="submit">연결</button>
+    <button id="disconnect" type="button">연결 해제</button>
+    <span id="key-status" role="status"></span>
+  </form>
   <p id="notice" class="notice" role="status" hidden></p>
   <section id="dashboard" class="layout" hidden>
     <div class="panel list">

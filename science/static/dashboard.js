@@ -101,7 +101,7 @@ async function showTopic(field, term, button) {
   for (const row of get("rows").querySelectorAll("tr")) row.classList.remove("selected");
   button.closest("tr").classList.add("selected");
   try {
-    const topic = await json(`/api/science/topic?${new URLSearchParams({ field, term })}`);
+    const topic = await json(`/api/science/topic?${new URLSearchParams({ field, term, snapshot_id: state.snapshot_id })}`);
     if (generation !== serial) return;
     current = { field, term };
     get("topic").textContent = term;
@@ -191,7 +191,7 @@ get("ask").addEventListener("submit", async (event) => {
 (async () => {
   try {
     state = await json("/api/science");
-    get("mode").textContent = state.solar_configured ? "Solar 연결 설정됨" : "오프라인 평가";
+    get("mode").textContent = state.solar_configured ? "Solar 키 입력됨" : "평가 대기 · 오프라인 가능";
     get("window").textContent = `${state.start} — ${state.end} UTC · ${state.config.short_half_life_days}/${state.config.long_half_life_days}일 반감기`;
     for (const [source, coverage] of Object.entries(state.coverage)) {
       get("sources").append(node("span", `${sourceNames[source] || source} · ${labels[coverage.status] || coverage.status}`));
@@ -213,3 +213,27 @@ get("ask").addEventListener("submit", async (event) => {
     showNotice(error.message);
   }
 })();
+
+async function setKey(key) {
+  try {
+    const result = await json("/api/science/solar-key", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key })
+    });
+    get("mode").textContent = result.solar_configured ? "Solar 키 입력됨" : "평가 대기 · 오프라인 가능";
+    get("key-status").textContent = result.solar_configured
+      ? "이번 실행에만 사용합니다." : "키 연결을 해제했습니다.";
+  } catch (error) {
+    get("key-status").textContent = error.message;
+  }
+}
+get("solar-key").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = get("api-key");
+  if (input.value.trim()) setKey(input.value);
+  input.value = "";
+});
+get("disconnect").addEventListener("click", () => {
+  get("api-key").value = "";
+  setKey("");
+});

@@ -116,7 +116,7 @@ python -m science.dashboard --snapshot science/validation/2026-12-21/snapshot.js
 
 Open `http://127.0.0.1:5003`. Demo mode uses fictional works and labels the data as synthetic. Pass the output of `science.pipeline run` as `--snapshot` to display collected research.
 
-Set `UPSTAGE_API_KEY` in the environment before starting the server to use Solar. The default model is `solar-pro-4`, configurable with `UPSTAGE_MODEL`. Solar calls read-only tools for the selected field to list candidates, fetch measured statistics, and find dated evidence. Evidence includes titles, up to 600 characters of an available abstract, stable work IDs, and source links. Use only source material cleared for the intended API transfer when creating a snapshot.
+Enter the Solar API key in the local dashboard. The server keeps it in memory until disconnect or process exit. The evaluation CLI reads `UPSTAGE_API_KEY` from its environment. The default model is `solar-pro-4`, configurable with `UPSTAGE_MODEL`. Solar calls read-only tools for the selected field to list candidates, fetch measured statistics, and find dated evidence. Evidence includes titles, up to 600 characters of an available abstract, stable work IDs, and source links. Use only source material cleared for the intended API transfer when creating a snapshot.
 
 The application validates that the model looked up each proposed term and that citations belong to the works it retrieved. Grouped terms must share recorded evidence with the selected term. A hot-topic verdict needs a positive, eligible signal and a recent citation. The page renders measured counts and scores from the snapshot. Missing credentials use the offline rule-based assessment. API failures and invalid answers use an explicitly labeled offline fallback.
 
@@ -131,3 +131,17 @@ python -m unittest discover
 ```
 
 For real data, use a JSON object with the exact `snapshot_id` and a `cases` array. Each review contains a `field`, `term`, and `expected` verdict (`hot_topic`, `watch`, or `insufficient_evidence`). Freeze the review labels before invoking Solar. The result tracks unavailable candidates, verdict mismatches, hot-topic matches, false positives, and misses. Inspect response modes before reporting model quality. Offline and synthetic evaluations exercise the pipeline and can be repeated locally.
+
+
+### Independent collection and session credentials
+
+Run these in separate terminals from the repository root.
+
+```sh
+python -m science.collector --output-root data/processed/science/history --interval-minutes 60
+python -m science.dashboard --latest-dir data/processed/science/history
+```
+
+The collector uses the existing 14-day pipeline, preserves each run, and continues when the dashboard terminates. Use `--once` to perform one collection from an external scheduler. The collector needs its own running host. An OpenAlex credential, when available, is configured independently.
+
+Reload the dashboard to open the latest published run. The results keep their collection time and snapshot ID, including runs with incomplete coverage. Candidates await assessment until a user requests it. The dashboard binds to loopback. Saving a key in the form only changes that server process's memory. Browser reloads reuse that key, and restarting the server requires re-entry. Disconnect clears the key for subsequent requests.
