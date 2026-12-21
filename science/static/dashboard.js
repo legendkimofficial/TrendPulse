@@ -197,6 +197,10 @@ get("ask").addEventListener("submit", async (event) => {
       get("sources").append(node("span", `${sourceNames[source] || source} · ${labels[coverage.status] || coverage.status}`));
     }
     if (state.demo) showNotice("시연용 합성 자료입니다. 실제 과학 동향을 나타내지 않습니다.");
+    const latest = state.latest_collection;
+    if (latest && latest.snapshot_id !== state.snapshot_id) {
+      showNotice(`최근 수집 ${latest.as_of} · ${labels[latest.status] || latest.status}. 화면은 이전 유효 스냅샷 ${state.as_of}을 표시합니다.`);
+    }
     const fields = Object.keys(state.fields);
     if (!fields.length) {
       showNotice(labels[state.status] || "이 스냅샷에서 표시할 분야가 없습니다.");
