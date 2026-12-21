@@ -41,3 +41,24 @@ The dashboard replays a fictional 112-work, two-field corpus through the same sn
 Controlled Solar tests used a simulated Upstage transport. They checked tool calls and argument scope, grouping related terms with shared work IDs, rejecting fabricated citations, and falling back after API or validation failure. The latest full suite ran **88 tests**.
 
 Chromium checks at **1280 px and 375 px** exercised the field filter, ranking switch, 14-day chart, evidence panel, and offline assessment with no page errors. The committed collection snapshot rendered its collection-gap notice and disabled candidate browsing. A live Solar run needs configured Upstage credentials, which were unavailable. Real-data model quality also requires an eligible research snapshot and independently reviewed labels.
+
+## Windows collection follow-up
+
+The following observations come from the operator's PowerShell transcript. The run files remain on the operator's PC.
+
+| Source | Records received in the full-window attempt | Reported outcome |
+|---|---:|---|
+| arXiv | 10,000 | Incomplete after HTTP 500 |
+| Europe PMC | 9,600 | Incomplete after a connection timeout |
+| OpenAlex | 200 | Incomplete after HTTP 401 |
+
+The collector ran from the repository root and wrote run `run-20261221T061753257066Z` under `data/processed/science/history`. It returned exit code 1 with `collection_gap` and zero eligible research works. Each source had returned records, but none completed the full comparison window.
+
+A separate arXiv query covering December 7–8, 2026 UTC returned `complete` with **3,722 records**. The local batch was written to `data/processed/science/arxiv-20261207-08.json`. The remaining dates, a complete real-data snapshot, candidate evidence, and an authenticated Solar assessment still require verification. The successful short query supports date partitioning as a recovery strategy. The error transcript does not establish a provider-wide pagination limit.
+
+### Completion criteria
+
+1. Collect the remaining dates in short batches and combine successful batches into one eligible 14-day snapshot. Record any coverage exclusions and preserve the manifests.
+2. Reproduce at least one real surge. Check the recent and previous counts, decayed score, and cited work IDs against the snapshot.
+3. Verify one authenticated Solar response on that snapshot. Record the response mode, tool calls, and citation validation. Use independently reviewed examples for a model-quality claim.
+4. For repeated operation, partition collection automatically, retain successful date ranges, retry missing ranges, and show progress by source and date. An incomplete run should remain visible while the dashboard can still open the last eligible snapshot.
