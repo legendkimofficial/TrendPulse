@@ -1,0 +1,17 @@
+{
+  "as_of": "2026-12-21T03:04:37.980734+00:00",
+  "config": {
+    "age_reference_utc_date": "2026-12-20",
+    "long_half_life_days": 7,
+    "min_recent_works": 3,
+    "ranking_limit": 10,
+    "short_half_life_days": 3
+  },
+  "end": "2026-12-20",
+  "fields": {},
+  "recent_start": "2026-12-14",
+  "snapshot_id": "sha256:5b0b7f911271a7d2de5869b4dc104b17db267adb38dee90ad6a2780a3f3fdc63",
+  "sources": [],
+  "start": "2026-12-07",
+  "status": "collection_gap"
+}

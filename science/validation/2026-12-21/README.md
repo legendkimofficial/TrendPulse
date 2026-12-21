@@ -1,0 +1,35 @@
+# Science pipeline validation
+
+The live collection queried December 7–20, 2026 UTC. The snapshot and reports in this directory share the cutoff recorded inside each file. The results cover attempts that returned a manifest before that cutoff. The status is `collection_gap`. No provider demonstrated complete retrieval across the full 14 days, so the live snapshot has no eligible research works and the surge report has no ranked fields. The partial samples establish that some API responses could be parsed.
+
+| Source | Live evidence captured | Collection outcome |
+|---|---|---|
+| arXiv | 14,400 rows across overlapping attempts and 10,000 distinct normalized source records. The monitored request initially reported 18,696 results. | One attempt returned HTTP 500 after retrieving 10,000 rows, one observed the reported total change from 18,696 to 18,944 on page 22, and shorter retries timed out. |
+| Europe PMC | Three pages with 600 normalized records out of 46,172 reported results. | The bounded diagnostic stopped at page three. The short full-window retry timed out on the initial page. |
+| OpenAlex | No records or result total were received. | The first attempt returned HTTP 429. The short retry timed out. No OpenAlex API key was configured for these attempts. |
+
+The counts and coverage rates are in [quality.md](quality.md) and the page/retry audit is in [quality.json](quality.json). The date, abstract, and source URL percentages describe the collected sample. No cross-source identifier match was found in the saved partial samples. OpenAlex's incremental contribution and live candidate scores remain unmeasured.
+
+## Controlled verification
+
+`python -m unittest discover` ran 81 tests.
+
+The controlled material-science fixture has 12 eligible works in each week. A duplicate record from another source is attached to the same canonical work. The fixture produces the following scores at the default 3-day and 7-day half-lives.
+
+| Term | Previous seven days | Recent seven days | Short weighted share | Long weighted share | Decayed change |
+|---|---:|---:|---:|---:|---:|
+| `co2` | 0/12 | 3/12 | 20.8607% | 16.6667% | +4.1940 pp |
+| `quasiparticle` | 6/12 | 6/12 | 50.0000% | 50.0000% | 0 pp |
+| `graphene` | 3/12 | 0/12 | 4.1393% | 8.3333% | −4.1940 pp |
+
+The raw-count ranking puts `quasiparticle` first. The decayed ranking includes `co2` and its three supporting synthetic works. Tests also verify deterministic tie ordering, field isolation, count denominators, version and cross-source duplicate handling, cutoff replay, provider count drift, retry auditing, and distinction among collection gaps, zero-result searches, and insufficient samples.
+
+## Reproduce the collection
+
+Run from the repository root. Use a fresh output directory for each attempt.
+
+```sh
+python -m science.pipeline run --start 2026-12-07 --end 2026-12-20 --timeout 15 --output-dir data/processed/science/stage12-next
+```
+
+If an arXiv offset query fails at a high offset, collect smaller disjoint ranges using `collect --source arxiv --start … --end …`, then supply those batches with the Europe PMC and OpenAlex batches to `snapshot`. To recheck OpenAlex access, configure the account's `OPENALEX_API_KEY` in the shell environment. See the [pipeline commands](../../SCIENCE_DATASET_SELECTION.md#live-collection-quality-and-decayed-surges) for rebuilding quality and candidate outputs against a saved snapshot. The repository includes the compact validation reports and excludes raw response records.

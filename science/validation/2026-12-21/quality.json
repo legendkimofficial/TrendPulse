@@ -1,0 +1,828 @@
+{
+  "as_of": "2026-12-21T03:04:37.980734+00:00",
+  "cross_source_example": null,
+  "openalex_comparison_sources": [],
+  "openalex_exclusive_by_field": {
+    "chemistry": null,
+    "environmental-science": null,
+    "materials-science": null
+  },
+  "partial_exact_overlap_example": null,
+  "snapshot_id": "sha256:5b0b7f911271a7d2de5869b4dc104b17db267adb38dee90ad6a2780a3f3fdc63",
+  "sources": {
+    "arxiv": {
+      "abstract": {
+        "count": 10000,
+        "rate": 1.0
+      },
+      "attempts": [
+        {
+          "discarded": 0,
+          "end": "2026-12-20",
+          "error": "arxiv reported total changed during pagination",
+          "normalized_count": 4400,
+          "observed_at": "2026-12-21T03:02:28.876798+00:00",
+          "pages": [
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 0,
+              "page": 1,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 200,
+              "page": 2,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 400,
+              "page": 3,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 600,
+              "page": 4,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 800,
+              "page": 5,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 1000,
+              "page": 6,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 1200,
+              "page": 7,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 1400,
+              "page": 8,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 1600,
+              "page": 9,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                },
+                {
+                  "attempt": 2,
+                  "status": "ok"
+                }
+              ],
+              "offset": 1800,
+              "page": 10,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 2000,
+              "page": 11,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 2200,
+              "page": 12,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 2400,
+              "page": 13,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 2600,
+              "page": 14,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 2800,
+              "page": 15,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 3000,
+              "page": 16,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 3200,
+              "page": 17,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 3400,
+              "page": 18,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 3600,
+              "page": 19,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 3800,
+              "page": 20,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 4000,
+              "page": 21,
+              "received": 200,
+              "reported_total": 18696,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                },
+                {
+                  "attempt": 2,
+                  "status": "ok"
+                }
+              ],
+              "offset": 4200,
+              "page": 22,
+              "received": 200,
+              "reported_total": 18944,
+              "status": "incomplete"
+            }
+          ],
+          "repeated_record_ids": 0,
+          "reported_total": 18696,
+          "request": {
+            "max_pages": 2000,
+            "parameters": {
+              "max_results": 200,
+              "search_query": "submittedDate:[202612070000 TO 202612202359] AND (cat:astro-ph.* OR cat:cond-mat.* OR cat:cs.* OR cat:eess.* OR cat:gr-qc OR cat:hep-ex OR cat:hep-lat OR cat:hep-ph OR cat:hep-th OR cat:math.* OR cat:math-ph OR cat:nlin.* OR cat:nucl-ex OR cat:nucl-th OR cat:physics.* OR cat:q-bio.* OR cat:quant-ph OR cat:stat.*)",
+              "sortBy": "submittedDate",
+              "sortOrder": "ascending"
+            },
+            "timeout_seconds": 10.0,
+            "url": "https://export.arxiv.org/api/query"
+          },
+          "scanned": 4400,
+          "source": "arxiv",
+          "start": "2026-12-07",
+          "started_at": "2026-12-21T02:57:54.266106+00:00",
+          "status": "incomplete"
+        },
+        {
+          "discarded": 0,
+          "end": "2026-12-20",
+          "error": "TimeoutError connecting to https://export.arxiv.org/api/query",
+          "normalized_count": 0,
+          "observed_at": "2026-12-21T03:02:32.475400+00:00",
+          "pages": [
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                },
+                {
+                  "attempt": 2,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                },
+                {
+                  "attempt": 3,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                }
+              ],
+              "offset": 0,
+              "page": 1,
+              "status": "incomplete"
+            }
+          ],
+          "repeated_record_ids": 0,
+          "reported_total": null,
+          "request": {
+            "max_pages": 2000,
+            "parameters": {
+              "max_results": 200,
+              "search_query": "submittedDate:[202612070000 TO 202612202359] AND (cat:astro-ph.* OR cat:cond-mat.* OR cat:cs.* OR cat:eess.* OR cat:gr-qc OR cat:hep-ex OR cat:hep-lat OR cat:hep-ph OR cat:hep-th OR cat:math.* OR cat:math-ph OR cat:nlin.* OR cat:nucl-ex OR cat:nucl-th OR cat:physics.* OR cat:q-bio.* OR cat:quant-ph OR cat:stat.*)",
+              "sortBy": "submittedDate",
+              "sortOrder": "ascending"
+            },
+            "timeout_seconds": 3.0,
+            "url": "https://export.arxiv.org/api/query"
+          },
+          "scanned": 0,
+          "source": "arxiv",
+          "start": "2026-12-07",
+          "started_at": "2026-12-21T03:02:14.454729+00:00",
+          "status": "incomplete"
+        },
+        {
+          "discarded": 0,
+          "end": "2026-12-20",
+          "error": "HTTP 500 from https://export.arxiv.org/api/query",
+          "observed_at": "2026-12-21T03:03:40.707282+00:00",
+          "scanned": 10000,
+          "source": "arxiv",
+          "start": "2026-12-07",
+          "status": "incomplete"
+        }
+      ],
+      "day_precision": {
+        "count": 10000,
+        "rate": 1.0
+      },
+      "detail_scope": "partial_records_only",
+      "eligible_source_records": 0,
+      "excluded_reason": "collection_gap",
+      "exclusive_works": 0,
+      "fields": {
+        "astronomy": {
+          "abstract": {
+            "count": 489,
+            "rate": 1.0
+          },
+          "day_precision": {
+            "count": 489,
+            "rate": 1.0
+          },
+          "eligible_source_records": 0,
+          "exclusive_works": 0,
+          "normalized_records": 489,
+          "source_url": {
+            "count": 489,
+            "rate": 1.0
+          },
+          "unique_works": 0
+        },
+        "biomedicine": {
+          "abstract": {
+            "count": 62,
+            "rate": 1.0
+          },
+          "day_precision": {
+            "count": 62,
+            "rate": 1.0
+          },
+          "eligible_source_records": 0,
+          "exclusive_works": 0,
+          "normalized_records": 62,
+          "source_url": {
+            "count": 62,
+            "rate": 1.0
+          },
+          "unique_works": 0
+        },
+        "computing-and-statistics": {
+          "abstract": {
+            "count": 5116,
+            "rate": 1.0
+          },
+          "day_precision": {
+            "count": 5116,
+            "rate": 1.0
+          },
+          "eligible_source_records": 0,
+          "exclusive_works": 0,
+          "normalized_records": 5116,
+          "source_url": {
+            "count": 5116,
+            "rate": 1.0
+          },
+          "unique_works": 0
+        },
+        "materials-science": {
+          "abstract": {
+            "count": 185,
+            "rate": 1.0
+          },
+          "day_precision": {
+            "count": 185,
+            "rate": 1.0
+          },
+          "eligible_source_records": 0,
+          "exclusive_works": 0,
+          "normalized_records": 185,
+          "source_url": {
+            "count": 185,
+            "rate": 1.0
+          },
+          "unique_works": 0
+        },
+        "mathematics": {
+          "abstract": {
+            "count": 2207,
+            "rate": 1.0
+          },
+          "day_precision": {
+            "count": 2207,
+            "rate": 1.0
+          },
+          "eligible_source_records": 0,
+          "exclusive_works": 0,
+          "normalized_records": 2207,
+          "source_url": {
+            "count": 2207,
+            "rate": 1.0
+          },
+          "unique_works": 0
+        },
+        "physics": {
+          "abstract": {
+            "count": 1941,
+            "rate": 1.0
+          },
+          "day_precision": {
+            "count": 1941,
+            "rate": 1.0
+          },
+          "eligible_source_records": 0,
+          "exclusive_works": 0,
+          "normalized_records": 1941,
+          "source_url": {
+            "count": 1941,
+            "rate": 1.0
+          },
+          "unique_works": 0
+        }
+      },
+      "included": false,
+      "missing_days": [
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
+      ],
+      "normalized_records": 10000,
+      "source_url": {
+        "count": 10000,
+        "rate": 1.0
+      },
+      "status": "collection_gap",
+      "unique_works": 0
+    },
+    "europe_pmc": {
+      "abstract": {
+        "count": 599,
+        "rate": 0.9983333333333333
+      },
+      "attempts": [
+        {
+          "discarded": 0,
+          "end": "2026-12-20",
+          "error": "TimeoutError connecting to https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+          "normalized_count": 0,
+          "observed_at": "2026-12-21T03:02:32.475318+00:00",
+          "pages": [
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                },
+                {
+                  "attempt": 2,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                },
+                {
+                  "attempt": 3,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                }
+              ],
+              "offset": 0,
+              "page": 1,
+              "status": "incomplete"
+            }
+          ],
+          "repeated_record_ids": 0,
+          "reported_total": null,
+          "request": {
+            "max_pages": 2000,
+            "parameters": {
+              "format": "json",
+              "pageSize": 200,
+              "query": "FIRST_PDATE:[2026-12-07 TO 2026-12-20] AND (SRC:MED OR SRC:PPR)",
+              "resultType": "core"
+            },
+            "timeout_seconds": 3.0,
+            "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+          },
+          "scanned": 0,
+          "source": "europe_pmc",
+          "start": "2026-12-07",
+          "started_at": "2026-12-21T03:02:14.455645+00:00",
+          "status": "incomplete"
+        },
+        {
+          "discarded": 0,
+          "end": "2026-12-20",
+          "error": "europe_pmc page limit reached before retrieval completed",
+          "normalized_count": 600,
+          "observed_at": "2026-12-21T03:03:50.818462+00:00",
+          "pages": [
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 0,
+              "page": 1,
+              "received": 200,
+              "reported_total": 46172,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 200,
+              "page": 2,
+              "received": 200,
+              "reported_total": 46172,
+              "status": "complete"
+            },
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "status": "ok"
+                }
+              ],
+              "offset": 400,
+              "page": 3,
+              "received": 200,
+              "reported_total": 46172,
+              "status": "complete"
+            }
+          ],
+          "repeated_record_ids": 0,
+          "reported_total": 46172,
+          "request": {
+            "max_pages": 3,
+            "parameters": {
+              "format": "json",
+              "pageSize": 200,
+              "query": "FIRST_PDATE:[2026-12-07 TO 2026-12-20] AND (SRC:MED OR SRC:PPR)",
+              "resultType": "core"
+            },
+            "timeout_seconds": 5.0,
+            "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+          },
+          "scanned": 600,
+          "source": "europe_pmc",
+          "start": "2026-12-07",
+          "started_at": "2026-12-21T03:03:37.382539+00:00",
+          "status": "incomplete"
+        }
+      ],
+      "day_precision": {
+        "count": 600,
+        "rate": 1.0
+      },
+      "detail_scope": "partial_records_only",
+      "eligible_source_records": 0,
+      "excluded_reason": "collection_gap",
+      "exclusive_works": 0,
+      "fields": {
+        "biomedicine": {
+          "abstract": {
+            "count": 599,
+            "rate": 0.9983333333333333
+          },
+          "day_precision": {
+            "count": 600,
+            "rate": 1.0
+          },
+          "eligible_source_records": 0,
+          "exclusive_works": 0,
+          "normalized_records": 600,
+          "source_url": {
+            "count": 600,
+            "rate": 1.0
+          },
+          "unique_works": 0
+        }
+      },
+      "included": false,
+      "missing_days": [
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
+      ],
+      "normalized_records": 600,
+      "source_url": {
+        "count": 600,
+        "rate": 1.0
+      },
+      "status": "collection_gap",
+      "unique_works": 0
+    },
+    "openalex": {
+      "abstract": {
+        "count": 0,
+        "rate": null
+      },
+      "attempts": [
+        {
+          "discarded": 0,
+          "end": "2026-12-20",
+          "error": "HTTP 429 from https://api.openalex.org/works",
+          "observed_at": "2026-12-21T02:56:47.511669+00:00",
+          "scanned": 0,
+          "source": "openalex",
+          "start": "2026-12-07",
+          "status": "incomplete"
+        },
+        {
+          "discarded": 0,
+          "end": "2026-12-20",
+          "error": "TimeoutError connecting to https://api.openalex.org/works",
+          "normalized_count": 0,
+          "observed_at": "2026-12-21T03:02:32.475108+00:00",
+          "pages": [
+            {
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                },
+                {
+                  "attempt": 2,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                },
+                {
+                  "attempt": 3,
+                  "error_type": "TimeoutError",
+                  "status": "network_error"
+                }
+              ],
+              "offset": 0,
+              "page": 1,
+              "status": "incomplete"
+            }
+          ],
+          "repeated_record_ids": 0,
+          "reported_total": null,
+          "request": {
+            "max_pages": 2000,
+            "parameters": {
+              "filter": "from_publication_date:2026-12-07,to_publication_date:2026-12-20,primary_topic.domain.id:1|3|4,type:article|preprint,is_retracted:false",
+              "per_page": 200,
+              "select": "id,doi,title,publication_date,publication_date_precision,primary_topic,abstract_inverted_index,primary_location,locations,type,is_retracted"
+            },
+            "timeout_seconds": 3.0,
+            "url": "https://api.openalex.org/works"
+          },
+          "scanned": 0,
+          "source": "openalex",
+          "start": "2026-12-07",
+          "started_at": "2026-12-21T03:02:14.456374+00:00",
+          "status": "incomplete"
+        }
+      ],
+      "day_precision": {
+        "count": 0,
+        "rate": null
+      },
+      "detail_scope": "partial_records_only",
+      "eligible_source_records": 0,
+      "excluded_reason": "collection_gap",
+      "exclusive_works": 0,
+      "fields": {},
+      "included": false,
+      "missing_days": [
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
+      ],
+      "normalized_records": 0,
+      "source_url": {
+        "count": 0,
+        "rate": null
+      },
+      "status": "collection_gap",
+      "unique_works": 0
+    }
+  },
+  "totals": {
+    "eligible_source_records": 0,
+    "unique_works": 0
+  },
+  "window": {
+    "end": "2026-12-20",
+    "start": "2026-12-07"
+  }
+}

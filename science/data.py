@@ -234,6 +234,9 @@ def build_snapshot(batches: list[dict], end: date, as_of: str, links: tuple[dict
     start = end - timedelta(days=13)
     split = end - timedelta(days=6)
     covered = defaultdict(set)
+    search_hits = Counter()
+    attempted = set()
+    days = {start + timedelta(days=offset) for offset in range(14)}
     latest: dict[tuple[str, str], Record] = {}
     identifiers: dict[tuple[str, str], set[str]] = defaultdict(set)
     first_seen = {}
@@ -247,12 +250,18 @@ def build_snapshot(batches: list[dict], end: date, as_of: str, links: tuple[dict
         source = batch["source"]
         if source not in SOURCES:
             raise ValueError(f"Unsupported research batch: {source}")
-        if batch["status"] == "complete":
-            lo, hi = date.fromisoformat(batch["start"]), date.fromisoformat(batch["end"])
-            covered[source].update(day for offset in range(14)
-                                   if lo <= (day := start + timedelta(days=offset)) <= hi)
-        else:
+        lo, hi = date.fromisoformat(batch["start"]), date.fromisoformat(batch["end"])
+        overlap = {day for day in days if lo <= day <= hi}
+        if overlap:
+            attempted.add(source)
+        if batch["status"] != "complete":
             continue
+        if overlap:
+            covered[source].update(overlap)
+            expected = batch.get("reported_total")
+            search_hits[source] += expected if expected is not None else batch.get(
+                "scanned", len(batch["records"])
+            )
         counts[source] += len(batch["records"])
         raw_counts[source] += batch.get("scanned", len(batch["records"]))
         discarded[source] += batch.get("discarded", 0)
@@ -269,7 +278,19 @@ def build_snapshot(batches: list[dict], end: date, as_of: str, links: tuple[dict
                 latest[key] = record
             elif observed_at == previous.observed_at and previous != record:
                 raise ValueError(f"Conflicting batch records at one cutoff: {key}")
-    active = [source for source in SOURCES if len(covered[source]) == 14]
+    active = [source for source in SOURCES if covered[source] == days]
+    coverage = {}
+    for source in SOURCES:
+        if source in active:
+            status = "complete" if search_hits[source] else "no_results"
+        else:
+            status = "collection_gap" if source in attempted else "not_collected"
+        coverage[source] = {
+            "status": status, "days": len(covered[source]),
+            "missing_days": sorted(day.isoformat() for day in days - covered[source]),
+            "collected_records": counts[source], "scanned": raw_counts[source],
+            "discarded": discarded[source],
+        }
     records = [
         Record(**{**asdict(record), "identifiers": tuple(sorted(identifiers[key]))})
         for key, record in sorted(latest.items()) if record.source in active
@@ -278,7 +299,9 @@ def build_snapshot(batches: list[dict], end: date, as_of: str, links: tuple[dict
     titles = defaultdict(list)
     totals = defaultdict(Counter)
     source_overlap = Counter()
-    active_links = [link for link in links if link["observed_at"] <= as_of]
+    active_links = sorted((link for link in links if link["observed_at"] <= as_of),
+                          key=lambda link: (link["observed_at"], link["left"], link["right"],
+                                            link["evidence_url"]))
     for members in _group(records, [(link["left"], link["right"]) for link in active_links]):
         dated = [r for r in members if r.event_date and r.date_precision == "day"]
         if not dated:
@@ -304,9 +327,7 @@ def build_snapshot(batches: list[dict], end: date, as_of: str, links: tuple[dict
         "as_of": as_of, "start": start.isoformat(), "recent_start": split.isoformat(),
         "end": end.isoformat(), "status": "ready" if active else "collection_gap",
         "active_sources": active, "confirmed_links": active_links,
-        "coverage": {source: {"days": len(covered[source]), "collected_records": counts[source],
-                              "scanned": raw_counts[source], "discarded": discarded[source]}
-                     for source in SOURCES},
+        "coverage": coverage,
         "source_overlap": dict(sorted(source_overlap.items())),
         "field_totals": {field: {"previous": periods["previous"], "recent": periods["recent"]}
                          for field, periods in sorted(totals.items())},

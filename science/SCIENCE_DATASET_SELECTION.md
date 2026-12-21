@@ -77,3 +77,30 @@ python -m science.pipeline archive --input data/raw/eurekalert_2025.jsonl.gz --o
 ```
 
 Run `python -m unittest science.test_pipeline` to verify the parser, pagination, cutoff, duplicate handling, and snapshot command with controlled data. The pipeline produces inputs for Solar evidence tools. The live Solar workflow and dashboard consume these inputs in a subsequent integration step.
+
+## Live collection quality and decayed surges
+
+From the repository root, run the three collectors for the most recent 14 completed UTC days and build a fixed comparison snapshot.
+
+```sh
+python -m science.pipeline run --output-dir data/processed/science/latest
+```
+
+Use `--start` and `--end` to choose a different 14-day window. The default cutoff is the time collection finishes. An explicit `--as-of` excludes any batch observed after that instant. For a historical cutoff, build from batch files already collected by then. The OpenAlex key is sent as an HTTPS authorization header. Collection output includes the public query, reported count, received count, page and retry status, and coverage gaps.
+
+The command writes one JSON batch per source, `snapshot.json`, `quality.json`, `quality.md`, and `surges.json`. A source enters the comparison only after its successful batches cover both weeks. A completed zero-result search, a missing collection, and a field with insufficient sample size have distinct statuses. The OpenAlex contribution is measured against the other sources that completed the same window. The quality report records the providers available for that comparison.
+
+To rebuild the reports separately from saved batches, use the same end date and UTC cutoff.
+
+```sh
+python -m science.pipeline snapshot --end 2026-12-20 --as-of 2026-12-21T04:00:00Z --output data/processed/science/snapshot.json data/processed/science/latest/arxiv.json data/processed/science/latest/europe_pmc.json data/processed/science/latest/openalex.json
+python -m science.pipeline quality --snapshot data/processed/science/snapshot.json --output data/processed/science/quality.json data/processed/science/latest/arxiv.json data/processed/science/latest/europe_pmc.json data/processed/science/latest/openalex.json
+python -m science.pipeline rank --snapshot data/processed/science/snapshot.json --short-half-life 3 --long-half-life 7 --min-recent-works 3 --output data/processed/science/surges.json
+python -m unittest discover
+```
+
+Each unique work contributes its canonical title once. Title terms include unigrams and adjacent bigrams. Unicode normalization preserves scientific expressions such as `CO₂` as `co2`. The title tokenizer maps spelling variants such as `Li ion` and `solid state` to their hyphenated forms. Abstracts and source records stay in the snapshot for evidence retrieval by work ID.
+
+The default half-lives are three and seven days. Each weight is `2^(-age / half_life)`, with age in UTC days from the snapshot end date. For each half-life, divide the total weight of works mentioning a term by the total weight of eligible works in that field. The surge score is the short share minus the long share in percentage points. The two unweighted seven-day counts are provided separately. A field needs at least one previous-period work and the configured minimum recent works. A surge candidate needs at least that many recent mentions and a positive score.
+
+The output compares the recent raw-count ranking, weekly share-change ranking, and decay-based surge ranking computed over the same field and snapshot. Each ranking sorts its metric descending and breaks ties alphabetically. Candidate details and evidence are published for the union of the three top lists. The snapshot identifier is shared across the reports so downstream consumers can resolve the same evidence. Unavailable or partial collections are recorded in the quality report.
