@@ -21,12 +21,21 @@ def create_app(snapshot: dict, *, demo=False, transport=None, latest_dir=None):
     def load_view(path):
         return ScienceView(json.loads(path.read_text(encoding="utf-8")))
 
-    def current_view():
+    def views():
+        latest = None
         if latest_dir is not None:
             for directory in sorted(latest_dir.glob("run-*"), reverse=True):
-                if (directory / "surges.json").is_file():
-                    return load_view(directory / "snapshot.json")
-        return initial
+                if not (directory / "surges.json").is_file():
+                    continue
+                view = load_view(directory / "snapshot.json")
+                if latest is None:
+                    latest = view
+                if view.snapshot["status"] == "ready" and view.snapshot["works"]:
+                    return view, latest
+        return latest or initial, latest
+
+    def current_view():
+        return views()[0]
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 16384
     app.config["TRUSTED_HOSTS"] = ["localhost", "127.0.0.1", "[::1]"]
@@ -59,11 +68,13 @@ def create_app(snapshot: dict, *, demo=False, transport=None, latest_dir=None):
 
     @app.get("/api/science")
     def overview():
-        view = current_view()
+        view, latest = views()
         with key_lock:
             configured = bool(key)
         return jsonify(
             snapshot_id=view.snapshot["snapshot_id"], as_of=view.snapshot["as_of"],
+            latest_collection=({"as_of": latest.snapshot["as_of"], "status": latest.rank["status"],
+                                "snapshot_id": latest.snapshot["snapshot_id"]} if latest else None),
             start=view.snapshot["start"], end=view.snapshot["end"],
             recent_start=view.snapshot["recent_start"], status=view.rank["status"],
             coverage=view.snapshot["coverage"], demo=view.demo,
