@@ -85,6 +85,39 @@ class ScienceDashboardTests(unittest.TestCase):
             result = assess(self.view, FIELD, TERM)
         self.assertEqual((result["mode"], result["terms"]), ("solar", [TERM, other]))
 
+    def test_field_comparison_can_select_a_different_candidate(self):
+        terms = ("battery", "isotope", "lattice")
+        selected = terms[-1]
+        calls = [{"id": "list", "type": "function", "function": {
+            "name": "list_candidates", "arguments": "{}"}}]
+        for term in terms:
+            for call in tool_message(term)["choices"][0]["message"]["tool_calls"][1:]:
+                calls.append({**call, "id": str(len(calls))})
+        work = self.view.evidence(FIELD, selected)[0]["work_id"]
+        with patch("science.solar._post", side_effect=[
+            {"choices": [{"message": {"tool_calls": calls}}]},
+            final_message(selected, work, verdict="watch"),
+        ]):
+            with create_app(self.snapshot, demo=True).test_client() as client:
+                client.post("/api/science/solar-key", json={"key": "stub"})
+                result = client.post("/api/science/assess", json={
+                    "snapshot_id": self.view.snapshot["snapshot_id"],
+                    "field": FIELD, "mode": "compare_field",
+                }).get_json()
+        self.assertEqual(result["mode"], "solar")
+        self.assertEqual(result["stats"]["term"], selected)
+        self.assertEqual([x["term"] for x in result["compared_terms"]], list(terms))
+        self.assertEqual(result["citations"][0]["work_id"], work)
+
+    def test_field_comparison_rejects_unread_candidates(self):
+        from science.solar import compare_field
+        work = self.view.evidence(FIELD, "battery")[0]["work_id"]
+        answer = final_message("battery", work)
+        with patch("science.solar._post", side_effect=[tool_message("battery"), answer, answer]):
+            result = compare_field(self.view, FIELD, api_key="stub")
+        self.assertEqual(result["mode"], "offline_fallback")
+        self.assertEqual(result["warning"], "solar_validation_failed")
+
     def test_upstage_failure_returns_source_grounded_offline_result(self):
         response = HTTPError("https://api.upstage.ai", 401, "Invalid key", None, None)
         with patch.dict(os.environ, {"UPSTAGE_API_KEY": "stub"}), patch(

@@ -9,7 +9,7 @@ from threading import BoundedSemaphore, Lock
 from flask import Flask, jsonify, render_template, request
 
 from .demo import demo_snapshot
-from .solar import ScienceView, assess
+from .solar import ScienceView, assess, compare_field
 
 
 def create_app(snapshot: dict, *, demo=False, transport=None, latest_dir=None):
@@ -112,9 +112,15 @@ def create_app(snapshot: dict, *, demo=False, transport=None, latest_dir=None):
         view = current_view()
         if values.get("snapshot_id") != view.snapshot["snapshot_id"]:
             return jsonify(error="Snapshot changed. Reload the dashboard."), 409
-        selected = candidate(view, values)
-        if selected is None:
-            return jsonify(error="Unknown field or term."), 404
+        comparison = values.get("mode") == "compare_field"
+        field = values.get("field")
+        if comparison:
+            if not isinstance(field, str) or not view.candidates.get(field):
+                return jsonify(error="No candidates available for this field."), 404
+        else:
+            selected = candidate(view, values)
+            if selected is None:
+                return jsonify(error="Unknown field or term."), 404
         question = values.get("question", "")
         if not isinstance(question, str) or len(question) > 400:
             return jsonify(error="Question must have at most 400 characters."), 400
@@ -123,6 +129,8 @@ def create_app(snapshot: dict, *, demo=False, transport=None, latest_dir=None):
         try:
             with key_lock:
                 active_key = key
+            if comparison:
+                return jsonify(compare_field(view, field, transport=transport, api_key=active_key))
             return jsonify(assess(view, *selected, question, transport=transport, api_key=active_key))
         finally:
             pending.release()

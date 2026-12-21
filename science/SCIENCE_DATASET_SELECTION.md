@@ -157,3 +157,7 @@ python -m science.dashboard --latest-dir data/processed/science/history
 A collector run uses two-day UTC chunks by default and publishes each completed chunk immediately to `completed-batches/`. A later run reuses saved coverage and requests the dates still missing. Failed attempts are recorded in the run directory. `--import-batch` seeds the cache with an existing complete collector export. If access is rejected or rate-limited, remaining ranges for that provider are left for a later run. Start the dashboard in a separate shell to view collection results as they are published.
 
 For live validation, confirm an eligible snapshot, check a rendered candidate against its evidence records, and use the dashboard's ephemeral key entry for a Solar assessment. Preserve the response mode and tool trace for an authenticated run.
+
+### Field-level candidate comparison
+
+Select a field and click **분야 후보 비교**. The dashboard offers Solar up to three candidates from the decay, weekly share-change, and raw-count rankings. Terms with identical supporting work sets count as one comparison candidate. Solar must fetch both statistics and evidence for every selected comparison candidate before naming a topic. The page shows the selected term's decay score, the candidates actually compared, and citations drawn from the same snapshot. The single-term assessment remains available for individual investigations. An offline result uses the leading available ranking candidate and displays the offline mode.

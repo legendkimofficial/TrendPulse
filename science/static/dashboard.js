@@ -98,6 +98,7 @@ async function showTopic(field, term, button) {
   current = null;
   get("detail").hidden = true;
   get("answer").replaceChildren();
+  get("comparison").replaceChildren();
   for (const row of get("rows").querySelectorAll("tr")) row.classList.remove("selected");
   button.closest("tr").classList.add("selected");
   try {
@@ -123,6 +124,8 @@ async function showTopic(field, term, button) {
 function drawRows() {
   const field = get("field").value;
   const data = state.fields[field];
+  get("compare-field").disabled = !data.candidates.length;
+  get("comparison").replaceChildren();
   const rank = data.rankings[get("ranking").value];
   const candidates = new Map(data.candidates.map((candidate) => [candidate.term, candidate]));
   const body = get("rows");
@@ -240,4 +243,41 @@ get("solar-key").addEventListener("submit", (event) => {
 get("disconnect").addEventListener("click", () => {
   get("api-key").value = "";
   setKey("");
+});
+
+get("compare-field").addEventListener("click", async () => {
+  const field = get("field").value;
+  const target = get("comparison");
+  const button = get("compare-field");
+  const generation = serial;
+  button.disabled = true;
+  target.textContent = "분야별 후보와 근거를 비교하고 있습니다…";
+  try {
+    const result = await json("/api/science/assess", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ field, snapshot_id: state.snapshot_id, mode: "compare_field" })
+    });
+    if (field !== get("field").value || generation !== serial) return;
+    target.replaceChildren(node("strong", `${labels[result.mode]} · ${labels[result.verdict]}`),
+                           node("p", `${result.label} · ${signed(result.stats.change_pp)}`),
+                           node("p", result.rationale));
+    if (result.warning) target.append(node("p", result.warning === "comparison_sample_insufficient"
+      ? "서로 다른 근거를 가진 후보가 2개 미만입니다."
+      : labels[result.warning] || result.warning));
+    if (result.mode === "solar" && result.compared_terms.length) {
+      const list = node("ul");
+      for (const term of result.compared_terms) {
+        list.append(node("li", `${term.term} · ${signed(term.change_pp)} · 최근 ${term.recent.mentions}/${term.recent.total}건`));
+      }
+      target.append(list);
+    }
+    const citations = node("ul");
+    citations.className = "evidence";
+    drawEvidence(citations, result.citations);
+    target.append(citations);
+  } catch (error) {
+    if (generation === serial) target.textContent = error.message;
+  } finally {
+    if (field === get("field").value) button.disabled = false;
+  }
 });

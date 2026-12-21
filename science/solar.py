@@ -93,8 +93,9 @@ class ScienceView:
 
 
 class Assessment:
-    def __init__(self, view: ScienceView, field: str, term: str):
+    def __init__(self, view: ScienceView, field: str, term: str, comparison=()):
         self.view, self.field, self.term = view, field, term
+        self.comparison = comparison
         self.stats_read = set()
         self.seen = {}
         self.trace = []
@@ -106,7 +107,7 @@ class Assessment:
                            else None})
         if name == "list_candidates":
             ranks = self.view.rank["fields"][self.field]["rankings"]
-            return {"rankings": ranks}
+            return {"rankings": ranks, "comparison_terms": list(self.comparison)}
         if not isinstance(term, str) or term not in candidates:
             return {"error": "Select a listed candidate in this field."}
         if name == "get_candidate_stats":
@@ -118,12 +119,14 @@ class Assessment:
             return {"records": rows}
         return {"error": "Unknown read-only tool."}
 
-    def response(self, *, mode, label, terms, verdict, rationale, citations, warning=None):
+    def response(self, *, mode, label, terms, verdict, rationale, citations, warning=None, primary=None):
         return {"mode": mode, "snapshot_id": self.view.snapshot["snapshot_id"],
                 "as_of": self.view.snapshot["as_of"], "field": self.field,
                 "label": label, "terms": terms, "verdict": verdict,
                 "rationale": rationale, "citations": citations, "trace": self.trace,
-                "warning": warning, "stats": self.view.stats(self.field, self.term)}
+                "warning": warning, "stats": self.view.stats(self.field, primary or self.term),
+                "compared_terms": [self.view.stats(self.field, term) for term in self.comparison
+                                   if term in self.stats_read and term in self.seen]}
 
     def fallback(self, reason=None):
         row = self.view.stats(self.field, self.term)
@@ -151,29 +154,58 @@ class Assessment:
                 and isinstance(ids, list) and len(ids) <= 8
                 and all(isinstance(value, str) for value in terms + ids)
                 and len(set(terms)) == len(terms) and len(set(ids)) == len(ids)
-                and self.term in terms and set(terms) <= self.stats_read
+                and (self.comparison or self.term in terms) and set(terms) <= self.stats_read
                 and set(terms) <= self.seen.keys()):
             raise ValueError("Assessment did not ground each term")
+        primary = terms[0] if self.comparison else self.term
+        if self.comparison and (
+            primary not in self.comparison
+            or not set(self.comparison) <= self.stats_read & self.seen.keys()
+        ):
+            raise ValueError("Each comparison candidate needs statistics and evidence")
         cited = {key: row for term in terms for key, row in self.seen[term].items()}
         if not set(ids) <= cited.keys() or any(
             self.seen[term] and not (set(ids) & self.seen[term].keys()) for term in terms
         ):
             raise ValueError("Citation missing or outside selected evidence")
-        anchor = self.seen[self.term]
-        if any(not (anchor.keys() & self.seen[term].keys()) for term in terms if term != self.term):
+        anchor = self.seen[primary]
+        if any(not (anchor.keys() & self.seen[term].keys()) for term in terms if term != primary):
             raise ValueError("Grouped terms do not share evidence")
         if verdict == "hot_topic" and (
-            self.view.stats(self.field, self.term)["status"] != "rising"
+            self.view.stats(self.field, primary)["status"] != "rising"
             or not any(key in anchor and anchor[key]["period"] == "recent" for key in ids)
         ):
             raise ValueError("Hot-topic judgment lacks a rising signal or recent evidence")
         return self.response(mode="solar", label=label.strip(), terms=terms, verdict=verdict,
-                             rationale=rationale.strip(), citations=[cited[key] for key in ids])
+                             rationale=rationale.strip(), citations=[cited[key] for key in ids], primary=primary)
 
 
 def assess(view: ScienceView, field: str, term: str, question: str = "",
            *, transport=None, api_key: str | None = None) -> dict:
-    assessment = Assessment(view, field, term)
+    return _run(Assessment(view, field, term), question, transport, api_key)
+
+
+def compare_field(view: ScienceView, field: str, *, transport=None, api_key=None) -> dict:
+    ranks = view.rank["fields"][field]["rankings"]
+    terms = []
+    signatures = set()
+    for term in ranks["decayed_surge"] + ranks["weekly_share_change"] + ranks["recent_count"]:
+        evidence = view.candidates[field][term]["evidence"]
+        signature = frozenset(row["work_id"] for row in evidence)
+        if signature in signatures:
+            continue
+        signatures.add(signature)
+        terms.append(term)
+        if len(terms) == 3:
+            break
+    assessment = Assessment(view, field, terms[0], tuple(terms))
+    if len(terms) < 2:
+        return assessment.fallback("comparison_sample_insufficient")
+    return _run(assessment, "", transport, api_key)
+
+
+def _run(assessment, question, transport, api_key):
+    view, field, term = assessment.view, assessment.field, assessment.term
     key = (os.environ.get("UPSTAGE_API_KEY", "") if api_key is None else api_key).strip()
     if not key:
         return assessment.fallback()
@@ -181,7 +213,20 @@ def assess(view: ScienceView, field: str, term: str, question: str = "",
     transport = transport or _post
     context = {"snapshot_id": view.snapshot["snapshot_id"], "as_of": view.snapshot["as_of"],
                "field": field, "selected_term": term, "question": question}
-    messages = [{"role": "system", "content": SYSTEM},
+    instruction = SYSTEM
+    if assessment.comparison:
+        context["comparison_terms"] = assessment.comparison
+        context.pop("selected_term")
+        instruction = (
+            "Compare all candidates in comparison_terms. Call get_candidate_stats and "
+            "search_evidence for each candidate, then select the best supported topic. "
+            "Consider both rising and stable baselines. The first term in terms is "
+            "your chosen candidate from comparison_terms. Additional terms must share "
+            "evidence with it. Cite the chosen topic; explain why it outranks the others. "
+            "Return watch or insufficient_evidence if warranted. "
+            + SYSTEM[SYSTEM.index("Assess recent changes"):]
+        ).replace("including the selected term", "chosen candidate first")
+    messages = [{"role": "system", "content": instruction},
                 {"role": "user", "content": json.dumps(context, ensure_ascii=False)}]
     repaired = False
     try:
@@ -212,8 +257,8 @@ def assess(view: ScienceView, field: str, term: str, question: str = "",
                 repaired = True
                 messages.append({"role": "assistant", "content": message.get("content") or ""})
                 messages.append({"role": "user", "content": (
-                    "The assessment failed grounding checks. Read both tools for the selected "
-                    "term. Use their actual work IDs and return the specified JSON.")})
+                    "The assessment failed grounding checks. Read statistics and evidence for all "
+                    "required candidates. Cite retrieved IDs and return the specified JSON.")})
     except URLError:
         return assessment.fallback("solar_api_error")
     except (TimeoutError, OSError):
