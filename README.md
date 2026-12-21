@@ -32,7 +32,7 @@ python3 -m venv .venv          # Windows: python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .   # 1) 전체 테스트: 515개 중 512개 통과, 3개는 수집 원본이 없어 건너뜀
+python -m unittest discover -s tests -t .   # 1) 전체 테스트: 516개 중 513개 통과, 3개는 수집 원본이 없어 건너뜀
 python scripts/gkg_eval_v3.py rescore       # 2) 실시간 평가 재채점: 마지막 줄 "OK: identical to ..."
 python app_gkg.py --frozen                  # 3) 실시간 화면(고정 스냅샷) → http://127.0.0.1:5002
 ```
