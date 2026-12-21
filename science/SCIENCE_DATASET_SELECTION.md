@@ -104,3 +104,30 @@ Each unique work contributes its canonical title once. Title terms include unigr
 The default half-lives are three and seven days. Each weight is `2^(-age / half_life)`, with age in UTC days from the snapshot end date. For each half-life, divide the total weight of works mentioning a term by the total weight of eligible works in that field. The surge score is the short share minus the long share in percentage points. The two unweighted seven-day counts are provided separately. A field needs at least one previous-period work and the configured minimum recent works. A surge candidate needs at least that many recent mentions and a positive score.
 
 The output compares the recent raw-count ranking, weekly share-change ranking, and decay-based surge ranking computed over the same field and snapshot. Each ranking sorts its metric descending and breaks ties alphabetically. Candidate details and evidence are published for the union of the three top lists. The snapshot identifier is shared across the reports so downstream consumers can resolve the same evidence. Unavailable or partial collections are recorded in the quality report.
+
+## Science assessment and dashboard
+
+The dashboard evaluates and visualizes one immutable snapshot. It recalculates the three ranking views from that snapshot. Field selection, term detail, the 14-day mention-share chart, and cited works all use the same snapshot ID. The existing verified collection-gap snapshot is useful for exercising the unavailable-data state.
+
+```sh
+python -m science.dashboard --demo
+python -m science.dashboard --snapshot science/validation/2026-12-21/snapshot.json
+```
+
+Open `http://127.0.0.1:5003`. Demo mode uses fictional works and labels the data as synthetic. Pass the output of `science.pipeline run` as `--snapshot` to display collected research.
+
+Set `UPSTAGE_API_KEY` in the environment before starting the server to use Solar. The default model is `solar-pro-4`, configurable with `UPSTAGE_MODEL`. Solar calls read-only tools for the selected field to list candidates, fetch measured statistics, and find dated evidence. Evidence includes titles, up to 600 characters of an available abstract, stable work IDs, and source links. Use only source material cleared for the intended API transfer when creating a snapshot.
+
+The application validates that the model looked up each proposed term and that citations belong to the works it retrieved. Grouped terms must share recorded evidence with the selected term. A hot-topic verdict needs a positive, eligible signal and a recent citation. The page renders measured counts and scores from the snapshot. Missing credentials use the offline rule-based assessment. API failures and invalid answers use an explicitly labeled offline fallback.
+
+[Upstage Chat Completions API](https://console.upstage.ai/api/chat)
+
+### Evaluation and replay
+
+```sh
+python -m science.evaluate --demo --output data/processed/science/demo-evaluation.json
+python -m science.evaluate --snapshot data/processed/science/latest/snapshot.json --reviews reviewed-science-cases.json --output data/processed/science/solar-evaluation.json
+python -m unittest discover
+```
+
+For real data, use a JSON object with the exact `snapshot_id` and a `cases` array. Each review contains a `field`, `term`, and `expected` verdict (`hot_topic`, `watch`, or `insufficient_evidence`). Freeze the review labels before invoking Solar. The result tracks unavailable candidates, verdict mismatches, hot-topic matches, false positives, and misses. Inspect response modes before reporting model quality. Offline and synthetic evaluations exercise the pipeline and can be repeated locally.

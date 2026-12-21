@@ -33,3 +33,11 @@ python -m science.pipeline run --start 2026-12-07 --end 2026-12-20 --timeout 15 
 ```
 
 If an arXiv offset query fails at a high offset, collect smaller disjoint ranges using `collect --source arxiv --start … --end …`, then supply those batches with the Europe PMC and OpenAlex batches to `snapshot`. To recheck OpenAlex access, configure the account's `OPENALEX_API_KEY` in the shell environment. See the [pipeline commands](../../SCIENCE_DATASET_SELECTION.md#live-collection-quality-and-decayed-surges) for rebuilding quality and candidate outputs against a saved snapshot. The repository includes the compact validation reports and excludes raw response records.
+
+## Solar assessment and dashboard validation
+
+The dashboard replays a fictional 112-work, two-field corpus through the same snapshot and ranking contract. The [offline demo evaluation](demo-evaluation.json) matched four preassigned verdicts, including two rising topics. Those labels validate the fixture and reporting flow.
+
+Controlled Solar tests used a simulated Upstage transport. They checked tool calls and argument scope, grouping related terms with shared work IDs, rejecting fabricated citations, and falling back after API or validation failure. The latest full suite ran **88 tests**.
+
+Chromium checks at **1280 px and 375 px** exercised the field filter, ranking switch, 14-day chart, evidence panel, and offline assessment with no page errors. The committed collection snapshot rendered its collection-gap notice and disabled candidate browsing. A live Solar run needs configured Upstage credentials, which were unavailable. Real-data model quality also requires an eligible research snapshot and independently reviewed labels.

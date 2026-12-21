@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrendPulse Science</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="frame masthead-inner">
+    <a class="brand" href="/">Trend<span>Pulse</span> <small>SCIENCE</small></a>
+    <span id="mode" class="mode" role="status">불러오는 중</span>
+  </div>
+</header>
+<main class="frame">
+  <section class="intro">
+    <div><p class="kicker">RESEARCH MONITOR</p><h1>과학 연구 급상승</h1><p id="window"></p></div>
+    <div class="sources" id="sources" aria-label="수집 상태"></div>
+  </section>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <section id="dashboard" class="layout" hidden>
+    <div class="panel list">
+      <div class="section-head">
+        <h2>주제 순위</h2>
+        <label for="field">분야 <select id="field"></select></label>
+      </div>
+      <label for="ranking" class="ranking">정렬 <select id="ranking">
+        <option value="decayed_surge">감쇠 급상승</option>
+        <option value="weekly_share_change">7일 비중 변화</option>
+        <option value="recent_count">최근 언급 건수</option>
+      </select></label>
+      <p id="ranking-empty" role="status" hidden></p>
+      <div class="table-wrap">
+        <table><thead><tr><th scope="col">용어</th><th scope="col">최근 7일</th>
+          <th scope="col">감쇠 점수</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+    </div>
+    <div id="detail" class="panel detail" hidden>
+      <div class="section-head"><h2 id="topic"></h2><span class="score" id="score"></span></div>
+      <div class="metrics" id="metrics"></div>
+      <figure><figcaption>날짜별 언급 비중</figcaption><div id="chart" class="chart"></div>
+        <div class="axis" id="axis"></div></figure>
+      <h3>근거 문서</h3><ul id="evidence" class="evidence"></ul>
+      <form id="ask">
+        <label for="question">이 주제에 대해 묻기</label>
+        <input id="question" type="text" maxlength="400" placeholder="왜 최근에 주목받았나요?">
+        <button id="evaluate" type="submit">핫토픽 평가</button>
+      </form>
+      <div id="answer" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

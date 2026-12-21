@@ -1,0 +1,65 @@
+{
+  "as_of": "2026-01-15T00:00:00+00:00",
+  "cases": [
+    {
+      "actual": "hot_topic",
+      "citation_ids": [
+        "arxiv:demo-arxiv-14-2",
+        "arxiv:demo-arxiv-13-2",
+        "arxiv:demo-arxiv-12-2"
+      ],
+      "expected": "hot_topic",
+      "field": "materials-science",
+      "matched": true,
+      "mode": "offline",
+      "term": "solid-state battery",
+      "warning": null
+    },
+    {
+      "actual": "watch",
+      "citation_ids": [
+        "arxiv:demo-arxiv-14-1",
+        "arxiv:demo-arxiv-14-0",
+        "arxiv:demo-arxiv-13-1"
+      ],
+      "expected": "watch",
+      "field": "materials-science",
+      "matched": true,
+      "mode": "offline",
+      "term": "quasiparticle",
+      "warning": null
+    },
+    {
+      "actual": "hot_topic",
+      "citation_ids": [
+        "record:openalex:demo-openalex-14-2",
+        "record:openalex:demo-openalex-13-2",
+        "record:openalex:demo-openalex-12-2"
+      ],
+      "expected": "hot_topic",
+      "field": "environmental-science",
+      "matched": true,
+      "mode": "offline",
+      "term": "methane satellite",
+      "warning": null
+    },
+    {
+      "actual": "insufficient_evidence",
+      "citation_ids": [
+        "record:openalex:demo-openalex-14-3"
+      ],
+      "expected": "insufficient_evidence",
+      "field": "environmental-science",
+      "matched": true,
+      "mode": "offline",
+      "term": "isotope tracer",
+      "warning": null
+    }
+  ],
+  "counts": {
+    "hot_match": 2,
+    "offline": 4
+  },
+  "dataset": "synthetic_demo",
+  "snapshot_id": "sha256:7697ab6e3b697b8937d184c9ddae4e454773b53a165e205f2aa2ff336b3d223b"
+}
