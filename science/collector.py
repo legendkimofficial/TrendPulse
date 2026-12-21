@@ -45,10 +45,19 @@ def run_cycle(args):
     output.mkdir(parents=True, exist_ok=False)
     imported = _load_batches(args.import_batch)
     cutoff = utc_now()
+    for batch in imported:
+        if (batch["source"] in SOURCES and batch["status"] == "complete"
+                and batch["observed_at"] <= cutoff):
+            source = batch["source"]
+            first = date.fromisoformat(batch["start"])
+            last = date.fromisoformat(batch["end"])
+            path = cache / f"{source}-{first}-{last}.json"
+            if not path.exists():
+                write_new(path, batch)
     batches = []
     for source in args.source or SOURCES:
         saved = _load_batches(sorted(cache.glob(f"{source}-*.json")))
-        completed = [batch for batch in saved + imported
+        completed = [batch for batch in saved
                      if batch["source"] == source and batch["status"] == "complete"
                      and batch["observed_at"] <= cutoff
                      and batch["start"] <= str(end) and batch["end"] >= str(start)]
