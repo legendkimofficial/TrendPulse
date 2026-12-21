@@ -144,4 +144,16 @@ python -m science.dashboard --latest-dir data/processed/science/history
 
 The collector uses the existing 14-day pipeline, preserves each run, and continues when the dashboard terminates. Use `--once` to perform one collection from an external scheduler. The collector needs its own running host. An OpenAlex credential, when available, is configured independently.
 
-Reload the dashboard to open the latest published run. The results keep their collection time and snapshot ID, including runs with incomplete coverage. Candidates await assessment until a user requests it. The dashboard binds to loopback. Saving a key in the form only changes that server process's memory. Browser reloads reuse that key, and restarting the server requires re-entry. Disconnect clears the key for subsequent requests.
+Reload the dashboard to open the last eligible published run. The dashboard reports the latest collection separately when it has a gap. The results keep their collection time and snapshot ID, including runs with incomplete coverage. Candidates await assessment until a user requests it. The dashboard binds to loopback. Saving a key in the form only changes that server process's memory. Browser reloads reuse that key, and restarting the server requires re-entry. Disconnect clears the key for subsequent requests.
+
+### Resume a fixed window
+
+```powershell
+git pull --ff-only origin project-plan
+python -m science.collector --once --source arxiv --start 2026-12-07 --end 2026-12-20 --timeout 30 --import-batch data/processed/science/arxiv-20261207-08.json --output-root data/processed/science/history
+python -m science.dashboard --latest-dir data/processed/science/history
+```
+
+A collector run uses two-day UTC chunks by default and publishes each completed chunk immediately to `completed-batches/`. A later run reuses saved coverage and requests the dates still missing. Failed attempts are recorded in the run directory. `--import-batch` seeds the cache with an existing complete collector export. If access is rejected or rate-limited, remaining ranges for that provider are left for a later run. Start the dashboard in a separate shell to view collection results as they are published.
+
+For live validation, confirm an eligible snapshot, check a rendered candidate against its evidence records, and use the dashboard's ephemeral key entry for a Solar assessment. Preserve the response mode and tool trace for an authenticated run.
