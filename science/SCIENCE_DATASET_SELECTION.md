@@ -55,15 +55,15 @@ Adopt **arXiv, Europe PMC, and OpenAlex** for current research monitoring and **
 Run the collector separately for each source. The example uses a completed 14-day UTC window. For current monitoring, replace both dates and retain the output from each collection attempt.
 
 ```sh
-python scripts/science_pipeline.py collect --source arxiv --start 2026-12-07 --end 2026-12-20 --output data/science/arxiv.json
-python scripts/science_pipeline.py collect --source europe_pmc --start 2026-12-07 --end 2026-12-20 --output data/science/europe_pmc.json
-python scripts/science_pipeline.py collect --source openalex --start 2026-12-07 --end 2026-12-20 --output data/science/openalex.json
+python -m science.pipeline collect --source arxiv --start 2026-12-07 --end 2026-12-20 --output data/science/arxiv.json
+python -m science.pipeline collect --source europe_pmc --start 2026-12-07 --end 2026-12-20 --output data/science/europe_pmc.json
+python -m science.pipeline collect --source openalex --start 2026-12-07 --end 2026-12-20 --output data/science/openalex.json
 ```
 
 Set `OPENALEX_API_KEY` in the execution environment when running under an OpenAlex API account. Choose an `--as-of` timestamp at or after the latest completed collection that should appear in the snapshot. The example below uses that form. A batch collected after the cutoff is excluded.
 
 ```sh
-python scripts/science_pipeline.py snapshot --end 2026-12-20 --as-of 2026-12-22T00:00:00Z --output data/science/snapshot.json data/science/arxiv.json data/science/europe_pmc.json data/science/openalex.json
+python -m science.pipeline snapshot --end 2026-12-20 --as-of 2026-12-22T00:00:00Z --output data/science/snapshot.json data/science/arxiv.json data/science/europe_pmc.json data/science/openalex.json
 ```
 
 Each batch captures normalized evidence, its UTC collection time, retrieval status, and record counts. The snapshot reports the sources with complete retrieval across both weeks, unique research works, their evidence and dates, counts by field and period, and source overlap. Coverage describes retrieval from the source index. It can change when a provider indexes records later, so keep earlier batch files for replay. Supply available prior batches as well as the two-week batches to identify earlier versions. A preprint beyond the collected history can only affect the first-publication decision if its record and relationship are available. The snapshot treats matching titles as review candidates.
@@ -73,7 +73,7 @@ An optional `--links` JSON file accepts verified links with `left` and `right` i
 To normalize the existing `science-scope` EurekAlert! export for historical evaluation, run the following command.
 
 ```sh
-python scripts/science_pipeline.py archive --input data/raw/eurekalert_2025.jsonl.gz --output data/science/eurekalert.json
+python -m science.pipeline archive --input data/raw/eurekalert_2025.jsonl.gz --output data/science/eurekalert.json
 ```
 
-Run `python -m unittest tests.test_science_pipeline` to verify the parser, pagination, cutoff, duplicate handling, and snapshot command with controlled data. The pipeline produces inputs for Solar evidence tools. The live Solar workflow and dashboard consume these inputs in a subsequent integration step.
+Run `python -m unittest science.test_pipeline` to verify the parser, pagination, cutoff, duplicate handling, and snapshot command with controlled data. The pipeline produces inputs for Solar evidence tools. The live Solar workflow and dashboard consume these inputs in a subsequent integration step.

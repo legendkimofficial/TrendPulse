@@ -17,9 +17,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from trendpulse.science_data import (ATOM, SOURCES, build_snapshot, parse_arxiv,
-                                     normalize_press_releases, parse_europe_pmc, parse_openalex)
+from .data import (ATOM, SOURCES, build_snapshot, normalize_press_releases,
+                   parse_arxiv, parse_europe_pmc, parse_openalex)
 
 ARXIV_URL = "https://export.arxiv.org/api/query"
 EUROPE_PMC_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"

@@ -9,8 +9,8 @@ import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
-from scripts import science_pipeline as cli
-from trendpulse.science_data import (Record, build_snapshot, normalize_press_releases,
+from science import pipeline as cli
+from science.data import (Record, build_snapshot, normalize_press_releases,
                                      parse_arxiv, parse_europe_pmc, parse_openalex)
 
 START, END = "2026-01-01", "2026-01-14"
@@ -113,7 +113,7 @@ class SciencePipelineTests(unittest.TestCase):
             source = Path(directory) / "batch.json"
             target = Path(directory) / "snapshot.json"
             cli.write_new(source, result)
-            command = [sys.executable, "scripts/science_pipeline.py", "snapshot", "--end", END,
+            command = [sys.executable, "-m", "science.pipeline", "snapshot", "--end", END,
                        "--as-of", FIRST, "--output", str(target), str(source)]
             subprocess.run(command, check=True, capture_output=True)
             self.assertEqual(len(json.loads(target.read_text())["works"]), 2)
